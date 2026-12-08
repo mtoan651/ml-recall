@@ -1800,3 +1800,938 @@ questions:
       url: https://github.com/ageron/handson-ml3/blob/ef1c9f5ab11083584635b9b3a7846f49c58a6084/16_nlp_with_rnns_and_attention.ipynb
     status: reviewed
     reviewed_by: claude
+  - id: rnn-048
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - rnn
+      - hidden-state
+    question: Which property best characterizes a recurrent neural network (RNN)?
+    options:
+      - text: It carries information from earlier inputs forward in time
+        correct: true
+      - text: It cannot be trained with gradient-based backpropagation
+        why: RNNs are trained with backpropagation through time, a form of backpropagation applied to the unrolled network.
+      - text: It keeps no internal state between successive inputs
+        why: The opposite is true; the hidden state is exactly the internal state an RNN keeps.
+      - text: It is specialized for grid-shaped inputs such as photographs
+        why: Grid-shaped data is the domain of CNNs; RNNs target ordered sequences.
+    explanation: |
+      An RNN keeps a hidden state that summarizes the inputs seen so far and feeds it back in at the
+      next step, so earlier elements of a sequence can influence later outputs [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 1; Lecture 6, slide 5
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#sec-rnn-w-hidden-states
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q01
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-049
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - rnn
+      - hidden-state
+    question: |
+      A scalar linear RNN updates its state as $h_t = 0.5\,h_{t-1} + x_t$ with $h_0 = 0$, and its output is
+      $y_t = h_t$. The inputs $x_1 = 4$, $x_2 = 2$ arrive in that order. What is $y_2$?
+    answer:
+      numeric: 4
+      tolerance: 0
+      model: $h_1 = 4$, $h_2 = 0.5 \cdot 4 + 2 = 4$. Fed in the opposite order (2 then 4) the result would be $0.5 \cdot 2 + 4 = 5$.
+    explanation: |
+      The state stores a summary of past inputs and is combined with the new input at each step [^1][^2]:
+      $h_1 = 0.5 \cdot 0 + 4 = 4$ and $h_2 = 0.5 \cdot 4 + 2 = 4$. Because of this memory, the order of the
+      inputs matters: the sequence 2, 4 gives $h_2 = 5$ instead, although it contains the same numbers.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 1; Lecture 6, slides 9–10
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States, Eq. (8.4.3)
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#sec-rnn-w-hidden-states
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q01-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-050
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - rnn
+      - vanishing-gradients
+    question: Which difficulty is most characteristic of training a plain RNN?
+    options:
+      - text: It is unable to make predictions over sequences
+        why: Sequence prediction is what RNNs are built for.
+      - text: It cannot read sequences of different lengths
+        why: The same cell is applied once per step, so an RNN handles sequences of any length.
+      - text: Its training finishes too quickly to converge
+        why: RNN training is usually slow, because steps are processed sequentially.
+      - text: Gradients shrink toward zero over many time steps
+        correct: true
+    explanation: |
+      Backpropagation through time multiplies one Jacobian per step, so the contribution of a distant
+      step can decay geometrically. The network then struggles to learn long-term dependencies — the
+      vanishing-gradient problem [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 2; Lecture 6, slides 17, 29
+      - source: d2l
+        locator: Sec. 8.5.1 Vanishing and Exploding Gradients
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html#sec-bptt-analysis
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q02
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-051
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - vanishing-gradients
+      - exploding-gradients
+    question: |
+      A vanilla tanh RNN learns to agree a verb with its subject when the two are three words apart, but
+      not when they are forty words apart. The loss stays finite and decreases smoothly. What is the most
+      likely cause?
+    options:
+      - text: Exploding gradients from the recurrent weights
+        why: Exploding gradients show up as sudden loss spikes or NaN values, not a smooth, finite loss.
+      - text: Error signals from distant steps fade during BPTT
+        correct: true
+      - text: Too few parameters to store a single word
+        why: The short-range case works, so capacity to store a word is not the bottleneck; the distance is.
+      - text: The tanh output range is too wide for word labels
+        why: The output head, not tanh, produces the labels; the problem depends on the time gap.
+    explanation: |
+      The gradient reaching a state $k$ steps back is a product of $k$ one-step Jacobians, each scaled by
+      activation derivatives such as $1 - \tanh^2 \le 1$. Over forty steps this product typically becomes
+      tiny, so the early subject gets almost no credit [^1][^2]. Exploding gradients would instead give
+      unstable updates.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 2; Lecture 6, slides 29, 31–33
+      - source: d2l
+        locator: Sec. 8.5.1 Vanishing and Exploding Gradients
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html#sec-bptt-analysis
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q02-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-052
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - lstm
+      - vanishing-gradients
+    question: Which architecture was designed to reduce the vanishing-gradient problem of plain RNNs?
+    options:
+      - text: Convolutional neural network (CNN)
+        why: CNNs exploit spatial locality in grids; they are not a fix for gradient decay through time.
+      - text: Multilayer perceptron (MLP)
+        why: An MLP has no recurrence and no mechanism for long-range memory.
+      - text: Long short-term memory (LSTM)
+        correct: true
+      - text: Plain feedforward network (FNN)
+        why: A feedforward network does not model time steps at all.
+    explanation: |
+      The LSTM adds a memory cell updated additively and controlled by gates, so information and
+      gradients can pass through many steps without being squashed at each one [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 3; Lecture 6, slides 40, 43
+      - source: d2l
+        locator: Sec. 12.1.2.1 The Memory Cell
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html#the-memory-cell
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q03
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-053
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - lstm
+      - vanishing-gradients
+    question: |
+      Along the LSTM cell-state path, $\partial \mathcal{L}/\partial c_{t-k} \approx (\partial \mathcal{L}/\partial c_t)\prod_{i=t-k+1}^{t} f_i$,
+      where $f_i$ are the forget-gate values. If every forget gate equals $0.98$, what fraction of the
+      gradient survives $k = 30$ steps back? Give a decimal.
+    answer:
+      numeric: 0.545
+      tolerance: 0.005
+      hint: a decimal between 0 and 1
+      model: $0.98^{30} \approx 0.545$
+    explanation: |
+      The cell update $c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t$ is additive, so the gradient along the
+      cell path is scaled only by the forget gates [^1][^2]: $0.98^{30} \approx 0.545$. A vanilla RNN whose
+      per-step factor is, say, $0.5$ would keep only $0.5^{30} \approx 9 \times 10^{-10}$ of the signal.
+      Smaller forget-gate values would still make the gradient decay.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 3; Lecture 6, slides 51–52
+      - source: d2l
+        locator: Sec. 12.1.1.3 Gates as Learned Decay
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html#gates-as-learned-decay
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q03-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-054
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - lstm
+      - gates
+    question: What does the forget gate of an LSTM do?
+    options:
+      - text: It decides how much of the old cell state to discard
+        correct: true
+      - text: It ensures the cell keeps only the newest input
+        why: The forget gate scales the old memory; how much new content enters is the input gate's job.
+      - text: It sets the probabilities produced by the output layer
+        why: Output probabilities come from the output head; the output gate only controls what part of the cell is exposed.
+      - text: It resets the weights of the cell after each sequence
+        why: Gates act on activations at every step; they never change the weights.
+    explanation: |
+      $f_t = \sigma(\cdot)$ multiplies the previous cell state in $c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t$:
+      values near 1 keep the old memory and values near 0 erase it [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 4; Lecture 6, slides 43, 46
+      - source: d2l
+        locator: Sec. 12.1.1.3 Gates as Learned Decay
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html#gates-as-learned-decay
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q04
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-055
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - lstm
+      - gates
+    question: |
+      An LSTM reading a story meets a new main character and should drop what it stored about the old one
+      and store the new one instead. With $c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t$, which gate values
+      achieve this for the relevant cell entries?
+    options:
+      - text: $f_t \approx 0$ and $i_t \approx 1$
+        correct: true
+      - text: $f_t \approx 1$ and $i_t \approx 0$
+        why: This keeps the old character and ignores the new one.
+      - text: $f_t \approx 1$ and $i_t \approx 1$
+        why: This adds the new content on top of the old instead of replacing it.
+      - text: Output gate $o_t \approx 0$, other gates unchanged
+        why: A closed output gate hides the cell from $h_t$ but does not change what the cell stores.
+    explanation: |
+      With $f_t \approx 0$ the old cell content is wiped, and with $i_t \approx 1$ the candidate $\tilde c_t$
+      is written in, so $c_t \approx \tilde c_t$ [^1][^2]. The output gate only decides how much of the cell
+      appears in $h_t = o_t \odot \tanh(c_t)$.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 4; Lecture 6, slides 45–49
+      - source: d2l
+        locator: Sec. 12.1.2.1 The Memory Cell
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html#the-memory-cell
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q04-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-056
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - lstm
+      - gru
+      - gates
+    question: What is the main structural difference between an LSTM and a gated recurrent unit (GRU)?
+    options:
+      - text: The LSTM is the simpler of the two cells
+        why: The GRU is the simplified design, with fewer gates and parameters.
+      - text: The GRU uses more gates than the LSTM
+        why: The GRU has two gates (update, reset); the LSTM has three.
+      - text: The GRU is unable to learn long-term dependencies
+        why: The GRU's additive interpolation also lets it keep information over long spans.
+      - text: The LSTM has an output gate, the GRU has none
+        correct: true
+    explanation: |
+      The LSTM has input, forget and output gates and a separate cell state; the GRU merges cell and
+      hidden state and uses only update and reset gates, so nothing plays the role of an output gate
+      [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 5; Lecture 6, slides 56–57
+      - source: d2l
+        locator: Sec. 12.1.3 Gated Recurrent Units
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html#sec-gru
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q05
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-057
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - gru
+      - lstm
+    question: Select all statements that are true of a GRU cell (compared with an LSTM cell).
+    options:
+      - text: It works with two gates, called reset and update
+        correct: true
+      - text: One vector $h_t$ serves as both its memory and its output
+        correct: true
+      - text: It keeps a cell state $c_t$ separate from $h_t$
+        why: That is the LSTM; the GRU merges cell and hidden state into $h_t$.
+      - text: It passes $h_t$ through an output gate before exposing it
+        why: The GRU has no output gate; how much is exposed follows implicitly from the update rule.
+    explanation: |
+      The GRU simplifies the LSTM: it has two gates (update and reset) instead of three, and a single
+      state $h_t$ acts as memory and output, so no output gate is needed [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 5; Lecture 6, slides 53, 56–57
+      - source: d2l
+        locator: Sec. 12.1.3 Gated Recurrent Units
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html#sec-gru
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q05-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-058
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - rnn
+      - weight-sharing
+    question: When an RNN is unrolled over the time steps of a sequence, what happens to its parameters?
+    options:
+      - text: All time steps reuse one set of parameters
+        correct: true
+      - text: Each time step draws fresh random parameters
+        why: Random parameters per step could not be learned; the weights are fixed and shared.
+      - text: The parameters are discarded after every step
+        why: The same parameters are needed again at the next step.
+      - text: The parameters are applied only at the last step
+        why: Every step applies $W_{xh}$, $W_{hh}$ and the output weights.
+    explanation: |
+      Unrolling draws one copy of the cell per step, but every copy uses the same $W_{xh}$, $W_{hh}$,
+      $W_{hy}$ and biases; the number of parameters does not grow with the sequence length [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 6; Lecture 6, slides 11, 14
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#sec-rnn-w-hidden-states
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q06
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-059
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - parameter-count
+      - weight-sharing
+    question: |
+      A vanilla RNN has input size $d_x = 16$, hidden size $d_h = 32$ and output size $d_y = 5$, with
+      $h_t = \tanh(W_{xh}x_t + W_{hh}h_{t-1} + b_h)$ and $\hat y_t = \mathrm{softmax}(W_{hy}h_t + b_y)$,
+      so its only bias vectors are $b_h$ and $b_y$. It is unrolled over $T = 50$ time steps. How many trainable parameters does
+      the unrolled network have?
+    answer:
+      numeric: 1733
+      tolerance: 0
+      hint: an integer
+      model: $32 \cdot 16 + 32 \cdot 32 + 32 + 5 \cdot 32 + 5 = 512 + 1024 + 32 + 160 + 5 = 1733$, independent of $T$.
+    explanation: |
+      $W_{xh}$ is $32 \times 16$, $W_{hh}$ is $32 \times 32$, $W_{hy}$ is $5 \times 32$, plus $b_h$ (32) and $b_y$
+      (5): 1733 parameters [^1]. All 50 unrolled steps share these five tensors, so the count does not
+      multiply by $T$ [^2]. (PyTorch's `nn.RNN` adds a second hidden bias, which would give 32 more.)
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 6; Lecture 6, slides 21–22
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#sec-rnn-w-hidden-states
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q06-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-060
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - rnn
+      - sequence-modeling
+    question: How do CNNs and RNNs differ in the kind of data each is mainly designed for?
+    options:
+      - text: CNNs are built for sequences, whereas RNNs are built for images
+        why: This swaps the two roles.
+      - text: CNNs learn by backpropagation, but RNNs do not
+        why: Both use backpropagation; RNNs use its unrolled form, BPTT.
+      - text: CNNs handle grids like images; RNNs handle ordered sequences
+        correct: true
+      - text: CNNs only classify, whereas RNNs only regress
+        why: Both families are used for classification and for regression.
+    explanation: |
+      CNNs exploit local connectivity and shared filters on grid-structured data such as images [^1][^3],
+      while RNNs carry a state through time for sequences such as text, speech or time series [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 7; Lecture 6, slide 15
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#sec-rnn-w-hidden-states
+      - source: d2l
+        locator: Sec. 6.1.2 Constraints on the Fully Connected Layer
+        url: https://d2l.ai/chapter_convolutional-neural-networks/why-conv.html#constraints-on-the-fully-connected-layer
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q07
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-061
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - sequence-modeling
+    question: For which of these tasks is a recurrent network the natural choice rather than a CNN?
+    options:
+      - text: Detecting tumours in a single MRI slice
+        why: One image slice is a 2-D grid, the typical CNN input.
+      - text: Forecasting tomorrow's load from past hourly readings
+        correct: true
+      - text: Labelling each pixel of a satellite photograph
+        why: Per-pixel labelling of an image is a grid task for convolutional networks.
+      - text: Finding horizontal edges in a scanned page
+        why: Edge detection is a local filter on a grid, exactly what a convolution does.
+    explanation: |
+      Hourly readings form an ordered time series whose next value depends on earlier ones; an RNN keeps
+      a hidden state through time for this [^1][^2]. The other tasks work on single images, which are
+      grid data for CNNs.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 7; Lecture 6, slides 15, 60
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#sec-rnn-w-hidden-states
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q07-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-062
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - rnn
+      - weight-sharing
+    question: In sequence modelling with an RNN, what does "parameter sharing" mean?
+    options:
+      - text: Every time step has an identical hidden state
+        why: The hidden state changes from step to step; the weights are what is shared.
+      - text: The weights change from one time step to the next
+        why: That is the opposite of sharing.
+      - text: Each time step owns a separate set of weights
+        why: Separate weights per step is exactly what sharing avoids.
+      - text: One set of weight matrices is applied at every step
+        correct: true
+    explanation: |
+      The same $W_{xh}$, $W_{hh}$, $W_{hy}$ and biases are applied at every step, which keeps the model
+      size independent of sequence length and lets the same pattern be recognized at any position
+      [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 8; Lecture 6, slides 14, 22, 61
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#sec-rnn-w-hidden-states
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q08
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-063
+    type: true_false
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - weight-sharing
+      - hidden-state
+    question: |
+      True or false: because an RNN shares its parameters across time, its hidden state $h_t$ takes the
+      same value at every time step of a sequence.
+    options:
+      - text: 'True'
+        why: Sharing concerns the weights; $h_t$ depends on the current input and on $h_{t-1}$, so it changes.
+      - text: 'False'
+        correct: true
+    explanation: |
+      The weights are shared, but $h_t = f(W_{xh}x_t + W_{hh}h_{t-1} + b_h)$ is recomputed at every step
+      from the new input and the previous state, so it differs from step to step — that change is how
+      the network remembers [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 8; Lecture 6, slides 12, 22
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#sec-rnn-w-hidden-states
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q08-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-064
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - rnn
+      - sequence-labeling
+      - hidden-state
+    question: |
+      In slot filling, each word of a sentence such as "I land in Kaohsiung on March 3rd" gets a
+      label like arrival city or arrival date. Which RNN property matters most for this task?
+    options:
+      - text: Mapping each word to a very high-dimensional vector
+        why: Embedding size does not supply the context that decides the label.
+      - text: Carrying context from earlier words in the hidden state
+        correct: true
+      - text: Labelling each word from that word alone
+        why: That is what a feedforward network does, and it is why it fails here.
+      - text: Being trainable without any backpropagation
+        why: RNNs are trained with backpropagation through time.
+    explanation: |
+      Whether "Kaohsiung" is an arrival or a departure city depends on earlier words such as "land" or
+      "leave". The hidden state passes this context to the next step [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 9; Lecture 6, slides 6–9, 12
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#sec-rnn-w-hidden-states
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q09
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-065
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - sequence-labeling
+      - feedforward
+    question: |
+      A feedforward network labels each word independently from its word vector. It sees "Taipei" in
+      "We fly to Taipei tomorrow" and in "We fly from Taipei tomorrow". What does it predict for "Taipei"?
+    options:
+      - text: Destination in the first, origin in the second
+        why: Telling these apart needs "to"/"from", which this network never sees when labelling "Taipei".
+      - text: The same label distribution in both sentences
+        correct: true
+      - text: A random label that varies from run to run
+        why: A trained network is deterministic; its output depends only on its input.
+      - text: No label, as it cannot process city names
+        why: It produces a label for every word vector it is given.
+    explanation: |
+      The input for "Taipei" is the same vector in both sentences, so a network without memory must
+      output the same distribution, although the correct slots differ. An RNN's hidden state carries
+      "to" or "from" forward and can separate the cases [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 9; Lecture 6, slides 7–8, 12
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#sec-rnn-w-hidden-states
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q09-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-066
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - exploding-gradients
+      - gradient-clipping
+    question: Which technique is commonly used to keep exploding gradients under control?
+    options:
+      - text: Raising the learning rate without limit
+        why: A larger step makes huge gradients even more destructive.
+      - text: Clipping the gradient norm
+        correct: true
+      - text: Removing the activation functions
+        why: This makes the network linear and does not bound the gradient.
+      - text: Training on longer sequences
+        why: Longer chains of Jacobians make explosion more likely, not less.
+    explanation: |
+      Gradient clipping rescales the gradient whenever its norm exceeds a threshold, so a single huge
+      gradient cannot cause an oversized, destabilizing update [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 10; Lecture 6, slides 28, 35
+      - source: d2l
+        locator: Sec. 8.4.3 Gradient Clipping
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#gradient-clipping
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q10
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-067
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - gradient-clipping
+    question: |
+      Global-norm clipping with threshold $\tau = 3.5$ uses $d_{\text{clip}} = \frac{\tau}{\max(\tau, \lVert d \rVert_2)}\, d$.
+      The combined gradient is $d = (2, -6, 3)$. What is the second component of $d_{\text{clip}}$?
+    answer:
+      numeric: -3
+      tolerance: 0.001
+      model: $\lVert d \rVert_2 = \sqrt{4 + 36 + 9} = 7 > 3.5$, so $d_{\text{clip}} = 0.5\,d = (1, -3, 1.5)$.
+    explanation: |
+      The norm is $\sqrt{2^2 + 6^2 + 3^2} = 7$, above the threshold, so the whole vector is scaled by
+      $3.5/7 = 0.5$: $(1, -3, 1.5)$ [^1][^2]. The direction is kept and only the length is cut to $\tau$;
+      a gradient with norm at most 3.5 would pass unchanged.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 10; Lecture 6, slide 35
+      - source: d2l
+        locator: Sec. 8.4.3 Gradient Clipping
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#gradient-clipping
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q10-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-068
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - gru
+      - lstm
+    question: In which situation is a GRU usually chosen over an LSTM?
+    options:
+      - text: When efficiency matters and sequences are moderately long
+        correct: true
+      - text: When the inputs are independent items with no order
+        why: Unordered, independent inputs need no recurrent model at all.
+      - text: When the design must avoid any recurrent connection
+        why: A GRU is itself a recurrent cell.
+      - text: When the model needs more parameters than an equally sized LSTM
+        why: A GRU has fewer parameters than an LSTM of the same size (two gates instead of three).
+    explanation: |
+      With two gates and no separate cell state, a GRU has fewer parameters and less computation per
+      step than an LSTM of the same size, and it works well on medium-length sequences; LSTMs are
+      preferred for very long, complex dependencies [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 11; Lecture 6, slides 57–58, 62
+      - source: d2l
+        locator: Sec. 12.1.3 Gated Recurrent Units
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html#sec-gru
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q11
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-069
+    type: short_answer
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - gru
+      - parameter-count
+    question: |
+      A one-layer GRU has input size 10 and hidden size 20. As in the lecture's equations (and in PyTorch),
+      each of its gate/candidate blocks has an input weight matrix, a hidden weight matrix and two bias
+      vectors (one input-side, one hidden-side). How many trainable parameters does the GRU layer have?
+    answer:
+      numeric: 1920
+      tolerance: 0
+      hint: an integer
+      model: $3 \times (20 \cdot 10 + 20 \cdot 20 + 20 + 20) = 3 \times 640 = 1920$
+    explanation: |
+      A GRU has three blocks — update gate, reset gate and candidate state — each with
+      $20 \times 10 + 20 \times 20 + 2 \times 20 = 640$ parameters, so $3 \times 640 = 1920$ [^1][^2]. An LSTM of the
+      same size has four blocks (input, forget, output gates and the cell candidate): $4 \times 640 = 2560$.
+      The GRU is 25% smaller, which is why it is chosen when efficiency matters.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 11; Lecture 6, slides 49, 54, 57
+      - source: d2l
+        locator: Sec. 12.1.3 Gated Recurrent Units
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html#sec-gru
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q11-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-070
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - lstm
+      - gates
+    question: In an LSTM, which gate regulates how much new content is written into the cell state?
+    options:
+      - text: The forget gate
+        why: The forget gate scales the old cell state, not the new content.
+      - text: The output gate
+        why: The output gate decides how much of the cell appears in $h_t$.
+      - text: The input gate
+        correct: true
+      - text: The reset gate
+        why: The reset gate belongs to the GRU, not the LSTM.
+    explanation: |
+      In $c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t$ the input gate $i_t$ scales the candidate $\tilde c_t$,
+      i.e. how much new information enters the memory [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 12; Lecture 6, slides 43, 47
+      - source: d2l
+        locator: Sec. 12.1.2 Long Short-Term Memory
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html#long-short-term-memory
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q12
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-071
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - lstm
+      - gates
+    question: |
+      One entry of an LSTM cell has $c_{t-1} = 1.5$. At step $t$ the forget gate is $f_t = 0.6$, the input
+      gate is $i_t = 0.5$ and the cell candidate is $\tilde c_t = 0.8$. What is the new cell value $c_t$?
+    answer:
+      numeric: 1.3
+      tolerance: 0.001
+      model: $c_t = 0.6 \cdot 1.5 + 0.5 \cdot 0.8 = 0.9 + 0.4 = 1.3$
+    explanation: |
+      $c_t = f_t c_{t-1} + i_t \tilde c_t = 0.9 + 0.4 = 1.3$ [^1][^2]. The input gate admitted half of the
+      candidate; with $i_t = 0$ the cell would hold only the retained $0.9$.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 12; Lecture 6, slides 45, 49
+      - source: d2l
+        locator: Sec. 12.1.2.1 The Memory Cell
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html#the-memory-cell
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q12-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-072
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - gru
+      - update-gate
+    question: In a GRU, which gate sets the share of the old hidden state that passes straight into the new one?
+    options:
+      - text: The reset gate
+        why: The reset gate only filters how much of $h_{t-1}$ feeds into the candidate $\tilde h_t$.
+      - text: The update gate
+        correct: true
+      - text: The forget gate
+        why: The forget gate belongs to the LSTM; the GRU has none.
+      - text: The input gate
+        why: The input gate belongs to the LSTM; the GRU has none.
+    explanation: |
+      The update gate $z_t$ interpolates between the old state and the candidate,
+      $h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde h_t$ in the lecture's notation, so it balances keeping
+      old information against taking in new information [^1][^2]. (d2l writes the same rule with the roles
+      of $z_t$ and $1 - z_t$ swapped.)
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 13; Lecture 6, slides 53–54, 56
+      - source: d2l
+        locator: Sec. 12.1.3 Gated Recurrent Units
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html#sec-gru
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q13
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-073
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - gru
+      - update-gate
+    question: |
+      A GRU updates its state as $h_t = (1 - z_t)\,h_{t-1} + z_t\,\tilde h_t$, where $z_t$ is the update gate
+      and $\tilde h_t$ the candidate. For one unit, $h_{t-1} = 0.8$, $\tilde h_t = -0.4$ and $z_t = 0.25$.
+      What is $h_t$?
+    answer:
+      numeric: 0.5
+      tolerance: 0.001
+      model: $h_t = 0.75 \cdot 0.8 + 0.25 \cdot (-0.4) = 0.6 - 0.1 = 0.5$
+    explanation: |
+      With $z_t = 0.25$, three quarters of the old state are kept and one quarter of the candidate is
+      mixed in: $0.6 - 0.1 = 0.5$ [^1]. The update gate thus sets the balance between old and new
+      information. Watch the convention: d2l writes $h_t = z_t h_{t-1} + (1 - z_t)\tilde h_t$, where a large
+      $z_t$ keeps the old state instead [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 13; Lecture 6, slides 54–55
+      - source: d2l
+        locator: Sec. 12.1.3 Gated Recurrent Units
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html#sec-gru
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q13-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-074
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - rnn
+      - hidden-state
+    question: An RNN keeps information from earlier time steps in its {{1}}, which it passes on to the next step.
+    answer:
+      blanks:
+        - accept:
+            - hidden state
+            - hidden states
+            - hidden-state
+            - hidden state vector
+            - state
+            - internal state
+            - recurrent state
+          hint: two words
+      model: The hidden state $h_t$.
+    explanation: |
+      At each step the RNN computes $h_t$ from the input $x_t$ and the previous $h_{t-1}$, and hands $h_t$
+      on to step $t+1$; this hidden state is its memory [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 20; Lecture 6, slides 9, 11
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#sec-rnn-w-hidden-states
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q20
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-075
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l06
+      - hidden-state
+      - tensor-shapes
+    question: |
+      An RNN with hidden size 64 reads a 12-token sentence (one sentence, batch size 1). How many numbers
+      make up the memory it passes from step 5 to step 6?
+    options:
+      - text: 64, the size of one hidden state
+        correct: true
+      - text: 320, one 64-vector for each of the 5 steps so far
+        why: Past steps are not stored separately; they are summarized in one fixed-size state.
+      - text: 768, one 64-vector for every token in the sentence
+        why: Future tokens have not been read yet, and past ones are compressed into one state.
+      - text: 12, one number per token
+        why: The state size is set by the hidden size, not by the sentence length.
+    explanation: |
+      The hidden state $h_5 \in \mathbb{R}^{64}$ is a fixed-size summary of everything read so far; it does
+      not grow with the number of steps [^1][^2]. This is what lets an RNN handle sequences of any length,
+      and also why distant details can get lost.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 20; Lecture 6, slides 11, 21
+      - source: d2l
+        locator: Sec. 8.4.1.1 Constant Memory per Step
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html#sec-rnn-constant-memory
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q20-v2
+    status: reviewed
+    reviewed_by: claude

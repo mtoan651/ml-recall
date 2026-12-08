@@ -699,6 +699,7 @@ questions:
       - ce6146
       - ce6146-ex02
       - ce6146-ex03
+      - ce6146-ex04
       - regularization
     question: What is the main goal of regularizing a neural network?
     options:
@@ -779,6 +780,7 @@ questions:
     tags:
       - ce6146
       - ce6146-ex03
+      - ce6146-ex04
       - momentum
       - optimizers
     question: How does momentum change gradient-based updates?
@@ -809,6 +811,9 @@ questions:
       - adam
       - ce6146
       - ce6146-ex03
+      - ce6146-ex04
+      - ce6146-ex05
+      - ce6146-ex10
       - optimizers
     question: Which description fits the Adam optimizer?
     options:
@@ -836,6 +841,7 @@ questions:
     tags:
       - ce6146
       - ce6146-ex03
+      - ce6146-ex04
       - dropout
       - regularization
     question: Which regularization technique randomly deactivates a subset of units at every training step?
@@ -4846,5 +4852,137 @@ questions:
     source:
       id: ncu-intro-dl
       ref: lecture-03/q70
+    status: reviewed
+    reviewed_by: claude
+  - id: training-130
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - l2-regularization
+      - weight-decay
+    question: What quantity does an L2 regularization term penalize?
+    options:
+      - text: The squares of the weights
+        correct: true
+      - text: The signed sum of the weights
+        why: Positive and negative weights would cancel, so large weights could go unpunished.
+      - text: The absolute values of the weights
+        why: That is the L1 (lasso) penalty.
+      - text: The bias terms only
+        why: L2 regularization acts on the weights; biases are usually left unpenalized.
+    explanation: |
+      L2 regularization (weight decay) adds $\lambda \sum_i w_i^2$ to the loss, so large weights become
+      costly and the model is pushed toward smaller, smoother solutions [^1][^2]. (d2l writes the penalty
+      as $\frac{\lambda}{2}\lVert w \rVert_2^2$; the factor $\frac12$ only rescales $\lambda$.)
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 14; Lecture 3, slide 62
+      - source: d2l
+        locator: Sec. 2.7.1.1 The Penalized Loss
+        url: https://d2l.ai/chapter_linear-regression/weight-decay.html#the-penalized-loss
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q14
+    status: reviewed
+    reviewed_by: claude
+  - id: training-131
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l03
+      - l2-regularization
+    question: |
+      A model's data loss is $L = 1.2$ and its weights are $w = (0.5, -1, 2)$. With L2 regularization
+      $L_{\text{new}} = L + \lambda \sum_i w_i^2$ and $\lambda = 0.05$, what is $L_{\text{new}}$?
+    answer:
+      numeric: 1.4625
+      tolerance: 0.0005
+      model: $\sum_i w_i^2 = 0.25 + 1 + 4 = 5.25$; $1.2 + 0.05 \cdot 5.25 = 1.4625$
+    explanation: |
+      Squaring removes the sign, so $-1$ costs as much as $1$, and the largest weight dominates:
+      $\sum w_i^2 = 5.25$ and the penalty is $0.2625$ [^1][^2]. An L1 penalty with the same $\lambda$ would use
+      $|w_i|$ instead: $0.05 \cdot 3.5 = 0.175$.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 14; Lecture 3, slide 62
+      - source: d2l
+        locator: Sec. 2.7.1.1 The Penalized Loss
+        url: https://d2l.ai/chapter_linear-regression/weight-decay.html#the-penalized-loss
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q14-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: training-132
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - early-stopping
+      - overfitting
+    question: Which of these measures helps reduce overfitting?
+    options:
+      - text: Training on a smaller subset of the data
+        why: Less data makes it easier to memorize the training set, so overfitting gets worse.
+      - text: Adding more hidden layers
+        why: More layers raise capacity, which tends to increase overfitting.
+      - text: Early stopping
+        correct: true
+      - text: Training for many more epochs
+        why: Longer training gives the model more time to fit noise in the training set, so overfitting grows.
+    explanation: |
+      Early stopping watches the validation performance and ends training once it stops improving, before
+      the model starts fitting noise in the training set [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 19; Lecture 3, slide 67
+      - source: d2l
+        locator: Sec. 4.5.4 Early Stopping
+        url: https://d2l.ai/chapter_multilayer-perceptrons/generalization-deep.html#sec-early-stopping
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q19
+    status: reviewed
+    reviewed_by: claude
+  - id: training-133
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex08
+      - ce6146-l03
+      - early-stopping
+      - patience
+    question: |
+      Early stopping with patience 2 ends training after 2 consecutive epochs without a new best
+      validation loss, then restores the best weights. The validation losses for epochs 1–8 are
+      0.90, 0.72, 0.61, 0.58, 0.60, 0.57, 0.59, 0.62. What happens?
+    options:
+      - text: Training stops after epoch 5; epoch 4's weights are restored
+        why: Epoch 5 is only the first epoch without improvement; epoch 6 then sets a new best.
+      - text: Training stops after epoch 8; epoch 6's weights are restored
+        correct: true
+      - text: Training stops after epoch 8; epoch 8's weights are kept
+        why: The final weights have a higher validation loss (0.62) than the best checkpoint.
+      - text: Training stops after epoch 7; epoch 6's weights are restored
+        why: Epoch 7 is only one epoch without improvement; patience 2 needs a second one.
+    explanation: |
+      The best loss falls to 0.58 at epoch 4; epoch 5 does not improve, but epoch 6 sets a new best
+      (0.57) and resets the counter. Epochs 7 and 8 both fail to beat 0.57, so training stops after
+      epoch 8 and the epoch-6 checkpoint is restored [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 8, question 19; Lecture 3, slide 67
+      - source: d2l
+        locator: Sec. 4.5.4 Early Stopping
+        url: https://d2l.ai/chapter_multilayer-perceptrons/generalization-deep.html#sec-early-stopping
+    source:
+      id: ncu-intro-dl
+      ref: exercise-08/q19-v2
     status: reviewed
     reviewed_by: claude
