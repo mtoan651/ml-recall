@@ -4841,3 +4841,825 @@ questions:
       ref: lecture-04/slide-71
     status: reviewed
     reviewed_by: claude
+  - id: cnn-136
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - parameter-sharing
+      - parameter-count
+    question: On image inputs, why does a convolutional network usually need far fewer parameters than a fully connected network?
+    options:
+      - text: It learns one dedicated filter for each pixel position
+        why: That would be a locally connected layer without sharing; a CNN reuses each filter at every position.
+      - text: It applies the same small kernel at every location of the image
+        correct: true
+      - text: It discards its feature maps after each layer
+        why: Feature maps are the layer outputs that the next layer consumes; nothing is discarded, and they hold no parameters anyway.
+      - text: It ignores the values of neighbouring pixels
+        why: The opposite — each unit looks only at a small neighbourhood, which is exactly what a kernel covers.
+    explanation: |
+      A convolutional unit connects only to a small local patch (local connectivity), and the same kernel weights
+      are slid over every position (weight sharing) [^1]. The parameter count therefore depends on the kernel size
+      and the channel counts, not on the number of pixels, whereas a fully connected layer needs one weight per
+      input–output pair [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 6; Lecture 4, slides 7–9
+      - source: d2l
+        locator: Sec. 6.1.2 Constraints on the Fully Connected Layer
+        url: https://d2l.ai/chapter_convolutional-neural-networks/why-conv.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q06
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-137
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-l04
+      - parameter-sharing
+      - parameter-count
+    question: |
+      A single-channel $32 \times 32$ image is mapped to one $32 \times 32$ output map (no biases). Compare three layers:
+      (A) fully connected, every output unit linked to every pixel; (B) locally connected, each output unit sees only
+      the $3 \times 3$ patch around its position but has its own weights; (C) a $3 \times 3$ convolution (same padding).
+      How many weights does each layer have?
+    options:
+      - text: A 1,048,576; B 9,216; C 9
+        correct: true
+      - text: A 1,048,576; B 9; C 9
+        why: Without sharing, each of the 1,024 output positions keeps its own 9 weights, so B needs $1024 \times 9$.
+      - text: A 9,216; B 9,216; C 9
+        why: In A each of the 1,024 outputs connects to all 1,024 pixels, giving $1024^2$ weights.
+      - text: A 1,048,576; B 1,048,576; C 9,216
+        why: Locality limits each output to 9 inputs, and sharing then leaves one 9-weight kernel for all positions.
+    explanation: |
+      A: $1024 \times 1024 = 1{,}048{,}576$ weights. Local connectivity (B) keeps only the 9 inputs near each output,
+      $1024 \times 9 = 9{,}216$. Weight sharing (C) reuses one $3 \times 3$ kernel at every position, leaving 9 weights
+      [^1][^2]. The two CNN principles save parameters separately: locality removes far-away connections, and sharing
+      removes the dependence on the number of positions.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 6; Lecture 4, slides 7–9
+      - source: d2l
+        locator: Sec. 6.1.2.2 Locality
+        url: https://d2l.ai/chapter_convolutional-neural-networks/why-conv.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q06-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-138
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-ex10
+      - receptive-field
+    question: In a convolutional network, what is meant by the receptive field of a unit?
+    options:
+      - text: The number of classes the network can predict
+        why: That is the size of the output layer, unrelated to any single unit's view of the input.
+      - text: The step size used when updating that unit's filter weights
+        why: That is the learning rate, an optimizer setting.
+      - text: The number of images available for training
+        why: That is the dataset size.
+      - text: The input region whose values can change the unit's output
+        correct: true
+    explanation: |
+      The receptive field of a unit is the region of the original input whose values can change that unit's
+      activation through all earlier layers [^1][^2]. It grows as layers are stacked, so deeper units see more
+      global context.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 7; Lecture 4, slide 8
+      - source: d2l
+        locator: Sec. 6.2.4 Feature Maps and Receptive Fields
+        url: https://d2l.ai/chapter_convolutional-neural-networks/conv-layer.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q07
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-139
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-l04
+      - receptive-field
+      - parameter-count
+    question: |
+      Two $3 \times 3$ convolutions with stride 1 are stacked, each mapping $C$ channels to $C$ channels (no biases).
+      A unit of the second layer sees the same square input region as a single $k \times k$ convolution would:
+      $k =$ {{1}}. The ratio (weights of the two $3 \times 3$ layers) / (weights of that one $k \times k$ layer) is
+      {{2}}.
+    answer:
+      blanks:
+        - numeric: 5
+          tolerance: 0
+          hint: an integer
+        - numeric: 0.72
+          tolerance: 0.005
+          hint: a decimal
+      model: $k = 1 + 2 + 2 = 5$; ratio $= 2 \cdot 9C^2 / (25C^2) = 18/25 = 0.72$.
+    explanation: |
+      Each stride-1 $3 \times 3$ layer widens the receptive field by $3 - 1 = 2$ pixels, so two of them cover
+      $5 \times 5$ input pixels [^1][^2]. The stack needs $2 \times 9C^2 = 18C^2$ weights, one $5 \times 5$ layer
+      $25C^2$, so the ratio is $0.72$ — the same receptive field for fewer parameters and with an extra nonlinearity
+      in between, which is why VGG-style networks stack small kernels [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 7; Lecture 4, slides 8, 24
+      - source: d2l
+        locator: Sec. 6.2.4.1 Stacked Layers
+        url: https://d2l.ai/chapter_convolutional-neural-networks/conv-layer.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q07-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-140
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - channels
+      - kernels
+    question: A convolutional layer contains 8 filters. How many feature maps does it output?
+    options:
+      - text: '1'
+        why: Each filter yields its own map; the maps are not summed into one.
+      - text: '3'
+        why: 3 is a typical number of input channels (RGB); it does not set the number of outputs.
+      - text: '8'
+        correct: true
+      - text: '24'
+        why: The input channels are summed inside each filter, so they do not multiply the number of maps.
+    explanation: |
+      Each filter spans all input channels, sums over them and adds its bias, producing one 2-D feature map [^1][^2].
+      With 8 filters the layer outputs 8 maps, i.e. 8 output channels.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 8; Lecture 4, slides 14–15
+      - source: d2l
+        locator: Sec. 6.4.2 Multiple Output Channels
+        url: https://d2l.ai/chapter_convolutional-neural-networks/channels.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q08
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-141
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-l04
+      - channels
+      - output-shape
+    question: |
+      A convolutional layer with stride 1 and no padding turns a $28 \times 28 \times 6$ tensor (height × width ×
+      channels) into a $24 \times 24 \times 10$ tensor. Which filters does it use?
+    options:
+      - text: 10 filters, each of size $5 \times 5 \times 6$
+        correct: true
+      - text: 6 filters, each of size $5 \times 5 \times 10$
+        why: The filter count sets the output channels (10), and each filter's depth must match the input channels (6).
+      - text: 10 filters, each of size $5 \times 5 \times 1$
+        why: A standard convolution filter spans all 6 input channels, not just one.
+      - text: 60 filters, each of size $5 \times 5$
+        why: The 6 input channels are summed inside one filter; only the 10 output channels need separate filters.
+    explanation: |
+      The spatial size shrinks from 28 to 24, so $28 - k + 1 = 24$ gives a $5 \times 5$ kernel [^1]. Each filter
+      covers all input channels (depth 6) and produces one output map, so 10 output channels need 10 filters [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 8; Lecture 4, slides 14, 22, 24
+      - source: d2l
+        locator: Sec. 6.4 Multiple Input and Multiple Output Channels
+        url: https://d2l.ai/chapter_convolutional-neural-networks/channels.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q08-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-142
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - stride
+      - output-shape
+    question: The stride of a convolution is changed from 1 to 2 and nothing else changes. What is the usual result?
+    options:
+      - text: Its output map gets smaller in height and width
+        correct: true
+      - text: The layer produces additional output channels
+        why: The number of output channels equals the number of filters, which did not change.
+      - text: Each kernel gains extra weights
+        why: Stride only changes where the kernel is placed, not its size.
+      - text: The input image is upsampled to twice its resolution
+        why: Stride never changes the input; a larger stride visits fewer positions of it.
+    explanation: |
+      With stride 2 the kernel jumps two pixels between positions, so it is evaluated at roughly half as many
+      positions along each axis and the output map shrinks [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 9; Lecture 4, slides 16–17
+      - source: d2l
+        locator: Sec. 6.3.2 Stride
+        url: https://d2l.ai/chapter_convolutional-neural-networks/padding-and-strides.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q09
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-143
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-l04
+      - stride
+      - output-shape
+    question: |
+      A $32 \times 32$ input passes through a $3 \times 3$ convolution with padding 1 on each side and stride 2
+      (no dilation). Using $\lfloor (n + 2p - k)/s \rfloor + 1$, what is the side length of the output?
+    answer:
+      numeric: 16
+      tolerance: 0
+      hint: an integer
+      model: $\lfloor (32 + 2 - 3)/2 \rfloor + 1 = \lfloor 15.5 \rfloor + 1 = 16$
+    explanation: |
+      With stride 1 the same layer would keep the size at 32; stride 2 roughly halves it:
+      $\lfloor 31/2 \rfloor + 1 = 16$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 9; Lecture 4, slides 17, 22
+      - source: d2l
+        locator: Sec. 6.3.2 Stride
+        url: https://d2l.ai/chapter_convolutional-neural-networks/padding-and-strides.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q09-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-144
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - padding
+    question: What is the main purpose of surrounding the input with zeros before a convolution?
+    options:
+      - text: To increase the number of input channels of the image
+        why: Padding extends height and width; the channel count is unchanged.
+      - text: To freeze the kernel weights during training
+        why: Padding has no effect on whether weights are trainable.
+      - text: To keep border information and control output size
+        correct: true
+      - text: To make a loss function unnecessary
+        why: Training still needs a loss; padding only changes the geometry of the convolution.
+    explanation: |
+      Without padding, border pixels are covered by few kernel positions and each layer shrinks the map [^1].
+      Zero padding lets the kernel be centred on edge pixels, so edge content is kept and, with the right amount,
+      the output keeps the input's height and width [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 10; Lecture 4, slides 16, 18
+      - source: d2l
+        locator: Sec. 6.3.1 Padding
+        url: https://d2l.ai/chapter_convolutional-neural-networks/padding-and-strides.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q10
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-145
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-l04
+      - padding
+      - convolution
+    question: |
+      The $4 \times 4$ image
+      $$X = \begin{bmatrix}1&2&0&1\\3&1&1&0\\0&2&1&1\\1&0&2&1\end{bmatrix}$$
+      is convolved with a $3 \times 3$ kernel of all ones, stride 1 and one pixel of zero padding on every side, so the
+      output is also $4 \times 4$. What is the top-left output value, the one whose window is centred on pixel
+      $X_{1,1} = 1$ in the corner?
+    answer:
+      numeric: 7
+      tolerance: 0
+      hint: an integer
+      model: Only 4 of the 9 window cells lie on the image, $1 + 2 + 3 + 1 = 7$; the other 5 are padded zeros.
+    explanation: |
+      With padding 1 the window can be centred on the corner pixel; 5 of its 9 cells fall on padded zeros, so the
+      output is the sum of the top-left $2 \times 2$ block, $1 + 2 + 3 + 1 = 7$ [^1][^2]. Without padding the first
+      window would be centred on $X_{2,2}$ instead (giving 11), the output would shrink to $2 \times 2$, and the corner
+      pixel would enter only one output value — padding keeps border information and the map size.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 10; Lecture 4, slide 18
+      - source: d2l
+        locator: Sec. 6.3.1.2 Zero Padding
+        url: https://d2l.ai/chapter_convolutional-neural-networks/padding-and-strides.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q10-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-146
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-ex07
+      - parameter-count
+    question: |
+      A convolutional layer has 8 filters of size $3 \times 3$, reads an input with 3 channels and gives each filter
+      one bias. How many trainable parameters does it have?
+    options:
+      - text: '27'
+        why: That is the weight count of a single filter ($3 \cdot 3 \cdot 3$), without the other 7 filters or any bias.
+      - text: '72'
+        why: This counts $3 \cdot 3 \cdot 8$, forgetting that each filter spans all 3 input channels.
+      - text: '224'
+        correct: true
+      - text: '216'
+        why: These are only the weights; the 8 biases are trainable too.
+    explanation: |
+      Each filter has $3 \times 3 \times 3 = 27$ weights, so 8 filters hold $27 \times 8 = 216$ weights; adding one bias
+      per filter gives $216 + 8 = 224$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 13; Exercise 7, question 1; Lecture 4, slide 24
+      - source: d2l
+        locator: Sec. 6.4.2.1 Parameters and Cost
+        url: https://d2l.ai/chapter_convolutional-neural-networks/channels.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q13
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-147
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-l04
+      - parameter-count
+      - channels
+    question: |
+      A convolutional layer with $3 \times 3$ kernels reads a 16-channel input and has one bias per filter. Its total
+      number of trainable parameters is 4,640. How many output channels does it produce?
+    answer:
+      numeric: 32
+      tolerance: 0
+      hint: an integer
+      model: Each filter has $3 \cdot 3 \cdot 16 + 1 = 145$ parameters, and $4640 / 145 = 32$.
+    explanation: |
+      Parameters $= C_{out}\,(k \cdot k \cdot C_{in} + 1)$ [^1][^2]. Here one filter holds $9 \times 16 = 144$ weights
+      plus a bias, i.e. 145 parameters, so $C_{out} = 4640 / 145 = 32$ filters, one per output channel.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 13; Lecture 4, slide 24
+      - source: d2l
+        locator: Sec. 6.4.2.1 Parameters and Cost
+        url: https://d2l.ai/chapter_convolutional-neural-networks/channels.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q13-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-148
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-ex07
+      - max-pooling
+    question: A $2 \times 2$ max-pooling window covers the four values 1, 5, 3 and 2. What does it output?
+    options:
+      - text: '1'
+        why: That is the minimum of the window.
+      - text: '5'
+        correct: true
+      - text: '3'
+        why: Not the largest value; the average of the four values would be 2.75, not 3 either.
+      - text: '2'
+        why: That is simply the last value in the window.
+    explanation: Max pooling keeps the largest value in each window, here $\max(1, 5, 3, 2) = 5$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 14; Exercise 7, question 2; Lecture 4, slide 28
+      - source: d2l
+        locator: Sec. 6.5.1 Maximum Pooling and Average Pooling
+        url: https://d2l.ai/chapter_convolutional-neural-networks/pooling.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q14
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-149
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-l04
+      - max-pooling
+      - pooling
+    question: |
+      Pooling sometimes comes before any ReLU, so its inputs can be negative. Which value does $2 \times 2$ max
+      pooling keep from the window $\begin{bmatrix}-3&-1\\-4&-2\end{bmatrix}$?
+    options:
+      - text: $-1$
+        correct: true
+      - text: $-4$
+        why: That value has the largest magnitude but is the smallest number; max pooling takes the largest value.
+      - text: $0$
+        why: Pooling does not clip at zero the way ReLU does; it simply returns one of the window's values.
+      - text: $-2.5$
+        why: That is the window average, i.e. average pooling.
+    explanation: |
+      Max pooling returns the largest entry of the window, and among negative numbers that is the one closest to
+      zero: $\max(-3, -1, -4, -2) = -1$ [^1][^2]. (After a ReLU all inputs would be non-negative, but pooling itself
+      applies no threshold.)
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 14; Lecture 4, slide 28
+      - source: d2l
+        locator: Sec. 6.5.1 Maximum Pooling and Average Pooling
+        url: https://d2l.ai/chapter_convolutional-neural-networks/pooling.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q14-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-150
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-ex07
+      - ce6146-ex10
+      - pooling
+      - channels
+    question: Pooling is applied to every feature map separately. What does this usually do to the tensor's shape?
+    options:
+      - text: Height and width shrink; channel count stays the same
+        correct: true
+      - text: The number of channels is doubled
+        why: Pooling produces exactly one output map per input map.
+      - text: All channels are combined into a single map
+        why: Pooling never mixes channels; combining channels is what a convolution's filters do.
+      - text: It adds a new set of learnable weights for every channel
+        why: Pooling is a fixed operation (max or mean) with no trainable parameters.
+    explanation: |
+      Pooling summarizes local windows inside each map independently, so it reduces the spatial resolution while the
+      depth stays the same [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 15; Exercise 7, question 3; Lecture 4, slides 27–28
+      - source: d2l
+        locator: Sec. 6.5.5 Multiple Channels
+        url: https://d2l.ai/chapter_convolutional-neural-networks/pooling.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q15
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-151
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-l04
+      - pooling
+      - 1x1-convolution
+    question: |
+      A feature map of shape $28 \times 28 \times 256$ (height × width × channels) must become $28 \times 28 \times 64$
+      before the next block. Which layer does this?
+    options:
+      - text: A $1 \times 1$ convolution with 64 filters
+        correct: true
+      - text: $2 \times 2$ max pooling with stride 2
+        why: Pooling works per channel, so it gives $14 \times 14 \times 256$ — smaller maps, same depth.
+      - text: Global average pooling
+        why: It gives $1 \times 1 \times 256$, removing the spatial size and keeping the channels.
+      - text: $3 \times 3$ max pooling, stride 1, padding 1
+        why: This keeps the $28 \times 28$ size, and pooling never changes the number of channels.
+    explanation: |
+      Pooling is applied to each channel independently, so it can shrink height and width but never the channel
+      count [^1][^2]. Changing the depth needs filters that combine channels: a $1 \times 1$ convolution with 64
+      filters mixes the 256 channels at each position and keeps $28 \times 28$, at a cost of
+      $256 \cdot 64 + 64 = 16{,}448$ parameters [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 15; Lecture 4, slides 14, 27–28
+      - source: d2l
+        locator: Sec. 6.4.3 The 1×1 Convolution
+        url: https://d2l.ai/chapter_convolutional-neural-networks/channels.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q15-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-152
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-ex10
+      - global-average-pooling
+      - output-shape
+    question: Global average pooling is applied to a feature tensor of shape $H \times W \times C$. What shape comes out?
+    options:
+      - text: $H \times W \times 1$
+        why: That would average over the channels; GAP averages over the spatial positions instead.
+      - text: $H \times W \times C$
+        why: The shape would be unchanged, but GAP collapses all positions of each map into one number.
+      - text: $C \times C \times C$
+        why: GAP produces one value per channel, so the result has only $C$ entries.
+      - text: $1 \times 1 \times C$
+        correct: true
+    explanation: |
+      Global average pooling replaces each $H \times W$ map by the mean of all its values, giving one number per
+      channel, i.e. $1 \times 1 \times C$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 16; Lecture 4, slide 32
+      - source: d2l
+        locator: Sec. 6.5.3 Global Pooling
+        url: https://d2l.ai/chapter_convolutional-neural-networks/pooling.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q16
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-153
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex06
+      - ce6146-l04
+      - global-average-pooling
+      - translation-invariance
+    question: |
+      One channel of a CNN's last feature map is $4 \times 4$. For an image with a small object, the channel is 8 at
+      the object's position and 0 everywhere else. The object then moves to another place (still inside the image),
+      so the 8 appears at a different position. What does global average pooling output for this channel, before and
+      after the move?
+    options:
+      - text: 0.5 both times
+        correct: true
+      - text: 8 both times
+        why: That is global max pooling; the average spreads the 8 over all 16 positions.
+      - text: 0.5 before, a different value after
+        why: The mean of a map does not depend on where its values sit.
+      - text: A $4 \times 4$ map, with the 8 moved
+        why: Global average pooling returns one number per channel, not a map.
+    explanation: |
+      GAP replaces the whole $H \times W$ map by its mean, $8/16 = 0.5$, wherever the 8 sits [^1]. Because it discards
+      position, global pooling yields the same value for any placement of the response — it makes the classifier head
+      invariant to where a feature occurs [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 6, question 16; Lecture 4, slides 10, 32
+      - source: d2l
+        locator: Sec. 6.5.3 Global Pooling
+        url: https://d2l.ai/chapter_convolutional-neural-networks/pooling.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-06/q16-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-154
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l04
+      - stride
+      - downsampling
+    question: |
+      A $1 \times 1$ convolution without padding is applied to a $56 \times 56$ feature map. With stride 1 the output is
+      $56 \times 56$; with stride 2 instead it is $28 \times 28$. With stride 2, what fraction of the input positions
+      affect the output at all?
+    options:
+      - text: Every input position, as with stride 1
+        why: Each output reads one position, and stride 2 visits only every other row and every other column.
+      - text: One half
+        why: The positions are skipped along both axes, so the fraction is $\tfrac12 \times \tfrac12$.
+      - text: One quarter
+        correct: true
+      - text: None, since a $1 \times 1$ kernel cannot downsample
+        why: Downsampling comes from the stride, whatever the kernel size.
+    explanation: |
+      A larger stride evaluates the kernel at fewer positions, so the output shrinks [^1][^2]. Stride 2 keeps every
+      second row and column, $28 \times 28 = 784$ of the $3{,}136$ positions, and a $1 \times 1$ kernel reads only those:
+      a quarter of the input. When the stride exceeds the kernel size, the skipped pixels are lost entirely — an
+      extreme case of the fine detail that a larger stride can discard.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 6; Exercise 6, question 9; Lecture 4, slide 17
+      - source: d2l
+        locator: Sec. 6.3.2.1 Strided Convolution
+        url: https://d2l.ai/chapter_convolutional-neural-networks/padding-and-strides.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q06
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-155
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l04
+      - stride
+      - output-shape
+    question: |
+      A $3 \times 3$ convolution with one pixel of padding on each side (no dilation) must turn a $64 \times 64$ input
+      into a $16 \times 16$ output. Using $\lfloor (n + 2p - k)/s \rfloor + 1$, which stride $s$ does this?
+    answer:
+      numeric: 4
+      tolerance: 0
+      hint: an integer
+      model: $\lfloor 63/s \rfloor + 1 = 16$ needs $\lfloor 63/s \rfloor = 15$, so $s = 4$ ($s = 3$ gives 22, $s = 5$ gives 13).
+    explanation: |
+      $n + 2p - k = 64 + 2 - 3 = 63$, so the output side is $\lfloor 63/s \rfloor + 1$ [^1][^2]. Stride 4 gives
+      $\lfloor 15.75 \rfloor + 1 = 16$; strides 3 and 5 give 22 and 13. Each step of stride shrinks the output roughly
+      by that factor along each axis.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 6; Lecture 4, slides 17, 22
+      - source: d2l
+        locator: Sec. 6.3.2.1 Strided Convolution
+        url: https://d2l.ai/chapter_convolutional-neural-networks/padding-and-strides.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q06-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-156
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - padding
+      - output-shape
+    question: A $3 \times 3$ convolution with stride 1 should return a map with the same height and width as its input. What achieves this?
+    options:
+      - text: Using no padding at all, so only valid positions remain
+        why: Without padding a $3 \times 3$ kernel removes one pixel on each side, so the map shrinks by 2.
+      - text: Padding the input with one pixel on every side
+        correct: true
+      - text: Using more output filters
+        why: More filters add output channels but do not change the spatial size.
+      - text: Raising the learning rate
+        why: The learning rate affects training, not the shape of the layer's output.
+    explanation: |
+      With stride 1 the output size is $n + 2p - k + 1$. For $k = 3$, choosing $p = 1$ gives $n + 2 - 3 + 1 = n$, so
+      height and width are kept ("same" padding, $p = (k-1)/2$) [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 7; Lecture 4, slides 18–19, 22
+      - source: d2l
+        locator: Sec. 6.3.1.2 Zero Padding
+        url: https://d2l.ai/chapter_convolutional-neural-networks/padding-and-strides.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q07
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-157
+    type: short_answer
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l04
+      - padding
+      - dilated-convolution
+    question: |
+      A $3 \times 3$ convolution with dilation $d = 2$ and stride 1 should keep the input's height and width. With
+      $H_{out} = \lfloor (H + 2p - d(k-1) - 1)/s \rfloor + 1$, how many pixels of padding $p$ are needed on each side?
+    answer:
+      numeric: 2
+      tolerance: 0
+      hint: an integer
+      model: $H + 2p - 2\cdot 2 - 1 + 1 = H \Rightarrow 2p = 4 \Rightarrow p = 2$
+    explanation: |
+      Dilation 2 spreads the 9 weights over an effective $5 \times 5$ area: $k_{eff} = k + (k-1)(d-1) = 5$ [^1][^2].
+      Keeping the size at stride 1 needs $p = (k_{eff} - 1)/2 = 2$, not the $p = 1$ that suits an ordinary
+      $3 \times 3$ kernel.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 7; Lecture 4, slides 21–23
+      - source: d2l
+        locator: Sec. 6.3.3 Dilation
+        url: https://d2l.ai/chapter_convolutional-neural-networks/padding-and-strides.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q07-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-158
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - global-average-pooling
+    question: |
+      A feature tensor has 2 channels of size $2 \times 2$. Channel 1 is $\begin{bmatrix}1&3\\5&7\end{bmatrix}$ and
+      channel 2 is $\begin{bmatrix}0&2\\2&4\end{bmatrix}$. What does global average pooling output?
+    options:
+      - text: $(4,\ 2)$
+        correct: true
+      - text: $(7,\ 4)$
+        why: These are the channel maxima, i.e. global max pooling.
+      - text: $(16,\ 8)$
+        why: These are the channel sums; GAP divides each by the 4 positions.
+      - text: $\begin{bmatrix}0.5&2.5\\3.5&5.5\end{bmatrix}$
+        why: This averages across the two channels at each position; GAP averages over the positions of each channel.
+    explanation: |
+      GAP averages each channel over all its positions: $(1+3+5+7)/4 = 4$ and $(0+2+2+4)/4 = 2$, giving one value per
+      channel — a $1 \times 1 \times 2$ result [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 8; Lecture 4, slide 32
+      - source: d2l
+        locator: Sec. 6.5.3 Global Pooling
+        url: https://d2l.ai/chapter_convolutional-neural-networks/pooling.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q08
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-159
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l04
+      - global-average-pooling
+      - flatten
+    question: |
+      A classifier ends with `nn.Flatten()` followed by `nn.Linear(7*7*512, 10)`. It was trained on
+      $224 \times 224$ images, where the last feature tensor is $7 \times 7 \times 512$. At test time it is given one
+      $288 \times 288$ image, which yields a $9 \times 9 \times 512$ tensor. What happens, and which head change
+      would avoid it?
+    options:
+      - text: A shape error (41,472 inputs vs 25,088 expected); GAP before the dense layer would avoid it
+        correct: true
+      - text: It runs, because the dense layer reads only the first 25,088 values
+        why: A linear layer does not truncate; a mismatched input size raises an error.
+      - text: It runs, because flatten averages away the extra positions
+        why: Flatten only reshapes; it keeps all $9 \cdot 9 \cdot 512$ values. Averaging is what GAP does.
+      - text: A shape error; adding more filters to the last conv layer would avoid it
+        why: More filters change the channel count, not the dependence of the flattened length on the spatial size.
+    explanation: |
+      Flatten keeps every position, so its output length grows with the input size: $9 \cdot 9 \cdot 512 = 41{,}472$
+      instead of $7 \cdot 7 \cdot 512 = 25{,}088$, and the dense layer cannot accept it. With global average pooling, each channel
+      is reduced to a single mean ($1 \times 1 \times C$) whatever the spatial size, so a GAP head would always
+      pass 512 values to the dense layer [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 8; Lecture 4, slides 32, 38
+      - source: d2l
+        locator: Sec. 6.5.3 Global Pooling
+        url: https://d2l.ai/chapter_convolutional-neural-networks/pooling.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q08-v2
+    status: reviewed
+    reviewed_by: claude

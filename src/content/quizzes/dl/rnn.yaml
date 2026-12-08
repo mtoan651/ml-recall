@@ -5617,3 +5617,816 @@ questions:
       ref: lecture-06/slide-67
     status: reviewed
     reviewed_by: claude
+  - id: rnn-161
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - hidden-state
+      - rnn
+    question: Which mechanism allows an RNN to make use of inputs it saw earlier in the sequence?
+    options:
+      - text: A different filter for every time step
+        why: An RNN reuses one set of weights at all steps; memory comes from the state, not from per-step filters.
+      - text: A hidden state that is handed on to the following step
+        correct: true
+      - text: Requiring all inputs to have a fixed image size
+        why: Fixed sizes are a CNN/FNN constraint and have nothing to do with memory.
+      - text: Treating the inputs as an unordered set
+        why: Ignoring order is exactly what an RNN avoids; its state depends on the order of inputs.
+    explanation: |
+      At each step the RNN computes a new hidden state from the current input and the previous hidden state, and
+      passes it on; this state summarizes what has been seen so far [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 9; Lecture 6, slides 5, 9, 11
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q09
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-162
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l06
+      - hidden-state
+      - initialization
+    question: |
+      An RNN computes $h_t = f(W_{xh}x_t + W_{hh}h_{t-1} + b_h)$. When it starts reading a new, independent sentence,
+      what is normally used as $h_0$, the "previous" state for the first word?
+    options:
+      - text: A fixed initial vector, usually all zeros
+        correct: true
+      - text: The embedding of the first word
+        why: The first word enters as $x_1$; $h_0$ is a separate state that stands for "nothing read yet".
+      - text: A new random vector for every sentence
+        why: Random starting states would make the outputs for the same sentence change from run to run.
+      - text: The average hidden state over the training set
+        why: Standard RNNs do not compute such an average; the initial state is a fixed vector, normally zero.
+    explanation: |
+      Before the first step nothing has been read, so the memory starts from a fixed initial state, normally the zero
+      vector [^1][^2]. From then on, each $h_t$ is built from $x_t$ and $h_{t-1}$, which is how information from earlier
+      inputs reaches later steps. (PyTorch's `nn.RNN` also uses zeros when no $h_0$ is passed [^3].)
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 9; Lecture 6, slides 9–10, 21
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html
+      - title: PyTorch documentation, torch.nn.RNN
+        locator: Inputs, h_0 (defaults to zeros)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.RNN.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q09-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-163
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - sequence-labeling
+      - slot-filling
+    question: In slot filling, a feedforward network labels every word on its own. Why can it get labels wrong?
+    options:
+      - text: It is unable to apply activation functions
+        why: Feedforward networks use activation functions in every hidden layer.
+      - text: It can only ever produce a single output
+        why: It can output a label distribution for each word; the problem is what information it uses.
+      - text: It has no access to the earlier words that decide the context
+        correct: true
+      - text: It accepts only images as input
+        why: An FNN takes any fixed-size vector, such as a word embedding.
+    explanation: |
+      The slot of a word often depends on what came before it: "Taoyuan" is an arrival city after "arrive in" but a
+      departure city after "leave". An FNN that sees one word vector at a time has no memory of the preceding words,
+      so it must give the same answer in both contexts [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 10; Lecture 6, slides 6–8
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q10
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-164
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l06
+      - slot-filling
+      - sequence-labeling
+    question: |
+      To give a feedforward slot tagger some context, its input for each word is that word together with the
+      **two words just before it**. For which sentence can it still not tell whether "Taoyuan" is the arrival or the
+      departure city?
+    options:
+      - text: I will arrive in Taoyuan on Friday
+        why: The window for "Taoyuan" is "arrive in Taoyuan", so the deciding verb is visible.
+      - text: We leave Taoyuan at noon
+        why: The window "We leave Taoyuan" contains the deciding verb.
+      - text: I will arrive on Monday in Taoyuan
+        correct: true
+      - text: Departing from Taoyuan at noon
+        why: The window "Departing from Taoyuan" contains the deciding word.
+    explanation: |
+      Here the window for "Taoyuan" is "Monday in Taoyuan"; the verb "arrive" lies outside it, so the tagger sees the
+      same input as in a departure sentence [^1]. A fixed window only moves the limit; an RNN's hidden state can carry
+      the cue across any number of words, and some tasks cannot be solved by any fixed-window model at all [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 10; Lecture 6, slides 8, 11–12
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States (fixed-window models)
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q10-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-165
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - weight-sharing
+      - rnn
+    question: Drawn unrolled over time, an RNN looks like a chain of copies of one cell. What is identical in every copy?
+    options:
+      - text: The trainable weight matrices and biases
+        correct: true
+      - text: The token fed in as input
+        why: Each step receives the next element of the sequence, so inputs differ.
+      - text: The target label to be predicted
+        why: Targets differ per step, e.g. one slot label per word.
+      - text: Nothing — each copy is a separate, unrelated network
+        why: The copies are the same network applied again; that is what parameter sharing means.
+    explanation: |
+      Unrolling only redraws the loop: the same $W_{xh}$, $W_{hh}$, $W_{hy}$ and biases are applied at every step,
+      while inputs, hidden states and outputs change [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 11; Lecture 6, slides 11, 22
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q11
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-166
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l06
+      - weight-sharing
+      - bptt
+      - memory
+    question: |
+      An RNN is trained with full backpropagation through time. Its training sequences grow from 50 to 100 time steps.
+      What happens to the number of trainable parameters and to the activations stored for the backward pass?
+    options:
+      - text: Parameters double; the stored activations stay the same
+        why: It is the other way round — the weights are shared, while every extra step adds states to store.
+      - text: Both double
+        why: Sharing means the weight count does not depend on the sequence length.
+      - text: Parameters unchanged; stored activations about double
+        correct: true
+      - text: Both stay the same
+        why: BPTT needs the hidden state of every step, so longer sequences mean more stored activations.
+    explanation: |
+      The same weights are reused at every step, so the parameter count is independent of $T$ [^2]. But the forward
+      pass must keep each step's hidden state (and output) for computing gradients, so the stored activations grow
+      linearly with $T$ [^1][^3]; truncated BPTT limits this memory cost [^3].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 11; Lecture 6, slides 20, 22, 36
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html
+      - source: d2l
+        locator: Sec. 8.5.2 Truncated Backpropagation Through Time
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q11-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-167
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - hidden-state
+      - vanilla-rnn
+    question: A standard (vanilla) RNN computes its hidden state at step $t$ from which quantities?
+    options:
+      - text: The true label and the previous output
+        why: Labels are only used in the loss; a vanilla RNN does not feed its output back into the state.
+      - text: The current input alone
+        why: Then the network would have no memory, just like a feedforward network.
+      - text: The previous hidden state alone
+        why: Then the new input would be ignored.
+      - text: The current input together with the previous hidden state
+        correct: true
+    explanation: |
+      $h_t = f(W_{xh}x_t + W_{hh}h_{t-1} + b_h)$ combines the new input with the state carried over from step $t-1$
+      [^1][^2]. The output head $\hat y_t = g(W_{hy}h_t + b_y)$ is computed from $h_t$ and is not fed back.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 12; Lecture 6, slides 14, 20, 22
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q12
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-168
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l06
+      - hidden-state
+      - forward-pass
+    question: |
+      A one-unit RNN computes $h_t = \tanh(w_{x}\,x_t + w_{h}\,h_{t-1} + b)$ with $w_x = 0.5$, $w_h = -1$ and
+      $b = 0.2$. The previous state is $h_{t-1} = 0.4$ and the current input is $x_t = 2$. What is $h_t$?
+      Round to 3 decimals.
+    answer:
+      numeric: 0.664
+      tolerance: 0.002
+      hint: a decimal
+      model: $\tanh(0.5 \cdot 2 - 1 \cdot 0.4 + 0.2) = \tanh(0.8) \approx 0.664$
+    explanation: |
+      The pre-activation is $0.5 \cdot 2 + (-1)(0.4) + 0.2 = 0.8$, and $\tanh(0.8) \approx 0.664$ [^1][^2]. The term
+      $w_h h_{t-1} = -0.4$ is the contribution of the memory; with a different history the same input would give a
+      different state.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 12; Lecture 6, slides 20, 22
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q12-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-169
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - sequence-modeling
+      - rnn-architectures
+    question: An RNN reads a whole review word by word and outputs a single sentiment label for it. Which input–output mapping is this?
+    options:
+      - text: One-to-many
+        why: That maps one input to a sequence of outputs, e.g. captioning an image.
+      - text: Many-to-one
+        correct: true
+      - text: Many-to-many
+        why: That would output a label at many steps, not a single label for the whole review.
+      - text: One-to-one
+        why: That is ordinary fixed-input, fixed-output classification with no sequence.
+    explanation: |
+      A sequence of word inputs is reduced to one output, typically read from the final hidden state, so this is
+      many-to-one [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 13; Lecture 6, slide 13
+      - title: The Unreasonable Effectiveness of Recurrent Neural Networks (Karpathy, 2015)
+        locator: Figure of input/output arrangements
+        url: https://karpathy.github.io/2015/05/21/rnn-effectiveness/
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q13
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-170
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l06
+      - sequence-modeling
+      - rnn-architectures
+    question: Which of these tasks has a one-to-many input–output structure?
+    options:
+      - text: Generating a sentence that describes a given photo
+        correct: true
+      - text: Deciding whether a product review is positive or negative
+        why: A sequence goes in and one label comes out — many-to-one.
+      - text: Tagging every word of a sentence with its part of speech
+        why: One output per input word — many-to-many with equal lengths.
+      - text: Classifying a single photo as cat or dog
+        why: One input, one output — one-to-one, no sequence at all.
+    explanation: Image captioning takes one input (the image) and produces a sequence of words, the one-to-many arrangement [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 13; Lecture 6, slide 13
+      - title: The Unreasonable Effectiveness of Recurrent Neural Networks (Karpathy, 2015)
+        locator: Figure of input/output arrangements
+        url: https://karpathy.github.io/2015/05/21/rnn-effectiveness/
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q13-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-171
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-ex10
+      - sequence-labeling
+      - rnn-architectures
+    question: An RNN outputs one slot label for each word it reads. Which input–output mapping does it implement?
+    options:
+      - text: One-to-many
+        why: The input is a sequence of words, not a single item.
+      - text: Many-to-one
+        why: There is a label for every word, not just one for the sentence.
+      - text: Many-to-many, with input and output of equal length
+        correct: true
+      - text: One-to-one
+        why: That has no sequence on either side.
+    explanation: |
+      Every input step is paired with its own output, so the output sequence is as long as the input sequence — the
+      synced many-to-many case used for sequence labeling such as slot filling [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 14; Lecture 6, slides 6, 13
+      - title: The Unreasonable Effectiveness of Recurrent Neural Networks (Karpathy, 2015)
+        locator: Figure of input/output arrangements
+        url: https://karpathy.github.io/2015/05/21/rnn-effectiveness/
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q14
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-172
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l06
+      - sequence-labeling
+      - architecture
+    question: Which tasks fit a many-to-many RNN whose output sequence has the same length as its input? Select all that apply.
+    options:
+      - text: Tagging each word with its part of speech
+        correct: true
+      - text: Labelling each video frame with its action
+        correct: true
+      - text: Translating an English sentence into French
+        why: The translation can have a different number of words, so it needs an encoder–decoder (different lengths).
+      - text: Giving a whole review one star rating
+        why: A sequence goes in but a single output comes out, which is many-to-one.
+    explanation: |
+      In the synced (equal-length) case every input step gets its own output, as in per-word tagging or per-frame
+      video labels [^1][^2]. Translation maps a sequence to a sequence of possibly different length, and rating a
+      review maps a sequence to one label [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 14; Lecture 6, slides 13, 66
+      - title: The Unreasonable Effectiveness of Recurrent Neural Networks (Karpathy, 2015)
+        locator: Figure of input/output arrangements, cases (3)–(5)
+        url: https://karpathy.github.io/2015/05/21/rnn-effectiveness/
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q14-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-173
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - bptt
+      - sequence-labeling
+    question: An RNN has a target at every time step. How is the loss for the whole sequence usually obtained?
+    options:
+      - text: Add up or average the losses of all time steps
+        correct: true
+      - text: Use the loss at the first hidden state only
+        why: That would ignore the predictions at all later steps.
+      - text: Ignore the targets and minimize the hidden-state norm
+        why: Without targets there is nothing to learn the task from.
+      - text: Add the sequence length to the loss
+        why: A constant does not depend on the parameters and changes no gradient.
+    explanation: |
+      A per-step loss $\ell_t = \ell(\hat y_t, y_t)$ is computed at every labelled step and combined as
+      $\mathcal{L} = \sum_t \ell_t$ or $\frac{1}{T}\sum_t \ell_t$ [^1][^2]. BPTT then backpropagates this total.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 15; Lecture 6, slides 18–19, 23
+      - source: d2l
+        locator: Sec. 8.5.1 Vanishing and Exploding Gradients (average sequence loss)
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q15
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-174
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l06
+      - cross-entropy
+      - bptt
+    question: |
+      A 4-step sequence-labeling RNN uses softmax with cross-entropy. At the four steps it gives the correct label the
+      probabilities 0.8, 0.5, 0.9 and 0.25. What is the mean sequence loss
+      $\frac{1}{T}\sum_t -\ln \hat y_{t,\text{correct}}$? Round to 3 decimals.
+    answer:
+      numeric: 0.602
+      tolerance: 0.003
+      hint: a decimal (natural log)
+      model: $(0.223 + 0.693 + 0.105 + 1.386)/4 = 2.408/4 \approx 0.602$
+    explanation: |
+      The per-step losses are $-\ln 0.8 \approx 0.223$, $-\ln 0.5 \approx 0.693$, $-\ln 0.9 \approx 0.105$ and
+      $-\ln 0.25 \approx 1.386$ [^1]. Their sum is about 2.408 and their mean about 0.602 [^1][^2]. The last step
+      dominates: a low probability on the correct label is punished hardest.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 15; Lecture 6, slides 19, 24
+      - source: d2l
+        locator: Sec. 8.5.1 Vanishing and Exploding Gradients (average sequence loss)
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q15-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-175
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - vanishing-gradients
+      - bptt
+    question: Over a long sequence, what typically goes wrong when an RNN's gradients vanish?
+    options:
+      - text: Weight updates become extremely large
+        why: That is the symptom of exploding gradients.
+      - text: The number of time steps is doubled
+        why: The sequence length is fixed by the data, not by the gradients.
+      - text: Every output of the network becomes the same
+        why: Vanishing gradients slow learning of long-range links; they do not force identical outputs.
+      - text: The earliest inputs barely affect what the network learns
+        correct: true
+    explanation: |
+      During BPTT the error signal sent to a state $k$ steps back is a product of $k$ Jacobians; if these shrink it,
+      the contribution decays roughly exponentially with $k$ [^1][^2]. Distant inputs then receive almost no credit,
+      so dependencies on early inputs are hard to learn.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 16; Lecture 6, slides 29–30
+      - source: d2l
+        locator: Sec. 8.5.1 Vanishing and Exploding Gradients
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q16
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-176
+    type: single
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l06
+      - vanishing-gradients
+      - tanh
+    question: |
+      A scalar RNN $h_t = \tanh(w\,h_{t-1} + u\,x_t)$ has $w = 1.5$, and its state stays near $h = 0.8$ at every step.
+      Each step back in BPTT multiplies the gradient by $\partial h_t/\partial h_{t-1} = w\,(1 - h_t^2)$. Roughly what
+      fraction of the gradient survives 10 steps back?
+    options:
+      - text: About 0.002; it vanishes despite $w > 1$
+        correct: true
+      - text: About 58, so it explodes because $w > 1$
+        why: That is $1.5^{10}$, which ignores the tanh derivative $1 - 0.8^2 = 0.36$ in every factor.
+      - text: About 0.00004, set by the tanh derivative alone
+        why: That is $0.36^{10}$, which forgets the factor $w = 1.5$ in every step.
+      - text: About 1, since tanh passes gradients unchanged
+        why: The tanh derivative is close to 1 only near $h = 0$; at $h = 0.8$ it is 0.36.
+    explanation: |
+      Each factor is $1.5 \times (1 - 0.64) = 0.54$, and $0.54^{10} \approx 0.002$ [^1][^2]. Saturated tanh units shrink
+      every backward step, so the influence of inputs 10 steps earlier on learning almost disappears — even with a
+      recurrent weight above 1 [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 16; Lecture 6, slides 29, 31, 33
+      - source: d2l
+        locator: Sec. 8.5.1 Vanishing and Exploding Gradients
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q16-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-177
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - exploding-gradients
+    question: What is a typical consequence of exploding gradients when training an RNN?
+    options:
+      - text: Training becomes steadier than before
+        why: Exploding gradients destabilize training rather than steadying it.
+      - text: Individual parameter updates become far too large
+        correct: true
+      - text: The model generalizes better without regularization
+        why: Huge updates hurt fitting; they bring no generalization benefit.
+      - text: The input sequences are cut shorter
+        why: Gradients do not change the data; shortening sequences is a choice made by truncated BPTT.
+    explanation: |
+      When the backpropagated contributions grow over many steps, the parameter gradient can become enormous, causing
+      huge, unstable updates — loss spikes or even overflow to NaN [^1][^2]. Gradient clipping is the usual guard.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 17; Lecture 6, slides 29, 35
+      - source: d2l
+        locator: Sec. 8.5.1 Vanishing and Exploding Gradients
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q17
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-178
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l06
+      - gradient-clipping
+      - vanishing-gradients
+    question: |
+      True or false: global-norm gradient clipping, which rescales the gradient whenever its norm exceeds a threshold,
+      protects an RNN against exploding gradients and also restores gradient signals that have vanished.
+    options:
+      - text: 'True'
+        why: Clipping can only shrink a gradient; it never enlarges the tiny contributions from distant steps.
+      - text: 'False'
+        correct: true
+    explanation: |
+      Clipping caps the norm of the gradient handed to the optimizer, which prevents the huge updates caused by
+      explosion [^1][^2]. It leaves small gradients untouched, so it cannot revive vanished long-range signals — that
+      requires changing the recurrence, e.g. with LSTM or GRU gating [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 17; Lecture 6, slides 35, 40
+      - source: d2l
+        locator: Sec. 8.5.1.1 Remedies for Exploding and Vanishing Gradients
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q17-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-179
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-ex10
+      - lstm
+      - vanishing-gradients
+    question: What was the LSTM architecture designed to achieve?
+    options:
+      - text: Removing the order of the sequence from the computation
+        why: LSTMs process sequences in order, like any RNN.
+      - text: Replacing each hidden state with an image
+        why: Hidden states remain vectors; images play no role here.
+      - text: Keeping information over long spans with a memory cell and gates
+        correct: true
+      - text: Preventing weights from being shared across time steps
+        why: An LSTM shares its weights across time just like a vanilla RNN.
+    explanation: |
+      Plain RNNs struggle to learn long-range dependencies because gradients vanish. The LSTM adds a memory cell
+      updated additively and controlled by forget, input and output gates, which lets information and gradients
+      persist over many steps [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 18; Lecture 6, slides 42–43
+      - source: d2l
+        locator: Sec. 12.1.2 Long Short-Term Memory
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q18
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-180
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l06
+      - lstm
+      - vanishing-gradients
+    question: Compared with a vanilla RNN, which limitations does an LSTM address? Select all that apply.
+    options:
+      - text: Gradients that fade over long time lags
+        correct: true
+      - text: No path that keeps the memory unchanged
+        correct: true
+      - text: Having to process the time steps one after another
+        why: An LSTM is still recurrent; step $t$ needs the state of step $t - 1$.
+      - text: A parameter count that grows with the sequence length
+        why: Neither model has this problem; both reuse the same weights at every step.
+    explanation: |
+      A vanilla RNN pushes its whole state through $W_{hh}$ and a squashing function at every step, so long-range
+      gradients shrink [^1]. The LSTM's cell is updated additively, $c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t$;
+      with $f_t \approx 1$ and $i_t \approx 0$ it copies its memory, and gradients along this path are scaled only by
+      the forget gates [^1][^2]. It is still processed step by step and still shares its weights over time [^1].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 18; Lecture 6, slides 42–43, 45, 63
+      - source: d2l
+        locator: Sec. 12.1.1.3 Gates as Learned Decay
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q18-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-181
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - rnn
+      - sequence-modeling
+    question: An RNN works through a sequence sequentially, handling one {{1}} after another and updating its state each time.
+    answer:
+      blanks:
+        - accept:
+            - time step
+            - timestep
+            - time-step
+            - step
+            - time steps
+            - element
+            - token
+          hint: two words
+      model: One time step at a time.
+    explanation: At every time step $t$ the RNN reads $x_t$, combines it with $h_{t-1}$ into $h_t$, and moves on to $t + 1$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 19; Lecture 6, slides 11, 20
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q19
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-182
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l06
+      - rnn
+      - batch-size
+    question: |
+      A mini-batch holds 8 sentences, each exactly 25 tokens long, and is fed to a single-layer RNN in the usual
+      batched way. How many times must the recurrent cell be applied one after another (sequentially) for the
+      forward pass?
+    options:
+      - text: '8'
+        why: The 8 sentences are processed in parallel at each step, as rows of one matrix.
+      - text: '25'
+        correct: true
+      - text: '200'
+        why: The batch dimension is computed in parallel, so it does not add sequential steps.
+      - text: '1'
+        why: Step $t$ needs the state from step $t - 1$, so the steps cannot be done at once.
+    explanation: |
+      Each step depends on the previous hidden state, so the 25 time steps must run in order [^1]. At each step the
+      cell processes all 8 sentences together as one batched matrix product [^2]. This sequential dependence is why
+      RNNs parallelize poorly over time compared with Transformers.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 19; Lecture 6, slides 20, 63
+      - source: d2l
+        locator: Sec. 8.4.1 Recurrent Neural Networks with Hidden States
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q19-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-183
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - lstm
+      - gates
+    question: In an LSTM cell, the {{1}} gate chooses what part of the previous cell memory is thrown away.
+    answer:
+      blanks:
+        - accept:
+            - forget
+            - forget gate
+          hint: one word
+      model: The forget gate $f_t$.
+    explanation: |
+      $f_t = \sigma(\cdot)$ multiplies $c_{t-1}$ entry by entry: values near 0 erase that part of the memory and values
+      near 1 keep it [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 20; Lecture 6, slides 43, 46
+      - source: d2l
+        locator: Sec. 12.1.2.1 The Memory Cell
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q20
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-184
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex07
+      - ce6146-l06
+      - lstm
+      - gates
+      - initialization
+    question: |
+      An LSTM's forget gate is $f_t = \sigma(W_{xf}x_t + W_{hf}h_{t-1} + b_f)$, and its cell update is
+      $c_t = f_t\,c_{t-1} + i_t\,\tilde c_t$. Some implementations initialize the forget-gate bias $b_f$ to a positive
+      value (such as 1 or more) instead of 0. Why?
+    options:
+      - text: So the gate starts near 1 and the cell keeps its memory
+        correct: true
+      - text: So the gate starts near 0 and stale memory is wiped quickly
+        why: A positive bias pushes $\sigma$ towards 1, i.e. towards keeping, not wiping.
+      - text: Because with $b_f = 0$ the gate outputs 0 and erases the cell
+        why: $\sigma(0) = 0.5$, so a zero bias halves the memory each step; it does not erase it at once.
+      - text: So the gate can exceed 1 and amplify the stored memory
+        why: A sigmoid always stays below 1, whatever the bias.
+    explanation: |
+      With small initial weights, $f_t \approx \sigma(b_f)$. A zero bias gives $f_t \approx 0.5$, so the memory (and
+      its gradient along the cell path) halves every step; $b_f = 1$ gives about 0.73 and larger biases come closer
+      to 1, letting information and gradients survive many steps from the start of training [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 7, question 20; Lecture 6, slides 46, 50–51
+      - source: d2l
+        locator: Sec. 12.1.1.3 Gates as Learned Decay
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-07/q20-v2
+    status: reviewed
+    reviewed_by: claude
