@@ -2438,3 +2438,1913 @@ questions:
       url: https://github.com/ageron/handson-ml3/blob/ef1c9f5ab11083584635b9b3a7846f49c58a6084/16_nlp_with_rnns_and_attention.ipynb
     status: reviewed
     reviewed_by: claude
+  - id: transformers-066
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - attention
+      - self-attention
+    question: |
+      A trained convolutional layer applies the same kernel weights to every input. How do the
+      weights of an attention layer differ?
+    options:
+      - text: They are recomputed for each input and query from query–key comparisons
+        correct: true
+      - text: They are learned once per position pair during training and then stay fixed for every input sentence
+        why: Only the projection matrices are fixed after training; the mixing weights are computed from the current input each time.
+      - text: They are fixed to be uniform over all positions, so every token contributes equally to the output
+        why: Uniform weights would ignore relevance; attention weights depend on query–key similarity.
+      - text: They are set by hand from grammar rules, so they never depend on the learned parameters of the model
+        why: Attention weights come from learned projections and a softmax over scores, not from hand-written rules.
+    explanation: |
+      An attention weight is a softmax over query–key scores, and the queries and keys are computed
+      from the current input, so the weights change with the input and with the prediction step [^1].
+      What stays fixed after training are the projection matrices that produce the queries and keys;
+      the weights themselves are a data-dependent, differentiable lookup [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 5
+      - source: d2l
+        locator: Sec. 10.1.1 Attention as Differentiable Lookup
+        url: https://d2l.ai/chapter_attention/queries-keys-values.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-05
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-067
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - long-range-dependencies
+      - complexity
+    question: Which limitation is matched with the WRONG architecture?
+    options:
+      - text: 'MLP: its receptive field grows only by stacking layers with small kernels'
+        correct: true
+      - text: 'CNN: small kernels see only a local window, so long-range context needs many stacked layers'
+        why: This pairing is right; the receptive field of a convolution is local and grows with depth.
+      - text: 'RNN: hidden states are updated one step after another, which limits parallel computation'
+        why: This pairing is right; step $t$ needs $h_{t-1}$, so time steps cannot run in parallel.
+      - text: 'RNN: information from distant steps must pass through many state updates and can fade'
+        why: This pairing is right; long recurrent paths weaken or distort distant information.
+    explanation: |
+      The receptive-field limitation belongs to convolutional networks, not to fully connected ones.
+      A feedforward network has no kernel; its weakness is that it has no built-in, input-dependent
+      rule for how sequence elements interact, and its weights are tied to fixed positions [^1].
+      CNNs need many layers (or dilation) to connect distant positions, and RNNs need $O(n)$
+      sequential steps and long paths between distant positions [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 6–7
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 4 Why Self-Attention, Table 1
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-06
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-068
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - long-range-dependencies
+      - self-attention
+    question: |
+      For a sequence of length $n$, what is the maximum path length (number of layer-to-layer steps a
+      signal must cross) between the first and the last position in one recurrent layer and in one
+      self-attention layer?
+    options:
+      - text: Recurrent $O(n)$; self-attention $O(1)$
+        correct: true
+      - text: Recurrent $O(1)$; self-attention $O(n)$
+        why: Reversed. The recurrence must pass through every intermediate hidden state.
+      - text: Recurrent $O(n)$; self-attention $O(\log n)$
+        why: $O(\log_k n)$ is the path length of dilated convolutions, not of self-attention.
+      - text: Recurrent $O(n^2)$; self-attention $O(n)$
+        why: $O(n^2)$ is the per-layer cost of self-attention (times $d$), not a path length.
+    explanation: |
+      In a recurrent layer, information from position 1 reaches position $n$ only through $n - 1$
+      state updates, so the path length is $O(n)$ [^1]. Self-attention compares every query with every
+      key in one step, giving a constant path length; shorter paths make long-range dependencies
+      easier to learn [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 7–8
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 4 Why Self-Attention, Table 1 (Maximum Path Length)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-07b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-069
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - seq2seq
+      - encoder-decoder
+    question: What problem of a basic recurrent encoder–decoder does attention address?
+    options:
+      - text: The whole source is squeezed into one fixed-size context vector
+        correct: true
+      - text: The decoder cannot produce an output sequence whose length differs from the input
+        why: A basic encoder–decoder already handles different lengths; that is its purpose.
+      - text: The encoder cannot be trained jointly with the decoder by backpropagation
+        why: Encoder and decoder are trained end to end even without attention.
+      - text: The decoder has no access to the target tokens it produced at earlier steps
+        why: The decoder already feeds its previous tokens back; the bottleneck is on the source side.
+    explanation: |
+      Without attention, the encoder summarizes the source in a single fixed-size vector that the
+      decoder uses at every step [^1]. Bahdanau et al. called this fixed-length vector a bottleneck and
+      let the decoder soft-search the source states, building a different weighted context for each
+      target word [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 11
+      - title: Neural Machine Translation by Jointly Learning to Align and Translate (Bahdanau et al., 2014)
+        url: https://arxiv.org/abs/1409.0473
+        locator: Abstract; Sec. 3 Learning to Align and Translate
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-11
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-070
+    type: true_false
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - seq2seq
+      - encoder-decoder
+    question: |
+      True or false: to add attention to a translation model, the recurrent encoder and decoder must
+      be replaced by Transformer layers.
+    options:
+      - text: 'True'
+        why: Attention was first used on top of recurrent encoders and decoders.
+      - text: 'False'
+        correct: true
+    explanation: |
+      Attention can augment a recurrent encoder–decoder: the RNN decoder attends over all encoder
+      hidden states at each step [^1]. This is the Bahdanau model, which uses a bidirectional RNN
+      encoder; the Transformer later made attention the main mechanism and removed recurrence [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 11
+      - title: Neural Machine Translation by Jointly Learning to Align and Translate (Bahdanau et al., 2014)
+        url: https://arxiv.org/abs/1409.0473
+        locator: Sec. 3 Learning to Align and Translate
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-11b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-071
+    type: multiple
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - attention
+      - long-range-dependencies
+    question: |
+      Which properties should a mechanism for global context modeling have, as motivated for
+      attention? Select all that apply.
+    options:
+      - text: It reaches relevant positions directly, however far away they are
+        correct: true
+      - text: It decides from the data which positions matter for the current step
+        correct: true
+      - text: It can process the positions of a sequence in parallel
+        correct: true
+      - text: It visits the positions strictly one after another to keep their order
+        why: Strictly sequential processing is the RNN bottleneck that attention removes.
+    explanation: |
+      The goals are direct access regardless of distance, input-dependent focus on what is relevant
+      now, and parallel computation [^1]. Self-attention meets them: every query compares with every
+      key in one layer, using a constant number of sequential operations [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 12–13
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 4 Why Self-Attention
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-12
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-072
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - attention
+      - encoder-decoder
+    question: |
+      At one decoding step, attention gives the weights $(0.4, 0.3, 0.2, 0.1)$ to four encoder states
+      whose (1-D) values are $(2, -1, 4, 0)$. What is the context value?
+    options:
+      - text: '1.3'
+        correct: true
+      - text: '1.25'
+        why: That is the plain mean of the values; the weights are ignored.
+      - text: '1.9'
+        why: The value $-1$ was taken as $+1$.
+      - text: '0.8'
+        why: Only the term with the largest weight was kept; all terms are summed.
+    explanation: |
+      The context vector is the weighted sum $\sum_i a_i v_i$ over the source positions, with weights
+      that add to one [^1]: $0.8 - 0.3 + 0.8 + 0 = 1.3$. Attention pooling is this convex combination
+      of values [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 13–14
+      - source: d2l
+        locator: Sec. 10.1.1 Attention as Differentiable Lookup
+        url: https://d2l.ai/chapter_attention/queries-keys-values.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-13
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-073
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - attention
+      - interpretability
+    question: |
+      True or false: if one source token receives the largest attention weight in a layer, it must be
+      the input that most influences the model's final prediction.
+    options:
+      - text: 'True'
+        why: An attention weight only describes one mixing step inside one layer.
+      - text: 'False'
+        correct: true
+    explanation: |
+      A weight says how much one value row is mixed into one output; on its own it cannot account
+      for the whole prediction [^1]. The value it mixes may be near zero, and later projections, layers and
+      residual paths may ignore it, so a large weight does not guarantee influence [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 14
+      - source: d2l
+        locator: Sec. 10.1.3 Attention Weights as a Diagnostic
+        url: https://d2l.ai/chapter_attention/queries-keys-values.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-14
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-074
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - query-key-value
+      - attention
+    question: In the query–key–value view of attention, what role does a key play?
+    options:
+      - text: It describes what a source position offers for matching
+        correct: true
+      - text: It carries the content that is mixed into the output with the attention weights
+        why: That is the value; keys are only used to compute scores.
+      - text: It describes what the current position is looking for in the other positions
+        why: That is the query.
+      - text: It is the normalized weight that a source position receives after the softmax
+        why: The weight comes from comparing a query with a key; it is not the key itself.
+    explanation: |
+      The query is the element seeking information, keys are matched against it to produce weights,
+      and the values are combined with those weights [^1]. Keys and values come in pairs: each key
+      decides how much its own value contributes; the key states what a token offers to other
+      queries [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 15
+      - source: d2l
+        locator: Sec. 10.3.1 Self-Attention (roles of query, key and value)
+        url: https://d2l.ai/chapter_attention/multihead-attention.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-15
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-075
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - tensor-shapes
+      - query-key-value
+    question: |
+      Token embeddings are the rows $x_i \in \mathbb{R}^{1 \times d_{\text{model}}}$ of $X$, and a query
+      is the row $q_i = x_i W_Q \in \mathbb{R}^{1 \times d_k}$ with $W_Q \in \mathbb{R}^{d_{\text{model}} \times d_k}$.
+      Writing the same vectors as columns, $x_i^\top$ and $q_i^\top$, which equation computes the query
+      with left multiplication?
+    options:
+      - text: $q_i^\top = W_Q^\top x_i^\top$
+        correct: true
+      - text: $q_i^\top = W_Q\, x_i^\top$
+        why: $W_Q$ must be transposed; it is $d_{\text{model}} \times d_k$, and even when square, $W_Q x_i^\top$ differs from $W_Q^\top x_i^\top$.
+      - text: $q_i^\top = x_i^\top W_Q$
+        why: A $d_{\text{model}} \times 1$ column times a $d_{\text{model}} \times d_k$ matrix is not defined.
+      - text: $q_i^\top = W_Q^\top x_i$
+        why: $x_i$ is a $1 \times d_{\text{model}}$ row, so it cannot follow a $d_k \times d_{\text{model}}$ matrix; the column is $x_i^\top$.
+    explanation: |
+      Row and column conventions are linked by transposition: $(x_i W_Q)^\top = W_Q^\top x_i^\top$,
+      a $d_k \times d_{\text{model}}$ matrix times a $d_{\text{model}} \times 1$ column [^1]. The
+      Transformer paper writes projections in the row form $QW^Q$ with
+      $W^Q \in \mathbb{R}^{d_{\text{model}} \times d_k}$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 16
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.2 Multi-Head Attention (projection shapes)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-16
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-076
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - attention
+      - softmax
+    question: |
+      Why can soft attention be trained end to end with gradient descent, whereas picking only the
+      single best-matching key (a hard lookup) cannot be trained this way directly?
+    options:
+      - text: Scores, softmax and weighted sum are all differentiable
+        correct: true
+      - text: It uses fewer parameters, so its gradients are easier to compute
+        why: Parameter count is not the issue; an argmax selection has zero or undefined gradient.
+      - text: It always looks at every position equally, so no gradient is needed
+        why: The weights are not equal; they are learned through the gradient of the loss.
+      - text: It is trained with separate labels that mark the correct source position
+        why: No alignment labels are needed; the task loss alone trains attention.
+    explanation: |
+      Attention maps a query and key–value pairs to a weighted sum of the values, with weights from a
+      softmax over similarity scores; every step is smooth, so the mapping is learned end to end
+      [^1]. A hard argmax over keys is piecewise constant, while softmax attention is a differentiable
+      relaxation of that lookup [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 18
+      - source: d2l
+        locator: Sec. 10.1 introduction (exact lookup is discontinuous); Sec. 10.1.1 Attention as Differentiable Lookup
+        url: https://d2l.ai/chapter_attention/queries-keys-values.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-18
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-077
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - dot-product-attention
+      - attention-scoring
+    question: |
+      A query $q = (1, 1)$ is scored by plain dot product against $k_1 = (1, 1)$ and $k_2 = (3, 0)$.
+      Which key gets the higher raw score, and why?
+    options:
+      - text: $k_2$, because a dot product also grows with vector length
+        correct: true
+      - text: $k_1$, because it points in exactly the same direction as the query
+        why: Same direction gives the highest cosine similarity, but $q \cdot k_1 = 2 < q \cdot k_2 = 3$.
+      - text: Neither; both scores are equal because both keys have a positive first entry
+        why: The scores are $2$ and $3$, so they differ.
+      - text: $k_1$, because the dot product is normalized by the lengths of the vectors
+        why: That describes cosine similarity; the dot product is not normalized.
+    explanation: |
+      $q \cdot k_1 = 2$ and $q \cdot k_2 = 3$. A dot product grows with both the angle match and the norms,
+      and it equals cosine similarity only for unit-length vectors [^1]. A longer but less aligned key
+      can therefore win; this is one reason score scale must be controlled [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 19 and 24
+      - source: d2l
+        locator: Sec. 10.2.1 Dot-Product Attention
+        url: https://d2l.ai/chapter_attention/attention-scoring.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-19
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-078
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - tensor-shapes
+      - query-key-value
+    question: |
+      Attention is applied to $Q \in \mathbb{R}^{5 \times 16}$, $K \in \mathbb{R}^{7 \times 16}$ and
+      $V \in \mathbb{R}^{7 \times 32}$. What are the shapes of the weight matrix $A$ and of the output $AV$?
+    options:
+      - text: '$A$: $5 \times 7$; $AV$: $5 \times 32$'
+        correct: true
+      - text: '$A$: $7 \times 5$; $AV$: $7 \times 32$'
+        why: Transposed; rows of $A$ belong to queries, so $A$ is $n_q \times n_k$.
+      - text: '$A$: $5 \times 7$; $AV$: $5 \times 16$'
+        why: The output width comes from the values ($d_v = 32$), not from $d_k$.
+      - text: '$A$: $5 \times 5$; $AV$: $5 \times 32$'
+        why: $A$ is square only when there are as many keys as queries.
+    explanation: |
+      With $n_q$ queries, $n_k$ key–value pairs, key width $d_k$ and value width $d_v$, the score
+      matrix $QK^\top$ is $n_q \times n_k$ and the output is $n_q \times d_v$ [^1]. The key width 16
+      disappears in the dot products; the output takes its rows from the queries and its width from
+      the values [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 20
+      - source: d2l
+        locator: Sec. 10.2.3 Attention for a Minibatch
+        url: https://d2l.ai/chapter_attention/attention-scoring.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-20
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-079
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - tensor-shapes
+      - query-key-value
+    question: |
+      For $\mathrm{softmax}(QK^\top/\sqrt{d_k})\,V$ with $Q \in \mathbb{R}^{n_q \times d_q}$,
+      $K \in \mathbb{R}^{n_k \times d_k}$ and $V \in \mathbb{R}^{n_v \times d_v}$, which equalities are
+      REQUIRED for the formula to be defined? Select all that apply.
+    options:
+      - text: $d_q = d_k$
+        correct: true
+      - text: $n_k = n_v$
+        correct: true
+      - text: $n_q = n_k$
+        why: The number of queries can differ from the number of keys, as in cross-attention.
+      - text: $d_v = d_k$
+        why: Values may have their own width; the output simply has width $d_v$.
+    explanation: |
+      $QK^\top$ needs queries and keys of the same width, and $AV$ needs one value row per key, so
+      $d_q = d_k$ and $n_k = n_v$ [^1]. The query count and the value width are free: the output is
+      $n_q \times d_v$, as in the original formulation with separate $d_k$ and $d_v$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 20
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.1 Scaled Dot-Product Attention
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-20b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-080
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - parameter-count
+      - query-key-value
+    question: |
+      A self-attention layer has $d_{\text{model}} = 256$, query/key width $d_k = 32$ and value width
+      $d_v = 48$. Ignoring biases, how many weights do $W_Q$, $W_K$ and $W_V$ have together?
+    answer:
+      numeric: 28672
+      tolerance: 0
+      hint: an integer
+      model: $2 \cdot 256 \cdot 32 + 256 \cdot 48 = 16384 + 12288 = 28672$.
+    explanation: |
+      $W_Q, W_K \in \mathbb{R}^{d_{\text{model}} \times d_k}$ and
+      $W_V \in \mathbb{R}^{d_{\text{model}} \times d_v}$ [^1], so the count is
+      $2 \cdot 8192 + 12288 = 28672$. The same matrices are reused at every token position, so the
+      count does not depend on the sequence length [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 21
+      - source: d2l
+        locator: Sec. 10.3.1 Self-Attention (the same projections are applied to every row of X)
+        url: https://d2l.ai/chapter_attention/multihead-attention.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-21
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-081
+    type: true_false
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - self-attention
+      - query-key-value
+    question: |
+      True or false: since self-attention computes all of $Q$, $K$ and $V$ from one input $X$, the
+      three matrices are identical.
+    options:
+      - text: 'True'
+        why: Same input, but three different learned weight matrices.
+      - text: 'False'
+        correct: true
+    explanation: |
+      $Q = XW_Q$, $K = XW_K$ and $V = XW_V$ read the same rows, but the three weight matrices are
+      learned separately and usually differ, so $Q$, $K$ and $V$ usually differ too [^1]. Separate
+      query and key maps also let attention be asymmetric: token $i$ may attend strongly to $j$
+      without $j$ attending to $i$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 21
+      - source: d2l
+        locator: Sec. 10.3.1.2 Separate Maps for Queries and Keys
+        url: https://d2l.ai/chapter_attention/multihead-attention.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-21b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-082
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - scaled-dot-product-attention
+      - softmax
+    question: |
+      A query $q = (1, 2)$ attends to three keys $k_1 = (1, 0)$, $k_2 = (0, 1)$, $k_3 = (1, 1)$ with
+      scaled dot-product attention ($d_k = 2$). What weight does $k_3$ receive? Round to 3 decimals.
+    answer:
+      numeric: 0.576
+      tolerance: 0.002
+      hint: a decimal number
+      model: Scores $(1, 2, 3)/\sqrt{2} = (0.707, 1.414, 2.121)$; softmax gives $(0.140, 0.284, 0.576)$.
+    explanation: |
+      Each score is $q k_j^\top / \sqrt{d_k}$, and softmax normalizes the scores of this one query
+      over its keys [^1]: $e^{2.121} / (e^{0.707} + e^{1.414} + e^{2.121}) \approx 0.576$. Forgetting the
+      $\sqrt{2}$ would give $e^3/(e + e^2 + e^3) \approx 0.665$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 22
+      - source: d2l
+        locator: Sec. 10.2.1 Dot-Product Attention
+        url: https://d2l.ai/chapter_attention/attention-scoring.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-22
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-083
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - attention
+      - softmax
+    question: |
+      A query attends (without dropout) to three positions whose values are the scalars 2, 5 and 11.
+      Which of these outputs is IMPOSSIBLE, whatever the scores are?
+    options:
+      - text: '12'
+        correct: true
+      - text: '2.1'
+        why: Possible; almost all weight on the value 2.
+      - text: '6'
+        why: Possible; any value strictly between 2 and 11 is reached by some positive weights.
+      - text: '10.9'
+        why: Possible; almost all weight on the value 11.
+    explanation: |
+      The weights are nonnegative and add to one, so the output is a weighted mean of the value
+      vectors [^1]. A convex combination of 2, 5 and 11 lies between 2 and 11 (strictly inside when all
+      scores are finite), so 12 cannot occur [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 22
+      - source: d2l
+        locator: Sec. 10.1.1 Attention as Differentiable Lookup (convex combination of values)
+        url: https://d2l.ai/chapter_attention/queries-keys-values.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-22b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-084
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - scaled-dot-product-attention
+      - softmax
+    question: |
+      In $\mathrm{softmax}(QK^\top/\sqrt{d_k})\,V$ with one query per row of $Q$, over which entries is
+      each softmax taken?
+    options:
+      - text: Over each row, i.e. one query's scores against all keys
+        correct: true
+      - text: Over each column, i.e. one key's scores from all queries
+        why: Then the weights of one query would not add to one, and the output would not be a weighted average of values.
+      - text: Over all $n_q n_k$ entries of the score matrix at once
+        why: A global softmax would make each query's weights depend on other queries' scores.
+      - text: Over the $d_k$ features of each query vector
+        why: Features are summed inside the dot product; the softmax runs over positions.
+    explanation: |
+      Softmax turns the scores of one query into weights that sum to 1 over the keys, and each output
+      row is that query's weighted sum of values [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 22–23
+      - source: d2l
+        locator: Sec. 10.2.1 Dot-Product Attention
+        url: https://d2l.ai/chapter_attention/attention-scoring.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-23
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-085
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - scaled-dot-product-attention
+      - softmax
+    question: |
+      Query and key entries are independent with mean 0 and variance 1, and $d_k = 64$. What are the
+      standard deviations of the unscaled score $q \cdot k$ and of the scaled score $q \cdot k / \sqrt{d_k}$?
+    options:
+      - text: 8, then 1
+        correct: true
+      - text: 64, then 1
+        why: 64 is the variance; the standard deviation is its square root.
+      - text: 64, then 8
+        why: Dividing by $\sqrt{d_k}$ divides the variance by $d_k$, giving 1.
+      - text: 1, then 1/8
+        why: The sum of 64 unit-variance terms has variance 64, not 1.
+    explanation: |
+      Each product $q_r k_r$ has mean 0 and variance 1, and the $d_k$ products are independent, so
+      their sum has variance $d_k$ [^1][^2]. Dividing by $\sqrt{d_k}$ divides the variance by $d_k$,
+      giving 1 again, which keeps the softmax away from saturated regions with tiny gradients [^3].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 24
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.1 Scaled Dot-Product Attention, footnote 4
+      - source: d2l
+        locator: Sec. 10.2.1 Dot-Product Attention (variance d, standard deviation 8 at d = 64); Sec. 10.2.1.2 Score Variance and the 1/√d Factor
+        url: https://d2l.ai/chapter_attention/attention-scoring.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-24
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-086
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - scaled-dot-product-attention
+    question: |
+      True or false: dividing attention scores by $\sqrt{d_k}$ normalizes every query and key to unit
+      length, which guarantees stable training.
+    options:
+      - text: 'True'
+        why: The factor rescales scores; it does not change vector lengths or guarantee stability.
+      - text: 'False'
+        correct: true
+    explanation: |
+      $\sqrt{d_k}$ is one constant for all scores. It keeps the score variance near 1 under the usual
+      independence assumptions, but vectors keep their lengths, and training can still be unstable for
+      other reasons [^1]. Its purpose is to stop large dot products from pushing the softmax into
+      regions of extremely small gradients [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 24
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.1 Scaled Dot-Product Attention
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-24b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-087
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - softmax
+      - numerical-stability
+    question: |
+      A row of attention scores $s = (s_1, s_2, s_3)$ goes through softmax. Which changes to $s$ leave
+      the resulting weights UNCHANGED for every possible $s$? Select all that apply.
+    options:
+      - text: Subtract $\max(s)$ from every entry
+        correct: true
+      - text: Add 5 to every entry
+        correct: true
+      - text: Multiply every entry by 2
+        why: Scaling changes the sharpness of the distribution (like a temperature).
+      - text: Divide every entry by $\sqrt{d_k}$ with $d_k = 16$
+        why: This is also a rescaling (by 1/4), so it flattens the weights; e.g. softmax(1, 0) ≈ (0.731, 0.269) becomes ≈ (0.670, 0.330) after dividing by √2.
+    explanation: |
+      Softmax is invariant to adding the same constant to all scores, because the factor $e^c$
+      cancels between numerator and denominator; subtracting the row maximum uses this to avoid huge
+      exponentials [^1][^2]. Multiplying or dividing the scores changes the weights, which is why
+      scaled and unscaled attention give different numbers [^1].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 25
+      - source: d2l
+        locator: Sec. 3.3.1.2 Overflow (shift invariance; subtracting the row maximum)
+        url: https://d2l.ai/chapter_linear-classification/softmax-regression-scratch.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-25
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-088
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - scaled-dot-product-attention
+      - softmax
+    question: |
+      One query has the raw dot-product scores $(2, 1, 0)$ with three keys, and $d_k = 4$. After
+      scaling and softmax, what weight goes to the first key? Round to 3 decimals.
+    answer:
+      numeric: 0.506
+      tolerance: 0.002
+      hint: a decimal number
+      model: Scaled scores $(1, 0.5, 0)$; $e^1 / (e^1 + e^{0.5} + e^0) = 2.718/5.367 \approx 0.506$.
+    explanation: |
+      Divide by $\sqrt{4} = 2$ first, then apply softmax [^1]. Without scaling the weight would be
+      $e^2/(e^2 + e + 1) \approx 0.665$: scaling flattens the distribution, so the two versions give
+      different answers [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 25
+      - source: d2l
+        locator: Sec. 10.2.1 Dot-Product Attention
+        url: https://d2l.ai/chapter_attention/attention-scoring.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-25b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-089
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - attention
+      - query-key-value
+    question: Which order of operations computes the attention output for one query?
+    options:
+      - text: Score the query against each key → softmax → weighted sum of values
+        correct: true
+      - text: Weighted sum of keys → score the sum against the query → softmax over values
+        why: Keys are compared with the query before any summation, and the sum is taken over values.
+      - text: Softmax over the values → score each value against the key → sum the scores
+        why: Softmax is applied to query–key scores, not to the values.
+      - text: Score the query against every value → softmax → weighted sum of the keys
+        why: Roles swapped; keys are scored and values are summed.
+    explanation: |
+      Each query is compared with all keys (usually by dot product), the scores are normalized into
+      weights, and the output is the weighted sum of the values [^1]. This is attention pooling:
+      compatibility of query and key decides the weight of the paired value [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 26
+      - source: d2l
+        locator: Sec. 10.1 Queries, Keys, and Values
+        url: https://d2l.ai/chapter_attention/queries-keys-values.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-26
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-090
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - tensor-shapes
+      - self-attention
+    question: |
+      A source sentence of 4 tokens uses 2-dimensional embeddings, stacked as the rows of $X$. What
+      are the shapes of $X$ and of the self-attention score matrix $QK^\top$?
+    options:
+      - text: '$X$: $4 \times 2$; $QK^\top$: $4 \times 4$'
+        correct: true
+      - text: '$X$: $2 \times 4$; $QK^\top$: $2 \times 2$'
+        why: Tokens are rows, so $X$ is $n \times d_{\text{model}}$.
+      - text: '$X$: $4 \times 2$; $QK^\top$: $2 \times 2$'
+        why: That would compare features with features; scores compare tokens with tokens.
+      - text: '$X$: $4 \times 2$; $QK^\top$: $4 \times 2$'
+        why: $QK^\top$ has one row per query and one column per key.
+    explanation: |
+      Each token is one row of $X \in \mathbb{R}^{n \times d_{\text{model}}}$ [^1]. In self-attention
+      every token is both a query and a key, so the score matrix is $n \times n$, whatever the
+      projection width [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 16 and 27–28
+      - source: d2l
+        locator: Sec. 10.3.1 Self-Attention
+        url: https://d2l.ai/chapter_attention/multihead-attention.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-28
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-091
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - query-key-value
+      - self-attention
+    question: |
+      Three tokens A, B, C have the 2-D embeddings $x_A = (1, 0)$, $x_B = (0, 1)$, $x_C = (1, 1)$ (row
+      vectors), and the key projection is
+      $W_K = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$. The key of token C is
+      $k_C = x_C W_K$ = ({{1}}, {{2}}).
+    answer:
+      blanks:
+        - numeric: 1
+          tolerance: 0
+        - numeric: 2
+          tolerance: 0
+      model: $(1, 1)\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} = (1 \cdot 1 + 1 \cdot 0,\ 1 \cdot 1 + 1 \cdot 1) = (1, 2)$.
+    explanation: |
+      With row vectors, entry $j$ of $x W_K$ is the dot product of $x$ with column $j$ of $W_K$ [^1]:
+      column 1 is $(1, 0)$, giving 1, and column 2 is $(1, 1)$, giving 2. The same $W_K$ is applied to
+      every token [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 29–30
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.2 Multi-Head Attention (projections)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-29
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-092
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - query-key-value
+    question: |
+      A toy example uses the value projection $W_V = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$, and
+      every value vector comes out as $(c, c)$ with two equal entries. Why?
+    options:
+      - text: The two columns of $W_V$ are identical
+        correct: true
+      - text: Attention always makes the value features of one token equal
+        why: Equal features are not required by attention; they come from this particular matrix.
+      - text: The softmax normalizes each value vector so its entries are equal
+        why: Softmax acts on scores, not on value vectors.
+      - text: The embeddings were chosen with two equal entries
+        why: Embeddings such as $(0.2, 0.1)$ give $(0.3, 0.3)$ too; the matrix causes it.
+    explanation: |
+      Entry $j$ of $x W_V$ is the dot product of $x$ with column $j$; with two identical columns both
+      entries equal $x_1 + x_2$, e.g. $(0.7, 0.3) \mapsto (1.0, 1.0)$ [^1]. A learned $W_V$ generally
+      has different columns, so value features differ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 30
+      - source: d2l
+        locator: Sec. 10.3.1 Self-Attention
+        url: https://d2l.ai/chapter_attention/multihead-attention.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-30
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-093
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - dot-product-attention
+      - self-attention
+    question: |
+      Tokens A, B, C have the queries $q_A = (1, 0)$, $q_B = (0, 2)$, $q_C = (1, 2)$ and the keys
+      $k_A = (1, 1)$, $k_B = (0, 1)$, $k_C = (1, 2)$. What is the raw (unscaled) score $q_B \cdot k_C$?
+    answer:
+      numeric: 4
+      tolerance: 0
+      hint: a number
+      model: $0 \cdot 1 + 2 \cdot 2 = 4$.
+    explanation: |
+      Entry $(i, j)$ of $QK^\top$ is the dot product of query $i$ with key $j$ [^1]; here
+      $(0, 2) \cdot (1, 2) = 4$. The full matrix is
+      $\begin{pmatrix} 1 & 0 & 1 \\ 2 & 2 & 4 \\ 3 & 2 & 5 \end{pmatrix}$ (rows: queries A, B, C) [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 31
+      - source: d2l
+        locator: Sec. 10.2.1 Dot-Product Attention
+        url: https://d2l.ai/chapter_attention/attention-scoring.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-31
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-094
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - self-attention
+      - query-key-value
+    question: |
+      True or false: in self-attention the raw score matrix $QK^\top$ is always symmetric, because the
+      queries and the keys come from the same tokens.
+    options:
+      - text: 'True'
+        why: The score of $i$ on $j$ is $x_i W_Q W_K^\top x_j^\top$, which differs from $j$ on $i$ in general.
+      - text: 'False'
+        correct: true
+    explanation: |
+      $QK^\top = X W_Q W_K^\top X^\top$ is symmetric only when $W_Q W_K^\top$ is. A teaching example
+      with $W_Q = I$ and $W_K = 0.5\,I$ does give a symmetric matrix, but with
+      $W_Q = \begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$ and
+      $W_K = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ the embeddings $(1, 0)$ and $(0, 1)$ score
+      0 one way and 2 the other [^1]. Separate query and key maps are what allow such asymmetric
+      relations [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 29–31
+      - source: d2l
+        locator: Sec. 10.3.1.2 Separate Maps for Queries and Keys
+        url: https://d2l.ai/chapter_attention/multihead-attention.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-31b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-095
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - scaled-dot-product-attention
+      - softmax
+    question: |
+      In a self-attention example with $d_k = 2$, the raw scores of query C against keys A, B, C are
+      $(3, 2, 5)$. After scaling and row-wise softmax, what weight does query C give to key C? Round to
+      3 decimals.
+    answer:
+      numeric: 0.734
+      tolerance: 0.002
+      hint: a decimal number
+      model: Scaled scores $(2.121, 1.414, 3.536)$; softmax gives $(0.178, 0.088, 0.734)$.
+    explanation: |
+      Divide each score by $\sqrt{d_k} = \sqrt{2}$, then normalize the row with softmax [^1]:
+      $e^{3.536}/(e^{2.121} + e^{1.414} + e^{3.536}) \approx 0.734$. The weights of the row add to one
+      [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 32
+      - source: d2l
+        locator: Sec. 10.2.1.1 A Worked Example
+        url: https://d2l.ai/chapter_attention/attention-scoring.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-32
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-096
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - self-attention
+      - attention
+    question: |
+      Query B has the attention weights $(0.164, 0.164, 0.673)$ over tokens A, B, C, whose values are
+      $v_A = (2, 0)$, $v_B = (1, 1)$, $v_C = (3, 1)$. The attention output for B is
+      ({{1}}, {{2}}). Round to 2 decimals.
+    answer:
+      blanks:
+        - numeric: 2.51
+          tolerance: 0.01
+        - numeric: 0.84
+          tolerance: 0.01
+      model: $0.164(2, 0) + 0.164(1, 1) + 0.673(3, 1) = (2.51, 0.84)$.
+    explanation: |
+      The output row is $\sum_j a_{Bj} v_j$ [^1]: first entry $0.328 + 0.164 + 2.018 \approx 2.51$,
+      second entry $0 + 0.164 + 0.673 \approx 0.84$. The output has the value width $d_v = 2$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 33
+      - source: d2l
+        locator: Sec. 10.1.1 Attention as Differentiable Lookup
+        url: https://d2l.ai/chapter_attention/queries-keys-values.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-33
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-097
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - cross-attention
+      - encoder-decoder
+    question: |
+      An encoder has produced one output row per English source token. When the decoder generates the
+      next Chinese token, which part of its encoder–decoder (cross) attention comes from these
+      encoder outputs?
+    options:
+      - text: The keys and the values
+        correct: true
+      - text: The queries only
+        why: Queries come from the decoder, which is the side asking for information.
+      - text: The queries, keys and values
+        why: That would be encoder self-attention; the decoder would then contribute nothing.
+      - text: The values only; keys come from the decoder
+        why: Keys and values are paired; both describe the source positions.
+    explanation: |
+      In cross-attention the decoder rows give the queries, and the encoder outputs give both keys
+      and values: $Q = DW_Q$, $K = EW_K$, $V = EW_V$ [^1]. This lets every decoder position attend over
+      all source positions [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 34–35
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.3 Applications of Attention in our Model
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-34
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-098
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - cross-attention
+      - tensor-shapes
+    question: |
+      In cross-attention, 5 target positions attend to 8 source positions, with value width
+      $d_v = 64$. What are the shape of the attention weight matrix and the number of output rows?
+    options:
+      - text: $5 \times 8$; 5 output rows
+        correct: true
+      - text: $8 \times 5$; 8 output rows
+        why: Rows belong to the queries, which come from the 5 target positions.
+      - text: $5 \times 8$; 8 output rows
+        why: The output has one row per query, not per source position.
+      - text: $5 \times 5$; 5 output rows
+        why: Columns index the 8 source keys.
+    explanation: |
+      The queries come from the receiving (target) sequence and the keys from the source, so $A$ is
+      (number of target rows) × (number of source rows), and the output has one row per target query
+      [^1]. Cross-attention therefore keeps the length of the sequence that asks [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 35
+      - source: d2l
+        locator: Sec. 10.3.4 Cross-Attention
+        url: https://d2l.ai/chapter_attention/multihead-attention.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-35
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-099
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - self-attention
+      - cross-attention
+    question: Which statements about self-attention and cross-attention are true? Select all that apply.
+    options:
+      - text: Self-attention projects queries, keys and values from one sequence
+        correct: true
+      - text: The output of cross-attention has as many rows as the query sequence
+        correct: true
+      - text: Cross-attention requires source and target sequences of equal length
+        why: The weight matrix is $n_q \times n_k$, so the lengths may differ.
+      - text: In cross-attention, keys come from one sequence and values from the other
+        why: Keys and values come from the same (source) sequence; queries come from the other.
+    explanation: |
+      Self-attention reads one sequence for all three projections, while cross-attention takes queries
+      from the receiving sequence and keys and values from a different one; the output length equals
+      the number of query rows [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 35
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.3 Applications of Attention in our Model
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-35b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-100
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - softmax
+      - logits
+    question: |
+      A Transformer decoder applies softmax both inside attention and at the output layer. What does
+      each one normalize over?
+    options:
+      - text: Attention softmax over source positions; output softmax over vocabulary tokens
+        correct: true
+      - text: Attention softmax over vocabulary tokens; output softmax over source positions
+        why: Swapped. Attention weights describe positions; the output distribution describes tokens.
+      - text: Both normalize over the feature dimension $d_{\text{model}}$
+        why: Neither runs over features; one runs over positions, the other over the vocabulary.
+      - text: Both normalize over the source positions of the sentence
+        why: The output layer must give a probability for every possible next token.
+    explanation: |
+      The output softmax turns the $C$ logits into $p(y_t = c \mid y_{<t}, \text{source})$ over
+      vocabulary entries, while the attention softmax turns query–key scores into weights over
+      allowed positions [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 37
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.1 Scaled Dot-Product Attention; Sec. 3.4 Embeddings and Softmax
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-37b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-101
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - attention-mask
+      - softmax
+    question: |
+      A query's scaled scores against four keys are $(1, 2, 0.5, 3)$. The fourth key is a padding
+      token, so the padding mask adds $-\infty$ to its score before the softmax. What weight does the
+      second key receive? Round to 3 decimals.
+    answer:
+      numeric: 0.629
+      tolerance: 0.002
+      hint: a decimal number
+      model: Softmax over $(1, 2, 0.5)$ gives $e^2/(e^1 + e^2 + e^{0.5}) \approx 7.389/11.756 \approx 0.629$.
+    explanation: |
+      Adding $M_{ij} = -\infty$ makes $e^{-\infty} = 0$, so the padded key gets zero weight and the
+      remaining weights still add to one [^1][^2]. Without the mask the weight would be
+      $e^2/(e + e^2 + e^{0.5} + e^3) \approx 0.232$, since the padding token would take most of it.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 38
+      - source: d2l
+        locator: Sec. 10.2.2.1 The Masked Softmax Operation
+        url: https://d2l.ai/chapter_attention/attention-scoring.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-38
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-102
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - attention-mask
+      - causal-mask
+    question: Which statements about attention masks are true? Select all that apply.
+    options:
+      - text: A padding mask stops queries from attending to padded key positions
+        correct: true
+      - text: A causal mask lets position $i$ attend only to keys $j \le i$
+        correct: true
+      - text: Padding and causal masks can be combined
+        correct: true
+      - text: A causal mask is applied to the weights after the softmax
+        why: The mask is added to the scores before the softmax, so each row still sums to one.
+    explanation: |
+      A mask adds 0 to allowed pairs and $-\infty$ to blocked ones before the softmax [^1]. Padding
+      masks block padded keys, causal masks block later keys, and combined masks allow a pair only if
+      every constraint allows it (a logical AND) [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 38–40
+      - source: d2l
+        locator: Sec. 10.2.2.2 Causal Masking; Sec. 10.2.2.3 Composing Masks
+        url: https://d2l.ai/chapter_attention/attention-scoring.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-38b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-103
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - causal-mask
+      - masked-self-attention
+    question: |
+      Token B is the second of three tokens A, B, C. Its raw scores are $(2, 2, 4)$ against A, B, C,
+      $d_k = 2$, and the values are $v_A = (2, 0)$, $v_B = (1, 1)$, $v_C = (3, 1)$. With a causal mask,
+      what is the FIRST entry of B's attention output?
+    answer:
+      numeric: 1.5
+      tolerance: 0.01
+      hint: a decimal number
+      model: Key C is blocked; the scaled scores of A and B are equal, so the weights are $(0.5, 0.5, 0)$ and the output is $0.5(2, 0) + 0.5(1, 1) = (1.5, 0.5)$.
+    explanation: |
+      The causal mask gives $-\infty$ to the later key C before the softmax, so C gets weight 0 and the
+      allowed weights renormalize [^1]. A and B have equal scores, giving 0.5 each and the output
+      $(1.5, 0.5)$; without the mask, C would take about 67% of the weight and the first entry would
+      be about 2.51 [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 39
+      - source: d2l
+        locator: Sec. 10.2.2.2 Causal Masking
+        url: https://d2l.ai/chapter_attention/attention-scoring.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-39
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-104
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - causal-mask
+      - encoder-decoder
+    question: |
+      True or false: in an encoder–decoder translation Transformer, the encoder's self-attention also
+      needs a causal mask, so that source tokens cannot see later source tokens.
+    options:
+      - text: 'True'
+        why: The whole source sentence is known in advance, so nothing has to be hidden.
+      - text: 'False'
+        correct: true
+    explanation: |
+      A causal mask exists so an autoregressive decoder cannot look at future target tokens it must
+      predict [^1]. The encoder reads the complete source, and each encoder position can attend to all
+      source positions; only the decoder self-attention is masked [^2]. (A padding mask may still be
+      needed in the encoder.)
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 39
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.3 Applications of Attention in our Model
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-39b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-105
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - attention-mask
+      - padding
+    question: |
+      A batch pads short sentences with `<PAD>`, and a padding mask blocks the padded KEY positions in
+      attention. What else must be done about the padded positions?
+    options:
+      - text: Leave them out of the loss and of averages over token outputs
+        correct: true
+      - text: Nothing, because the key mask already deletes their output rows
+        why: Padded query rows still produce outputs; masking keys does not remove them.
+      - text: Mask the padded queries with $-\infty$ in every row as well
+        why: A row whose scores are all $-\infty$ has no defined softmax.
+      - text: Give the padding token a very large embedding so that it is ignored
+        why: Embedding size does not control attention or the loss; masks do.
+    explanation: |
+      Blocking padded keys only controls which positions are mixed; outputs are still computed at the
+      padded query positions, so these must be excluded separately from the loss and from pooled
+      averages [^1]. In PyTorch, a key padding mask marks keys to ignore, and the loss can skip
+      padded labels through `ignore_index` [^2][^3].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 40
+      - title: torch.nn.MultiheadAttention (PyTorch documentation)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.MultiheadAttention.html
+        locator: forward() argument key_padding_mask
+      - title: torch.nn.CrossEntropyLoss (PyTorch documentation)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html
+        locator: Parameter ignore_index
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-40
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-106
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - attention-mask
+      - softmax
+    question: |
+      Every key in one attention row is masked by adding $-\infty$ to its score. What does a plain
+      softmax return for that row?
+    options:
+      - text: Nothing defined; it divides $0$ by $0$ (NaN in floating point)
+        correct: true
+      - text: Equal weights $1/n_k$ for all keys in the row
+        why: Equal weights need equal finite scores; here every exponential is $0$, so the ratio is $0/0$.
+      - text: All-zero weights, so the output row is zero
+        why: Some libraries zero such rows on purpose, but that is an extra rule, not what softmax returns.
+      - text: Weight 1 on the first key and 0 on the others
+        why: No key is preferred; every score is $-\infty$ and the ratio is undefined.
+    explanation: |
+      Each computed row needs at least one allowed key; with all scores $-\infty$ the softmax is
+      undefined [^1]. In floating point it yields NaN, which is why implementations fill masked scores
+      with a large finite negative number or zero out rows that have no valid key [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 40
+      - source: d2l
+        locator: Sec. 10.2.2.1 The Masked Softmax Operation
+        url: https://d2l.ai/chapter_attention/attention-scoring.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-40b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-107
+    type: true_false
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-l07
+      - dropout
+      - softmax
+    question: |
+      True or false: during training with attention dropout (applied to the weights after the
+      softmax), every row of the attention matrix still sums exactly to one.
+    options:
+      - text: 'True'
+        why: Dropout zeroes some weights and rescales the rest by $1/(1-p)$, so a row's sum changes.
+      - text: 'False'
+        correct: true
+    explanation: |
+      Rows sum to one before dropout. Dropout then removes some weights and divides the kept ones by
+      $1 - p$, so a single row may sum to more or less than one; it is right only in expectation [^1].
+      At evaluation time dropout is off and rows sum to one again [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 40 and 44
+      - title: torch.nn.Dropout (PyTorch documentation)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.Dropout.html
+        locator: Class description (scaling by 1/(1-p) during training)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-40c
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-108
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - gradient
+      - tensor-shapes
+    question: |
+      The attention output is $O = AV$ with $A \in \mathbb{R}^{4 \times 6}$ and
+      $V \in \mathbb{R}^{6 \times 8}$, and $G = \partial L / \partial O$. What are the shapes of
+      $\partial L/\partial A$ and $\partial L/\partial V$?
+    options:
+      - text: $4 \times 6$ and $6 \times 8$
+        correct: true
+      - text: $4 \times 8$ and $6 \times 8$
+        why: $4 \times 8$ is the shape of $G$; a gradient has the shape of its variable $A$.
+      - text: $6 \times 4$ and $8 \times 6$
+        why: Both transposed; gradients match the shapes of $A$ and $V$.
+      - text: $4 \times 6$ and $4 \times 8$
+        why: $\partial L/\partial V = A^\top G$ is $6 \times 8$, like $V$.
+    explanation: |
+      A gradient has the shape of the variable it is taken with respect to: $\partial L/\partial A = GV^\top$
+      ($4 \times 8$ times $8 \times 6$) and $\partial L/\partial V = A^\top G$ ($6 \times 4$ times
+      $4 \times 8$) [^1]. These are the standard backpropagation rules for a matrix product [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 43
+      - source: d2l
+        locator: Sec. 4.3.2.1 Local Rules for Matrices
+        url: https://d2l.ai/chapter_multilayer-perceptrons/backprop.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-43
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-109
+    type: single
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-l07
+      - gradient
+      - attention
+    question: |
+      For the attention output $O = AV$ and the upstream gradient $G = \partial L/\partial O$, which
+      expression is $\partial L/\partial V$, the signal that trains what the values carry?
+    options:
+      - text: $A^\top G$
+        correct: true
+      - text: $GV^\top$
+        why: That is $\partial L/\partial A$, the signal for the mixing weights.
+      - text: $G A^\top$
+        why: The shapes do not match ($n_q \times d_v$ times $n_k \times n_q$).
+      - text: $V^\top G$
+        why: $V^\top$ is $d_v \times n_k$, which cannot multiply the $n_q \times d_v$ matrix $G$ in general.
+    explanation: |
+      For $O = AV$, $\partial L/\partial V = A^\top G$ and $\partial L/\partial A = GV^\top$ [^1]. The
+      second gradient then flows through the softmax into the scores, queries, keys and their weight
+      matrices, so attention learns where to look from the task loss alone, without alignment labels
+      [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 43
+      - title: Neural Machine Translation by Jointly Learning to Align and Translate (Bahdanau et al., 2014)
+        url: https://arxiv.org/abs/1409.0473
+        locator: Sec. 3.1 Decoder (alignment model trained jointly by backpropagation)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-43b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-110
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - attention-mask
+      - softmax
+    question: |
+      You are debugging a new attention implementation in evaluation mode (dropout off). Which checks
+      are sensible? Select all that apply.
+    options:
+      - text: Every row of the attention matrix sums to 1
+        correct: true
+      - text: Masked (blocked) positions get weight 0
+        correct: true
+      - text: Softmax is computed after subtracting the row maximum
+        correct: true
+      - text: All weights in a row are equal for a trained model
+        why: Trained attention is usually uneven; equal weights would mean it ignores the query.
+    explanation: |
+      Useful sanity checks are correct masks, rows of the attention matrix that sum to one, and a
+      smoothly falling loss; the row-max subtraction keeps softmax numerically safe [^1]. A
+      numerically stable softmax subtracts the row maximum, and masked entries must end up with zero
+      weight [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 45
+      - source: d2l
+        locator: Sec. 10.2.2.1 The Masked Softmax Operation
+        url: https://d2l.ai/chapter_attention/attention-scoring.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-45
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-111
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - multi-head-attention
+      - tensor-shapes
+    question: |
+      Multi-head attention with $d_{\text{model}} = 256$ uses $H = 4$ heads, each with value width
+      $d_v = 32$, on $n$ tokens. What are the shapes of the concatenated head outputs and of the output
+      projection $W_O$?
+    options:
+      - text: $n \times 128$ and $128 \times 256$
+        correct: true
+      - text: $n \times 256$ and $256 \times 256$
+        why: $H d_v = 4 \cdot 32 = 128$ here, not $d_{\text{model}}$.
+      - text: $n \times 32$ and $32 \times 256$
+        why: That is one head; concatenation joins all four.
+      - text: $n \times 128$ and $256 \times 128$
+        why: Transposed; $W_O$ maps $H d_v$ features to $d_{\text{model}}$.
+    explanation: |
+      Each head outputs $n \times d_v$; concatenating $H$ of them gives $n \times H d_v$, and $W_O$ maps
+      that back to $d_{\text{model}}$ [^1]. In the original paper $W^O \in \mathbb{R}^{h d_v \times d_{\text{model}}}$;
+      it is square only when $H d_v = d_{\text{model}}$, as with 8 heads of width 64 and
+      $d_{\text{model}} = 512$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 46–47
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.2 Multi-Head Attention
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-46
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-112
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - multi-head-attention
+      - complexity
+    question: |
+      Instead of one attention head of width $d_{\text{model}}$, a layer uses $H$ heads of width
+      $d_{\text{model}}/H$ each. What is the main gain?
+    options:
+      - text: Heads can attend to different relations, at about the same cost
+        correct: true
+      - text: The attention matrix shrinks from $n \times n$ to $(n/H) \times (n/H)$
+        why: Every head still compares all $n$ queries with all $n$ keys.
+      - text: The parameter count drops by a factor of $H$
+        why: With $d_k = d_{\text{model}}/H$, the total projection parameters stay the same.
+      - text: Each head sees only its own slice of the tokens, so no masks are needed
+        why: Heads split the feature dimension, not the tokens; masks are still needed.
+    explanation: |
+      Each head projects into its own smaller subspace, so heads can learn complementary patterns
+      (though they need not) [^1]. Because each head is narrower, the total cost is similar to one
+      head with full width, and a single head would average these patterns together [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 46–47
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.2 Multi-Head Attention
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-46b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-113
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - multi-head-attention
+      - parameter-count
+    question: |
+      A multi-head self-attention layer has $d_{\text{model}} = 384$ and $H = 6$ heads with
+      $d_k = d_v = 64$. Ignoring biases, how many weights do all query, key, value and output
+      projections have together?
+    answer:
+      numeric: 589824
+      tolerance: 0
+      hint: an integer
+      model: $Q$, $K$, $V$ give $3 \cdot 6 \cdot 384 \cdot 64 = 3 \cdot 384^2$; $W_O$ is $384 \times 384$; total $4 \cdot 384^2 = 589{,}824$.
+    explanation: |
+      Each head has $W^Q_h, W^K_h, W^V_h \in \mathbb{R}^{384 \times 64}$, so the six heads together
+      equal three $384 \times 384$ maps, and $W_O$ adds one more: $4 d_{\text{model}}^2$ [^1]. This
+      holds whenever $H d_k = H d_v = d_{\text{model}}$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 47
+      - source: d2l
+        locator: Sec. 10.3.3.2 Parameter and FLOP Counts
+        url: https://d2l.ai/chapter_attention/multihead-attention.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-47
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-114
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - multi-head-attention
+      - tensor-shapes
+    question: |
+      With $d_{\text{model}} = 384$, $H = 6$ heads and $d_k = d_v = 64$, what are the shapes of one
+      per-head query projection $W_Q^h$ and of one head's output for $n$ tokens?
+    options:
+      - text: $384 \times 64$ and $n \times 64$
+        correct: true
+      - text: $64 \times 384$ and $n \times 64$
+        why: With row vectors, $X W_Q^h$ needs $d_{\text{model}}$ rows.
+      - text: $384 \times 384$ and $n \times 384$
+        why: That is all six heads together, not one head.
+      - text: $384 \times 64$ and $n \times 384$
+        why: $n \times 384$ is the concatenation of all heads.
+    explanation: |
+      Each head maps $d_{\text{model}}$ features to $d_k$ (or $d_v$) features, and its output has width
+      $d_v$ [^1]. PyTorch's `MultiheadAttention` likewise gives each head the width
+      `embed_dim // num_heads` [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 47
+      - title: torch.nn.MultiheadAttention (PyTorch documentation)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.MultiheadAttention.html
+        locator: Parameter num_heads (head dimension embed_dim // num_heads)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-47b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-115
+    type: true_false
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - multi-head-attention
+      - parameter-count
+    question: |
+      True or false: if the input sequence becomes twice as long, a multi-head attention layer needs
+      twice as many parameters.
+    options:
+      - text: 'True'
+        why: The projections are shared across positions; only the computation grows.
+      - text: 'False'
+        correct: true
+    explanation: |
+      Each projection is applied to every token with the same weights, so the parameter count
+      ($4 d_{\text{model}}^2$ without biases) is independent of $n$; longer inputs only increase the
+      computation and memory [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 47
+      - source: d2l
+        locator: Sec. 10.3.3.2 Parameter and FLOP Counts
+        url: https://d2l.ai/chapter_attention/multihead-attention.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-47c
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-116
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - multi-head-attention
+      - parameter-count
+    question: |
+      A layer with $d_{\text{model}} = 512$ goes from $H = 8$ to $H = 16$ heads, keeping
+      $d_k = d_v = d_{\text{model}}/H$. What happens to the number of projection weights (no biases)?
+    options:
+      - text: It stays the same
+        correct: true
+      - text: It doubles
+        why: Twice as many heads, but each is half as wide, so the totals match.
+      - text: It halves
+        why: The narrower heads are exactly offset by their number.
+      - text: It grows by a factor of four
+        why: No term grows quadratically in $H$; the total is $4 d_{\text{model}}^2$.
+    explanation: |
+      The query maps of all heads together form a $d_{\text{model}} \times H d_k = 512 \times 512$
+      matrix for any $H$ with $H d_k = 512$, and likewise for keys, values and $W_O$, so the count
+      stays $4 \cdot 512^2$ [^1]. The parameter and leading FLOP counts do not depend on $H$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 47
+      - source: d2l
+        locator: Sec. 10.3.3.2 Parameter and FLOP Counts
+        url: https://d2l.ai/chapter_attention/multihead-attention.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-47d
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-117
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - complexity
+      - memory
+    question: |
+      The context length of a Transformer grows from 1,024 to 4,096 tokens. By what factor does the
+      memory needed to store one head's full attention weight matrix $A$ grow?
+    options:
+      - text: '16'
+        correct: true
+      - text: '4'
+        why: Memory for $A$ grows with $n^2$, not $n$.
+      - text: '8'
+        why: The length grows by 4, and the square of 4 is 16.
+      - text: '64'
+        why: That would be cubic growth.
+    explanation: |
+      Storing $A$ takes $O(n^2)$ memory, so a $4\times$ longer sequence needs $16\times$ as much [^1].
+      Both the arithmetic and the naive memory of dense self-attention grow quadratically with the
+      sequence length [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 48–49
+      - source: d2l
+        locator: Sec. 10.5.1 Quadratic Time and Memory
+        url: https://d2l.ai/chapter_attention/attention-at-scale.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-48
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-118
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - complexity
+      - memory
+    question: |
+      A sequence of $n = 4096$ tokens goes through one attention head. How many MiB does the full
+      attention matrix $A$ take in float32 (4 bytes per entry, 1 MiB $= 2^{20}$ bytes)?
+    options:
+      - text: 64 MiB
+        correct: true
+      - text: 16 MiB
+        why: $2^{24}$ is the number of entries; each takes 4 bytes.
+      - text: 128 MiB
+        why: That assumes 8-byte float64 entries.
+      - text: 32 MiB
+        why: That assumes 2-byte float16 entries.
+    explanation: |
+      $A$ has $n^2 = 2^{24}$ entries [^1], so it takes $2^{26}$ bytes, i.e. 64 MiB per head and per
+      sequence. With many heads, layers and a batch, this quickly dominates memory, which is why
+      fused kernels avoid materializing the matrix [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 48–49
+      - source: d2l
+        locator: Sec. 10.5.1.2 Counting Memory
+        url: https://d2l.ai/chapter_attention/attention-at-scale.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-48b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-119
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - complexity
+      - scaled-dot-product-attention
+    question: |
+      One attention head has $n = 1000$ query rows and $n = 1000$ key rows of width $d_k = 64$. How
+      many scalar multiplications does forming $QK^\top$ take?
+    answer:
+      numeric: 64000000
+      tolerance: 0
+      hint: an integer
+      model: $n^2$ scores, each a $d_k$-term dot product; $1000^2 \cdot 64 = 6.4 \times 10^7$.
+    explanation: |
+      $QK^\top$ has $n^2$ entries and each needs $d_k$ multiplications, so the cost is $O(n^2 d_k)$ [^1].
+      This is the per-layer $O(n^2 \cdot d)$ cost of self-attention listed by Vaswani et al. [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 48–49
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 4 Why Self-Attention, Table 1 (Complexity per Layer)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-49
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-120
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - complexity
+      - memory
+    question: |
+      True or false: fused attention kernels save memory because they compute an approximation of
+      $\mathrm{softmax}(QK^\top/\sqrt{d_k})V$ instead of the exact result.
+    options:
+      - text: 'True'
+        why: Fused kernels compute the same attention; they only avoid writing intermediates to memory.
+      - text: 'False'
+        correct: true
+    explanation: |
+      Fused kernels merge operations to cut intermediate data movement; mixed precision trades
+      numeric precision for speed. Neither changes the definition of attention [^1]. Exact fused
+      kernels such as FlashAttention reduce peak memory below $O(n^2)$ but still do $\Theta(n^2 d)$
+      arithmetic [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 48–49
+      - source: d2l
+        locator: Sec. 10.5.2 Exact Attention Without the Matrix
+        url: https://d2l.ai/chapter_attention/attention-at-scale.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-49b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-121
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - parallelism
+      - autoregressive-generation
+    question: |
+      Self-attention processes all positions of a layer in parallel on a GPU. When does this
+      parallelism NOT remove step-by-step computation?
+    options:
+      - text: When a decoder generates new tokens one at a time at inference
+        correct: true
+      - text: When a decoder is trained with teacher forcing and a causal mask
+        why: All target inputs are known, so all positions are computed in one pass.
+      - text: When an encoder reads a complete source sentence
+        why: All source tokens are known, so every position is computed at once.
+      - text: When the batch contains sentences padded to equal length
+        why: Padding is handled with masks; positions are still computed together.
+    explanation: |
+      Parallel computation applies to positions whose inputs are already known in a layer [^1]. In
+      autoregressive generation each new token depends on the tokens generated before it, so
+      generation stays sequential even though training is parallel [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 49
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3 Model Architecture (auto-regressive decoder); Sec. 3.2.3 Applications of Attention in our Model
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-49c
+    status: reviewed
+    reviewed_by: claude

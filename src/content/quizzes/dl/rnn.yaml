@@ -2735,3 +2735,178 @@ questions:
       ref: exercise-08/q20-v2
     status: reviewed
     reviewed_by: claude
+  - id: rnn-076
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - parallelism
+      - hidden-state
+    question: |
+      An RNN decoder is trained with teacher forcing, so all of its input tokens are known before the
+      forward pass starts. Why must its hidden states still be computed one time step after another?
+    options:
+      - text: Each state $h_t$ takes the previous state $h_{t-1}$ as an input
+        correct: true
+      - text: Teacher forcing feeds the model's own predictions, which arrive one at a time
+        why: Teacher forcing feeds the ground-truth previous tokens, which are all known in advance.
+      - text: The loss can only be computed once the final time step has finished
+        why: When the loss is computed does not create the dependency; the forward recurrence does.
+      - text: Sharing one weight matrix across time steps forbids computing them together
+        why: Weight sharing alone does not force sequential work; convolutions share weights and run in parallel.
+    explanation: |
+      Teacher forcing supplies the correct previous tokens as inputs, but the recurrence
+      $h_t = f(h_{t-1}, x_t)$ still makes step $t$ wait for step $t-1$, so the computation stays
+      sequential in time [^1]. A self-attention layer has no such chain: it needs only $O(1)$
+      sequential operations per layer [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 8
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 4 Why Self-Attention, Table 1 (Sequential Operations)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-08
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-077
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - bptt
+      - vanishing-gradients
+    question: |
+      In an RNN, let $J_j = \partial h_j / \partial h_{j-1}$ be the Jacobian of one hidden-state update.
+      The chain rule writes $\partial h_{12} / \partial h_4$ as a product of how many such Jacobians?
+    options:
+      - text: '8'
+        correct: true
+      - text: '7'
+        why: Off by one; $J_{12}, J_{11}, \dots, J_5$ are $12 - 4 = 8$ factors.
+      - text: '9'
+        why: $J_4$ maps $h_3$ to $h_4$, and $h_3$ lies before the start of the path at $h_4$.
+      - text: '12'
+        why: That counts from $h_0$; the path starts at $h_4$.
+    explanation: |
+      For $k < t$, $\partial h_t / \partial h_k = J_t J_{t-1} \cdots J_{k+1}$, one factor per update
+      between step $k$ and step $t$, so there are $t - k = 8$ factors [^1]. The longer this product,
+      the more easily it shrinks or grows geometrically [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 9
+      - source: d2l
+        locator: Sec. 8.5.1 Vanishing and Exploding Gradients
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-09
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-078
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - vanishing-gradients
+      - bptt
+    question: |
+      A scalar linear RNN updates $h_t = 0.8\,h_{t-1} + x_t$. What is $\partial h_{20} / \partial h_0$?
+      Round to 4 decimals.
+    answer:
+      numeric: 0.0115
+      tolerance: 0.0002
+      hint: a decimal number
+      model: Each Jacobian is $0.8$, so $0.8^{20} \approx 0.0115$.
+    explanation: |
+      The derivative across 20 steps is the product of 20 one-step Jacobians [^1]. In the scalar
+      case each equals the recurrent weight, so the product is $0.8^{20} \approx 0.0115$: an early
+      state has almost no effect on the gradient at step 20. With a weight above 1 the same product
+      would explode instead [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 9
+      - source: d2l
+        locator: Sec. 8.5 Backpropagation Through Time (introduction, scalar recurrence example)
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-09b
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-079
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - bptt
+      - weight-sharing
+    question: |
+      For an RNN unrolled over $T$ steps with loss $L = \sum_{t=1}^{T} L_t$, the gradient of the shared
+      recurrent matrix is $\partial L/\partial w = \sum_{t=1}^{T}\sum_{k=1}^{t} g_t\,[J_t \cdots J_{k+1}]\,B_k$,
+      where $B_k$ is the direct effect of $W$ at step $k$. How many $(t, k)$ terms does this double sum
+      have for $T = 6$?
+    answer:
+      numeric: 21
+      tolerance: 0
+      hint: an integer
+      model: $\sum_{t=1}^{6} t = 6 \cdot 7 / 2 = 21$.
+    explanation: |
+      For each loss step $t$, the inner sum runs over every earlier or equal step $k = 1, \dots, t$ at
+      which $W$ was used, giving $t$ terms; summing over $t$ gives $T(T+1)/2 = 21$ [^1]. Each term is a
+      path from one use of the shared weight to one step loss, which is how backpropagation through
+      time accumulates gradients of a shared parameter [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 10
+      - source: d2l
+        locator: Sec. 8.5.1 Vanishing and Exploding Gradients (BPTT sums the gradient contributions of every time step)
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-10
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-080
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - bptt
+      - weight-sharing
+    question: |
+      The hidden width of an RNN is $d = 4$, and $w = \mathrm{vec}(W)$ stacks the entries of the
+      recurrent matrix $W \in \mathbb{R}^{d \times d}$ in one column. What is the shape of
+      $B_k = (\partial h_k/\partial w)_{\text{direct}}$, the derivative of the column state $h_k$ with
+      $h_{k-1}$ held fixed?
+    options:
+      - text: $4 \times 16$
+        correct: true
+      - text: $4 \times 4$
+        why: That is the shape of $W$ or of one Jacobian $J_k$, not the derivative with respect to all 16 weights.
+      - text: $16 \times 4$
+        why: Transposed; rows index the output $h_k$ (4 entries), columns the parameters (16).
+      - text: $16 \times 16$
+        why: The output $h_k$ has only 4 entries, so the derivative has 4 rows.
+    explanation: |
+      $B_k$ maps a change in the $d^2 = 16$ recurrent weights to a change in the $d = 4$ hidden units,
+      so it is $d \times d^2 = 4 \times 16$ [^1]. A Jacobian has one row per output and one column per
+      input [^2]. Multiplying the $1 \times d$ row $g_t$, the $d \times d$ Jacobians and $B_k$ then
+      yields a $1 \times d^2$ gradient, one entry per weight [^1].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 10
+      - source: d2l
+        locator: Sec. 22.4.1.1 The Best Linear Approximation (Jacobian shape)
+        url: https://d2l.ai/chapter_mdl-calculus/mdl-matrix-calculus.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-10b
+    status: reviewed
+    reviewed_by: claude
