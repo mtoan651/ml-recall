@@ -1357,3 +1357,1612 @@ questions:
       ref: lecture-01/q43
     status: reviewed
     reviewed_by: claude
+  - id: rl-basics-038
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - learning-paradigms
+      - policy-network
+    question: |
+      A Go policy network can have the same architecture as a CNN image classifier: the board goes in,
+      and a softmax over the possible moves comes out. If it is trained with reinforcement learning
+      instead of supervised learning, what changes?
+    options:
+      - text: No correct move is given; training uses rewards such as the game result
+        correct: true
+      - text: The output layer drops the softmax, because moves are not classes
+        why: The policy network still outputs one score per action, like a classifier, and samples from them.
+      - text: The parameters are no longer updated with gradient-based optimization
+        why: Policy-gradient methods still update θ by gradient steps (ascent on the expected return).
+      - text: The network must become recurrent, because a game is a sequence
+        why: The current board describes the situation; a CNN on the current state is enough to pick a move.
+    explanation: |
+      The model side can stay the same: a deep network maps the state to action scores. What changes is
+      the supervision. Nobody provides the correct move for each position; the network only receives
+      rewards (win/lose, score) over time and is trained to maximize their long-term sum [^1]. Supervised
+      learning discovers patterns in labelled data, whereas RL trains an agent through interaction with an
+      environment [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 53
+      - title: Reinforcement learning (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Reinforcement_learning
+        locator: Introduction
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-53
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-039
+    type: true_false
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - learning-paradigms
+    question: |
+      True or false: in reinforcement learning the goal at each time step is to pick the action with
+      the largest immediate reward, because each step is judged on its own.
+    options:
+      - text: 'True'
+        why: Greedy one-step choices can miss larger rewards later; RL optimizes the long-term sum.
+      - text: 'False'
+        correct: true
+    explanation: |
+      The RL objective is the long-term cumulative reward, not the reward of the current step [^1]. An
+      action with zero immediate reward (for example, moving into position) can lead to large rewards
+      later, so the agent must judge actions by their effect on the whole return [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 53
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — The RL Problem'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-53b
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-040
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-network
+    question: |
+      Machine learning can be seen as looking for a function. In reinforcement learning the function is
+      the actor, $\text{action} = f(\text{observation})$. What criterion decides which function is best?
+    options:
+      - text: The total reward collected while the actor interacts with the environment
+        correct: true
+      - text: The accuracy of its actions measured against a labelled set of correct actions
+        why: There is no labelled set of correct actions in RL.
+      - text: How closely the next observation matches the current observation
+        why: Observations are inputs from the environment, not the objective.
+      - text: The number of actions the actor can choose from in each step
+        why: The size of the action space is fixed by the task; it does not rank actors.
+    explanation: |
+      The actor maps observations to actions; the environment answers with new observations and
+      rewards, and we look for the actor (policy) that maximizes the total reward [^1]. Formally, RL
+      seeks the policy with maximum expected return [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 54
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — The RL Problem'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-54
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-041
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - learning-paradigms
+    question: |
+      A tutor program shows a learner the correct move for every board position, and the learner copies
+      those moves. Which defining feature of reinforcement learning is missing from this setup?
+    options:
+      - text: Learning from what its own actions lead to, not from instructions
+        correct: true
+      - text: Using a neural network to represent the decision function
+        why: RL does not require neural networks (tabular methods exist), and supervised learners use them too.
+      - text: Working with discrete time steps instead of continuous time
+        why: The setup above is also step by step; time discretization is not what makes RL distinct.
+      - text: Making decisions about a game instead of classifying images
+        why: Games can be learned with supervised imitation as well; the domain does not define RL.
+    explanation: |
+      RL is about learning from interaction: the agent makes a sequence of decisions and learns from what
+      happens afterwards, instead of being told explicitly what to do [^1]. Copying a teacher's moves is
+      supervised (imitation) learning [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 55
+      - title: Reinforcement learning (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Reinforcement_learning
+        locator: Introduction
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-55
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-042
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - cumulative-reward
+    question: |
+      A cleaning robot gets +1 for each tile it cleans and a penalty of −5 each time it bumps into
+      furniture. How does an RL agent use the penalty?
+    options:
+      - text: As a negative reward that lowers the cumulative reward it maximizes
+        correct: true
+      - text: As a label marking the bump as wrong, used in a cross-entropy loss
+        why: RL has no action labels; the penalty is just a reward value added into the return.
+      - text: As a signal that ends the episode, since a penalty marks a failure
+        why: When an episode ends is defined by the task; a negative reward does not by itself stop it.
+      - text: It ignores it, because the agent only maximizes the positive rewards
+        why: The agent maximizes the total, so negative terms count; avoiding bumps raises the total.
+    explanation: |
+      After each action the agent gets a reward or a penalty, and with time it learns to make the
+      cumulative reward as large as possible [^1]. Rewards can be positive or negative, so a penalty is simply a
+      negative reward [^2]; it enters the same cumulative sum that the agent maximizes, so actions that
+      lead to bumps become less attractive [^3].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 56
+      - source: hf-deep-rl-course
+        locator: Unit 1 — What is Reinforcement Learning? (A formal definition)
+        url: https://huggingface.co/learn/deep-rl-course/unit1/what-is-rl
+      - source: hf-deep-rl-course
+        locator: Unit 1 — The Reinforcement Learning Framework (The reward hypothesis)
+        url: https://huggingface.co/learn/deep-rl-course/unit1/rl-framework
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-56
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-043
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - mdp
+    question: |
+      In the agent–environment loop, at time step $t$ the agent observes $s_t$, picks $a_t$, and the
+      environment answers with $r_t$ and $s_{t+1}$. At the moment the agent chooses $a_t$, which
+      information can it use?
+    options:
+      - text: $s_t$ and the states, actions and rewards seen before step $t$
+        correct: true
+      - text: $r_t$, the reward that the action $a_t$ is about to earn
+        why: The environment hands out $r_t$ only after the action has been taken.
+      - text: $s_{t+1}$, the state that the action $a_t$ will lead to
+        why: The next state is produced by the environment in response to the action, so it comes later.
+      - text: The rewards that every possible action would earn in $s_t$
+        why: Only the reward of the action actually taken is revealed; that is why the agent must learn by trial and error.
+    explanation: |
+      At each step the agent observes the current state and chooses an action; only then does the
+      environment respond with a new state and a reward [^1][^2]. The agent never sees what the actions
+      it did not take would have earned, so it has to try actions to learn their consequences.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 57
+      - source: hf-deep-rl-course
+        locator: Unit 1 — The Reinforcement Learning Framework (The RL Process)
+        url: https://huggingface.co/learn/deep-rl-course/unit1/rl-framework
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-57
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-044
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - chess
+      - state-design
+    question: A chess program is framed as an RL problem. Which item is the **state**?
+    options:
+      - text: The arrangement of all pieces on the board at the current turn
+        correct: true
+      - text: The move of one piece that the program selects
+        why: That is an action.
+      - text: The +1 or −1 received when the game is won or lost
+        why: That is the reward.
+      - text: The program that chooses the moves and improves from its games
+        why: That is the agent.
+    explanation: |
+      For chess or Go, the agent is the AI player, the environment is the board with its pieces, the
+      state is the configuration of the pieces, the actions are moves, and rewards are positive for
+      winning and negative for losing [^1]. Chess is fully observed: the board shows the whole state [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 58
+      - source: hf-deep-rl-course
+        locator: Unit 1 — The Reinforcement Learning Framework (Observations/States Space)
+        url: https://huggingface.co/learn/deep-rl-course/unit1/rl-framework
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-58
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-045
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - board-games
+    question: |
+      An RL agent learns Go by playing against a fixed opponent program. After the agent places a stone,
+      what does the **environment** return as the next observation?
+    options:
+      - text: The board after the opponent has replied with its own move
+        correct: true
+      - text: The board exactly as the agent left it, before any reply
+        why: The opponent's reply is part of the environment's dynamics, so it happens before the next observation.
+      - text: The move the opponent would recommend for the agent
+        why: The environment does not give advice; it gives a new state and a reward.
+      - text: The final result of the game after every single move
+        why: The result is only known at the end; most steps give just the next board.
+    explanation: |
+      From the agent's point of view, the opponent belongs to the environment: the agent's move goes in,
+      and the next board position (after the opponent's move) and a reward come back [^1]. The environment is the world the
+      agent lives in and interacts with, and it changes when the agent acts but may also change on its
+      own, as it does when the opponent moves [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 59
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Key Concepts and Terminology'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-59
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-046
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - delayed-rewards
+      - discount-factor
+    question: |
+      In Go the reward is 0 after every move except the last one, which gives +1 for a win and −1 for a
+      loss. An agent wins game A in 120 of its moves and game B in 200 moves. With the discounted return
+      $G_1 = \sum_t \gamma^{t-1} r_t$ and $\gamma = 0.99$, which statement is correct?
+    options:
+      - text: A has the larger return, because its +1 is discounted fewer times
+        correct: true
+      - text: B has the larger return, because more moves collect more rewards
+        why: Every move before the last gives 0, so extra moves add nothing; they only delay the +1.
+      - text: Both returns equal +1, because only the final reward is non-zero
+        why: That holds for the undiscounted sum; with γ < 1 the +1 is weighted by $\gamma^{119}$ or $\gamma^{199}$.
+      - text: Both returns are 0, because almost every reward in the game is 0
+        why: The final +1 still enters the sum, just with a small weight.
+    explanation: |
+      With this reward design all moves but the last give 0, and the outcome arrives only at the end
+      [^1]. Discounting multiplies a reward $k$ steps ahead by $\gamma^k$, so
+      $G_1^A = 0.99^{119} \approx 0.30$ while $G_1^B = 0.99^{199} \approx 0.14$: a discounted agent
+      prefers to win sooner [^2]. (The lecture uses the undiscounted total, under which both wins are
+      worth +1.)
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slides 60 and 76
+      - source: hf-deep-rl-course
+        locator: Unit 1 — The Reinforcement Learning Framework (Rewards and the discounting)
+        url: https://huggingface.co/learn/deep-rl-course/unit1/rl-framework
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-60
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-047
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - return
+      - delayed-rewards
+    question: |
+      A Go game lasts 10 agent moves. Rewards are $r_1 = \dots = r_9 = 0$ and $r_{10} = +1$ (a win).
+      With discount factor $\gamma = 0.9$, what is the discounted return seen from the first move,
+      $G_1 = \sum_{t=1}^{10} \gamma^{t-1} r_t$? Give 3 decimals.
+    answer:
+      numeric: 0.387
+      tolerance: 0.001
+      model: $G_1 = 0.9^{9} \times 1 \approx 0.387$
+    explanation: |
+      Only the last reward is non-zero, so $G_1 = \gamma^{9} \cdot 1 = 0.9^9 \approx 0.387$. The win
+      still counts at the first move, but it is shrunk because it lies nine steps in the future [^1][^2].
+      (The lecture writes the undiscounted total $\sum_t r_t$; discounting is the standard extension.)
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slides 60 and 76
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Reward and Return'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-60b
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-048
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - return
+    question: In the Space Invaders RL example, when does an **episode** end?
+    options:
+      - text: When every alien has been destroyed or the player's ship is destroyed
+        correct: true
+      - text: After a fixed 100 frames, regardless of what happens in the game
+        why: The example ends on game events, not a fixed frame count.
+      - text: Whenever the agent receives a non-zero reward for hitting an alien
+        why: Hitting an alien gives reward 5, but play continues.
+      - text: When the agent chooses the "fire" action for the first time
+        why: Firing is an ordinary action; it does not terminate the game.
+    explanation: |
+      The game terminates when all aliens are killed or the spaceship is destroyed; the steps from the
+      start to that point form one episode [^1]. Such episodic tasks have a starting point and a
+      terminal state, and a new episode begins after the terminal state is reached [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slides 61 and 76
+      - source: hf-deep-rl-course
+        locator: Unit 1 — Type of tasks (Episodic task)
+        url: https://huggingface.co/learn/deep-rl-course/unit1/tasks
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-61
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-049
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - delayed-rewards
+    question: |
+      In Space Invaders the agent receives reward 0 for the action "right". What can be concluded about
+      the quality of moving right?
+    options:
+      - text: Nothing yet; it may set up a reward of 5 a few steps later
+        correct: true
+      - text: It is a bad action, since any action with reward 0 should be avoided
+        why: Zero immediate reward does not mean zero long-term value.
+      - text: It is the best action, since a reward of 0 is better than a penalty
+        why: Other actions might also give 0 now and more later; one reward does not rank actions.
+      - text: It is irrelevant, since only "fire" can ever affect the total score
+        why: Moving changes where shots land, so it affects future rewards.
+    explanation: |
+      Moving gives reward 0, while killing an alien gives 5 [^1]. Actions are judged by the expected
+      return that follows them, not by the immediate reward alone, which is what value functions
+      capture [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slides 62–63
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Value Functions'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-62
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-050
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - cumulative-reward
+    question: |
+      The goal is stated as "find an actor that maximizes the **expected** reward". Why an expectation
+      rather than simply the reward of one game?
+    options:
+      - text: Actions are sampled and the game is random, so returns vary
+        correct: true
+      - text: The reward is only defined after averaging over all possible actors
+        why: Each game produces a reward for the actor that played it; no averaging over actors is needed.
+      - text: Expectations make the objective differentiable with respect to the environment
+        why: The environment stays a black box; the expectation is over randomness, not for differentiability.
+      - text: A single game never gives any reward, so only an average is non-zero
+        why: Each game does give rewards (e.g., 5 per alien); the problem is that they vary.
+    explanation: |
+      The same actor can score differently in two games because its action choice is sampled and the
+      environment responds randomly [^1]. So the objective is the expected return over trajectories
+      generated by the policy, $J(\pi) = \mathbb{E}_{\tau \sim \pi}[R(\tau)]$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slides 63 and 77
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — The RL Problem'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-63
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-051
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - learning-paradigms
+      - on-policy
+    question: |
+      In supervised learning the training set is fixed before training starts. Where does the training
+      data of an RL agent come from?
+    options:
+      - text: From its own interaction, so the data changes as its policy changes
+        correct: true
+      - text: From a fixed table of states and correct actions prepared by experts
+        why: RL has no table of correct actions; the agent gathers experience itself.
+      - text: From the environment's source code, which lists every reward in advance
+        why: The agent normally sees rewards only after acting; it does not read the environment.
+      - text: From a random sample of states that does not depend on the agent at all
+        why: Which states are visited depends on the actions the agent chooses.
+    explanation: |
+      In the RL loop the agent acts on the environment and receives states and rewards back; these
+      experiences are its data [^1]. Because the trajectories are sampled from the current policy, the
+      data distribution depends on the policy's parameters, unlike a fixed supervised dataset [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 64
+      - source: spinning-up
+        locator: 'Part 3: Intro to Policy Optimization — Implementing the Simplest Policy Gradient'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-64
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-052
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-network
+    question: |
+      A robot vacuum learns with RL. Which of the following belongs to the **agent** rather than to the
+      environment?
+    options:
+      - text: Its policy, the strategy it refines from experience
+        correct: true
+      - text: The layout of the furniture and the dust in the rooms
+        why: The rooms are what the agent acts within, so they are part of the environment.
+      - text: The rule that hands out a reward when a patch of floor becomes clean
+        why: Rewards are produced by the environment in response to actions.
+      - text: The physics that decide where the vacuum ends up after a motor command
+        why: These dynamics are the environment's response to actions.
+    explanation: |
+      The agent is the decision-maker: it observes, acts and learns, and its behaviour is defined by a
+      policy that improves over time [^1]. Rooms, rewards and dynamics are all on the environment's
+      side [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 65
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Key Concepts and Terminology'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-65
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-053
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - mdp
+    question: |
+      In a board game the next position depends on the move the agent makes **and** on a die roll. How
+      are the environment's dynamics described?
+    options:
+      - text: Stochastic, since one state and action can lead to several next states
+        correct: true
+      - text: Deterministic, because the agent itself chooses its move without any randomness
+        why: The agent's choice being fixed does not remove the randomness of the die.
+      - text: Static, because the board does not change unless the agent moves
+        why: Static vs dynamic is a different distinction; here the next state is random.
+      - text: Continuous, because a die roll produces real-valued outcomes
+        why: A die has six discrete outcomes; the point is randomness, not continuity.
+    explanation: |
+      How the environment reacts to an action is called its dynamics; these may be deterministic or
+      stochastic [^1]. When $P(s' \mid s, a)$ puts probability on more than one $s'$, the
+      transitions are stochastic [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 66
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Trajectories'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-66
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-054
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - action-space
+    question: Which of these tasks has a **continuous** action space?
+    options:
+      - text: Choosing the steering angle and throttle of a car
+        correct: true
+      - text: Choosing one of the 361 points of a Go board for the next stone
+        why: There are finitely many points, so the action space is discrete.
+      - text: Pressing one of the buttons left, right or fire in an arcade game
+        why: Three buttons form a small discrete action space.
+      - text: Recommending one movie out of a catalogue of 10,000 titles
+        why: Large but finite, so still discrete.
+    explanation: |
+      The action space is the set of all actions available to the agent [^1]. Discrete spaces contain a
+      finite number of actions; continuous ones contain real-valued actions such as angles or torques,
+      which affects which algorithms are suitable [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 67
+      - source: hf-deep-rl-course
+        locator: Unit 1 — The Reinforcement Learning Framework (Action Space)
+        url: https://huggingface.co/learn/deep-rl-course/unit1/rl-framework
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-67
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-055
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - state-design
+    question: You design the state for a Space Invaders agent. Why is "the current score" alone a poor state?
+    options:
+      - text: It lacks the positions of aliens, bullets and the ship that the decision depends on
+        correct: true
+      - text: Scores are integers, and a policy network can only take real-valued inputs
+        why: Integers can be fed to a network; the real problem is missing information.
+      - text: The score changes too rarely for the agent to notice that time is passing
+        why: The issue is not timing but that the score says nothing about where things are.
+      - text: Including the score would leak the reward into the state, which RL forbids
+        why: Nothing forbids it; the score is just not enough to choose the next action.
+    explanation: |
+      A state describes the current situation and gives the context needed to choose an action; the
+      policy maps states to actions [^1]. A good state captures the information that matters for the
+      future, such as the positions of all objects on the screen [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 68
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — States and Observations'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-68
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-056
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - cumulative-reward
+    question: |
+      The idea that every goal of an agent can be expressed as maximizing the expected cumulative
+      reward is called the reward {{1}}.
+    answer:
+      blanks:
+        - accept:
+            - hypothesis
+          hint: one word
+      model: The reward hypothesis.
+    explanation: |
+      A reward tells the agent how good or bad its action was; the agent's objective is the total reward
+      over time, an assumption known as the reward hypothesis [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 69
+      - source: hf-deep-rl-course
+        locator: Unit 1 — The Reinforcement Learning Framework (The Reward Hypothesis)
+        url: https://huggingface.co/learn/deep-rl-course/unit1/rl-framework
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-69
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-057
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - model-based-rl
+    question: In RL, what does a **model of the environment** predict?
+    options:
+      - text: The next state and reward that follow a given state and action
+        correct: true
+      - text: The best action to take in each state, without any reward information
+        why: That is a policy, not a model of the environment.
+      - text: The expected total future reward of each state under the current policy
+        why: That is a value function.
+      - text: The label a human teacher would attach to each observation
+        why: RL has no human labels; a model predicts the environment's response.
+    explanation: |
+      A model forecasts, for a given state and action, the resulting state and reward. Methods that use such a
+      model are model-based; methods that learn without one are model-free [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 70
+      - source: spinning-up
+        locator: 'Part 2: Kinds of RL Algorithms — Model-Free vs Model-Based RL'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro2.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-70
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-058
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - model-free-rl
+    question: Which agent is **model-free**?
+    options:
+      - text: One that updates action values only from transitions it actually experienced
+        correct: true
+      - text: One that simulates candidate moves with the known rules of chess before acting
+        why: Using the rules to simulate the future is planning with a model.
+      - text: One that learns to predict next states and rewards, then plans with that predictor
+        why: A learned dynamics model makes the method model-based.
+      - text: One that solves the MDP by dynamic programming with known transition probabilities
+        why: Dynamic programming needs the full model $P(s' \mid s, a)$.
+    explanation: |
+      Model-free methods learn a policy or value function directly from experience, without an explicit
+      model of next states and rewards [^1]. Learned or given models (rules of a game, a learned
+      predictor) make an approach model-based [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 70
+      - source: spinning-up
+        locator: 'Part 2: Kinds of RL Algorithms — Model-Free vs Model-Based RL'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro2.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-70b
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-059
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-optimization
+    question: |
+      In rock–paper–scissors against an opponent who learns from your habits, which kind of policy
+      works best and why?
+    options:
+      - text: A stochastic policy, since uniform random play cannot be exploited
+        correct: true
+      - text: A deterministic policy, since always playing rock is the safest single action
+        why: A fixed action is easy to read; the opponent then always plays paper.
+      - text: A deterministic policy that cycles rock, paper, scissors in a fixed order
+        why: A fixed cycle is also predictable and can be exploited.
+      - text: Any policy, since every policy wins one third of the games on average
+        why: Only the uniform random policy guarantees that against an adaptive opponent.
+    explanation: |
+      A deterministic policy maps each state to one action; a stochastic policy gives a probability for
+      each action [^1]. In some problems a stochastic policy beats every deterministic one: in the HF
+      course's example, a deterministic policy gets stuck in states that look alike, while a random
+      choice escapes [^2]. Against an adaptive opponent the same holds, because any fixed pattern can be
+      read and countered, while uniform random play wins, draws and loses one third of the time each.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 71
+      - source: hf-deep-rl-course
+        locator: Unit 4 — Advantages and disadvantages of policy-gradient methods
+        url: https://huggingface.co/learn/deep-rl-course/unit4/advantages-disadvantages
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-71
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-060
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - value-function
+    question: What is the difference between a **reward** and a **value**?
+    options:
+      - text: A reward is immediate feedback; a value estimates expected future reward
+        correct: true
+      - text: A reward is learned by the agent; a value is fixed by the designer of the environment
+        why: It is the other way round; rewards come from the environment, values are estimated.
+      - text: A reward is used only in model-based RL; a value is used only in model-free RL
+        why: Both concepts appear in both kinds of methods.
+      - text: They are synonyms; both are the number returned by the environment after each step
+        why: The environment returns the reward; the value is an estimate of the cumulative future reward.
+    explanation: |
+      Rewards are immediate feedback after actions; a value function estimates how good it is to be in a
+      state (or to take an action in a state) in terms of expected future rewards [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 71
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Value Functions'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-71b
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-061
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - mdp
+    question: In the notation $s_1, a_1, r_1, s_2, a_2, r_2, \dots$, the reward $r_1$ is the feedback for what?
+    options:
+      - text: Taking action $a_1$ in state $s_1$
+        correct: true
+      - text: Arriving in the first state $s_1$, before acting
+        why: $r_1$ comes after action $a_1$ is taken.
+      - text: The whole episode, given only at the end
+        why: That would be the return $R$, the sum of all $r_t$.
+      - text: Taking action $a_2$ in state $s_2$
+        why: That reward is $r_2$.
+    explanation: |
+      The game starts in $s_1$, the actor chooses $a_1$ (e.g., "right"), and the environment returns
+      $r_1$ (here 0) and the next observation $s_2$; after $a_2$ = "fire" it returns $r_2$ [^1]. In
+      general the reward depends on the current state and action, $r_t = R(s_t, a_t)$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 75
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Reward and Return'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-75
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-062
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - return
+    question: |
+      A Space Invaders episode lasts 7 steps with rewards $r_1, \dots, r_7 = 0, 5, 0, 0, 5, 5, 0$ (5 for
+      each alien killed). What is the total reward (undiscounted return) $R = \sum_{t=1}^{T} r_t$?
+    answer:
+      numeric: 15
+      tolerance: 0
+      model: $0 + 5 + 0 + 0 + 5 + 5 + 0 = 15$
+    explanation: |
+      An episode runs from the start until the game is over; its total reward, the return, is the sum of
+      all rewards along the way and is what the agent tries to maximize [^1][^2]. Here
+      $R = 3 \times 5 = 15$.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 76
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Reward and Return (finite-horizon undiscounted return)'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-76
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-063
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - return
+      - discounted-return
+    question: |
+      Episode A has rewards $r_1, \dots, r_5 = 0, 0, 0, 0, 10$; episode B has $4, 0, 0, 0, 0$. With the
+      undiscounted total $\sum_t r_t$, A is better (10 vs 4). With the discounted return
+      $G_1 = \sum_{t=1}^{5} \gamma^{t-1} r_t$, above which discount factor γ does A still have the larger
+      return? Give 3 decimals.
+    answer:
+      numeric: 0.795
+      tolerance: 0.001
+      model: $10\gamma^4 > 4 \iff \gamma > 0.4^{1/4} \approx 0.795$
+    explanation: |
+      The lecture's return is the plain sum $\sum_t r_t$, under which A wins [^1]. With discounting, a
+      reward received $k$ steps later is multiplied by $\gamma^k$, so later rewards count less [^2]:
+      $G_1^A = 10\gamma^4$ and $G_1^B = 4$. A keeps the lead only while $\gamma^4 > 0.4$, i.e.
+      $\gamma > 0.4^{1/4} \approx 0.795$; a more short-sighted agent prefers the early reward of B.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 76
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Reward and Return (infinite-horizon discounted return)'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-76b
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-064
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - discount-factor
+    question: |
+      Two agents differ only in their discount factor: agent A uses $\gamma = 0.5$, agent B uses
+      $\gamma = 0.99$. Which statement is correct?
+    options:
+      - text: B gives more weight to rewards far in the future than A does
+        correct: true
+      - text: A gives more weight to rewards far in the future than B does
+        why: With a small γ, $\gamma^k$ shrinks quickly, so A is the short-sighted one.
+      - text: Both weigh future rewards equally, because γ only scales the learning rate
+        why: γ multiplies the rewards in the return; it has nothing to do with the learning rate.
+      - text: B ignores the immediate reward, since its weight $\gamma^0$ is close to zero
+        why: $\gamma^0 = 1$ for any γ; the immediate reward always has full weight.
+    explanation: |
+      A reward $k$ steps ahead has weight $\gamma^k$; after 10 steps that is about $0.001$ for
+      $\gamma = 0.5$ but about $0.90$ for $\gamma = 0.99$ [^1]. A larger γ makes the agent care more
+      about long-term reward; typical values are 0.95–0.99 [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slides 76 and 82
+      - source: hf-deep-rl-course
+        locator: Unit 1 — The Reinforcement Learning Framework (Rewards and Discounting)
+        url: https://huggingface.co/learn/deep-rl-course/unit1/rl-framework
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-76c
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-065
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - markov-property
+      - mdp
+    question: |
+      True or false: if a process has the Markov property, then
+      $P(s_{t+1} \mid s_t, a_t) = P(s_{t+1} \mid s_1, a_1, s_2, a_2, \dots, s_t, a_t)$.
+    options:
+      - text: 'True'
+        correct: true
+      - text: 'False'
+        why: This equality is exactly the Markov property; the earlier history adds no information.
+    explanation: |
+      The Markov property says the next state depends only on the current state and action, not on the
+      sequence of events that led there [^1]. So conditioning on the full history gives the same
+      distribution as conditioning on $(s_t, a_t)$ alone [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 78
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — (Optional) Formalism'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-78
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-066
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - mdp
+    question: |
+      An MDP models decision problems in which the outcome is shaped both by chance and by the agent.
+      Which part of an MDP does the agent control?
+    options:
+      - text: The choice of action in each state
+        correct: true
+      - text: The next state that follows each action
+        why: The next state is drawn from $P(s' \mid s, a)$, the random part.
+      - text: The reward function of the task
+        why: Rewards are defined by the environment, not chosen by the agent.
+      - text: The set of states that the process can be in
+        why: The state space is fixed by the problem.
+    explanation: |
+      An MDP describes control of a random process in discrete time: the agent controls its actions, while the
+      environment's transitions are random [^1]. The decision maker's policy fixes the action in each
+      state; combined with the MDP's random transitions, the process then behaves like a Markov chain [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 78
+      - title: Markov decision process (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Markov_decision_process
+        locator: Definition — Optimization objective
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-78b
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-067
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - mdp
+      - action-space
+    question: |
+      In chess, a king that is in check may only make moves that get it out of check. In MDP notation,
+      what does this mean?
+    options:
+      - text: The set of available actions depends on the state, written $A(s)$
+        correct: true
+      - text: The transition probabilities $P(s' \mid s, a)$ are no longer Markov
+        why: Restricting legal moves does not make transitions depend on history.
+      - text: The state space becomes continuous whenever the king is in check
+        why: Board positions remain a discrete set.
+      - text: The reward is zero for every action that is legal in this position
+        why: Legality of actions is about the action set, not the reward.
+    explanation: |
+      Each state can have its own set of available actions, denoted $A(s)$ [^1]. The state space and the
+      action space may each be finite or infinite [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 79
+      - title: Markov decision process (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Markov_decision_process
+        locator: Definition
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-79
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-068
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - mdp
+    question: |
+      From state $s$ with action $a$, a robot reaches state $s_A$ with probability 0.6 and state $s_B$
+      with probability 0.25; the only other possible next state is $s_C$. What is
+      $P(s_C \mid s, a)$?
+    answer:
+      numeric: 0.15
+      tolerance: 0.0005
+      model: $1 - 0.6 - 0.25 = 0.15$
+    explanation: |
+      $P(s' \mid s, a)$ is a probability distribution over next states for each fixed $(s, a)$ [^1], so
+      its values sum to 1: $1 - 0.6 - 0.25 = 0.15$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 80
+      - title: Markov decision process (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Markov_decision_process
+        locator: Definition
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-80
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-069
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - mdp
+    question: |
+      From state $s$, action $a$ leads to $s_1$ with probability 0.8 and reward $R(s, a, s_1) = 2$, or to
+      $s_2$ with probability 0.2 and reward $R(s, a, s_2) = -1$. What is the expected immediate reward
+      of taking $a$ in $s$?
+    answer:
+      numeric: 1.4
+      tolerance: 0.0005
+      model: $0.8 \times 2 + 0.2 \times (-1) = 1.4$
+    explanation: |
+      A reward function $R(s, a, s')$ gives the reward for moving from $s$ to $s'$ with action $a$ [^1].
+      Averaging over the next state gives $\sum_{s'} P(s' \mid s, a) R(s, a, s') = 1.6 - 0.2 = 1.4$ [^2].
+      (The lecture slide's wording of the transition direction is garbled; the reward is for going from
+      $s$ to $s'$.)
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 81
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — (Optional) Formalism'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-81
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-070
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - mdp
+    question: What is the **solution** of an MDP?
+    options:
+      - text: A policy that maximizes the expected cumulative reward
+        correct: true
+      - text: The single sequence of actions with the highest reward in one episode
+        why: Because transitions are random, a fixed action list cannot adapt to what happens; the solution maps states to actions.
+      - text: The transition probabilities $P(s' \mid s, a)$ estimated from data
+        why: These are part of the problem description, not its solution.
+      - text: The reward function that makes the agent's current behaviour optimal
+        why: That is inverse RL; an MDP's solution is a policy for a given reward.
+    explanation: |
+      Solving an MDP means finding a policy π, a rule that picks actions from the current state; the
+      optimal policy π* maximizes the expected cumulative reward, counting both immediate and future
+      rewards [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 82
+      - title: Markov decision process (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Markov_decision_process
+        locator: Optimization objective
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-82
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-071
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - mdp
+      - model-based-rl
+    question: |
+      Dynamic-programming methods such as value iteration solve an MDP exactly. What do they need that a
+      model-free learner such as Q-learning does not?
+    options:
+      - text: The transition probabilities and rewards of the MDP
+        correct: true
+      - text: A deep neural network to represent the value function
+        why: Value iteration works with a table; networks are optional for either method.
+      - text: Labelled examples of the optimal action in each state
+        why: Neither method uses labelled actions.
+      - text: A discount factor of exactly γ = 1
+        why: Value iteration is usually run with γ < 1, which guarantees convergence.
+    explanation: |
+      RL algorithms based on dynamic programming solve MDPs to find the optimal policy [^1]; value and
+      policy iteration repeatedly apply Bellman updates that sum over $P(s' \mid s, a)$, so the model
+      must be known [^2]. Model-free RL instead learns from sampled experience.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 83
+      - title: Markov decision process (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Markov_decision_process
+        locator: Definition — Simulator models; Algorithms
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-83
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-072
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - planning
+      - monte-carlo-rollouts
+    question: |
+      Monte Carlo Tree Search chooses moves by simulating possible continuations of the game. What does
+      it need in order to do this?
+    options:
+      - text: A model or simulator that gives the result of a move from any position
+        correct: true
+      - text: A labelled dataset of expert moves for every board position
+        why: Plain MCTS uses only the game rules and simulations; expert data is optional (AlphaGo added it).
+      - text: A continuous action space, so moves can be interpolated
+        why: MCTS is typically used for discrete moves in board games.
+      - text: A reward after every move instead of only at the end of the game
+        why: Rollouts play to the end and use the final result, so sparse rewards are fine.
+    explanation: |
+      MCTS builds a search tree by simulating future moves and evaluating them by their outcomes, which is
+      why it is listed as a model-based method [^1]. It only needs a way to play the game forward, such as
+      its rules [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 87
+      - title: Monte Carlo tree search (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Monte_Carlo_tree_search
+        locator: Principle of operation
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-87
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-073
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - planning
+      - monte-carlo-rollouts
+    question: In which order are the four steps of one Monte Carlo Tree Search iteration performed?
+    options:
+      - text: Selection → expansion → simulation → backpropagation
+        correct: true
+      - text: Expansion → selection → backpropagation → simulation
+        why: A leaf must be selected before it can be expanded, and results are backed up last.
+      - text: Simulation → selection → expansion → backpropagation
+        why: The rollout starts from the newly expanded node, so it comes after selection and expansion.
+      - text: Selection → simulation → backpropagation → expansion
+        why: Expansion adds the node from which the rollout starts, so it precedes simulation.
+    explanation: |
+      MCTS evaluates moves by simulating outcomes in a growing tree [^1]. Each iteration descends the tree
+      to a leaf (selection), adds a child (expansion), plays a random game from it (simulation or
+      rollout) and updates the statistics on the path back to the root (backpropagation) [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 87
+      - title: Monte Carlo tree search (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Monte_Carlo_tree_search
+        locator: Principle of operation
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-87b
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-074
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - exploration
+      - delayed-rewards
+    question: |
+      An agent's current estimates say: action A gives +1 now but always leads to a state where nothing
+      more can be earned; action B gives 0 now but leads to a state worth +10. An agent that
+      **exploits** its knowledge picks which action?
+    options:
+      - text: B, because exploitation maximizes the estimated return including later rewards
+        correct: true
+      - text: A, because exploitation always takes the largest immediate reward
+        why: Exploitation uses the expected return, which includes the consequences that follow.
+      - text: Either one at random, because the estimates might be wrong
+        why: Picking at random to learn more is exploration, not exploitation.
+      - text: Neither; exploitation is only possible after every action was tried equally often
+        why: Exploitation simply acts on whatever estimates exist now.
+    explanation: |
+      Exploitation chooses the action believed to give the highest expected return, and that return
+      includes future consequences; a small immediate reward can lead to a better outcome later [^1].
+      Return sums rewards over time, so B ($0 + 10$) beats A ($1 + 0$) [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 95
+      - source: hf-deep-rl-course
+        locator: Unit 1 — The Exploration/Exploitation trade-off
+        url: https://huggingface.co/learn/deep-rl-course/unit1/exp-exp-tradeoff
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-95
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-075
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - exploration
+    question: In which situations is it sensible for an RL agent to keep exploring a lot? Select all that apply.
+    options:
+      - text: Its value estimates are still very uncertain
+        correct: true
+      - text: The environment changes over time, for example user tastes drift
+        correct: true
+      - text: Much learning time remains, so the information can pay off later
+        correct: true
+      - text: Each untried action risks destroying an expensive real robot
+        why: A high cost of trying actions argues for less exploration (or exploring in simulation).
+    explanation: |
+      The right balance depends on how uncertain the estimates are, what it costs to try other actions
+      and how much learning time is left; exploration usually decreases as estimates improve, but it
+      helps detect changes in a non-stationary environment [^1]. Exploiting too early can lock the agent
+      into a merely familiar strategy [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 96
+      - source: hf-deep-rl-course
+        locator: Unit 1 — The Exploration/Exploitation trade-off
+        url: https://huggingface.co/learn/deep-rl-course/unit1/exp-exp-tradeoff
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-96
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-076
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - action-space
+      - policy-optimization
+    question: |
+      Which RL method fits best for learning to set the continuous joint torques of a robot arm from its
+      sensor readings?
+    options:
+      - text: An actor-critic or other policy-gradient method
+        correct: true
+      - text: Tabular Q-learning with one entry per state–torque pair
+        why: Continuous torques and sensor readings cannot be enumerated in a table.
+      - text: A Deep Q-Network that outputs one value per torque
+        why: DQN needs a finite list of actions to compare; torques are continuous.
+      - text: Monte Carlo Tree Search over all possible torque values
+        why: MCTS expands discrete moves and needs a simulator; it does not fit continuous control well.
+    explanation: |
+      Small discrete problems suit tabular Q-learning, high-dimensional inputs with discrete actions suit
+      DQN, and continuous actions suit policy-gradient and actor-critic methods, which can output
+      continuous actions directly [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 99
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Action Spaces'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-99
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-077
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - model-based-rl
+      - sample-efficiency
+    question: |
+      A learned dynamics model predicts the next state with a small error at every step. The agent
+      creates synthetic experience by feeding the model's predictions back into the model. In which
+      setup do the model's errors do the most harm?
+    options:
+      - text: Rollouts of 100 model steps, each starting from the previous prediction
+        correct: true
+      - text: Rollouts of 1–5 model steps that start from states seen in real data
+        why: Short rollouts from real states allow only a few steps for errors to build up.
+      - text: Using the model only to predict the reward of the very next action
+        why: A one-step prediction contains just one step of model error.
+      - text: Refitting the model on new real transitions between rollouts
+        why: More real data reduces the model error instead of amplifying it.
+    explanation: |
+      A model cuts down how many real interactions are needed, yet an inaccurate model can lead to bad
+      decisions [^1]. In a long rollout each prediction becomes the next input, so small errors
+      compound; short model rollouts branched from real data keep the benefits of the model while
+      avoiding the usual pitfalls [^2]. Otherwise the agent may exploit model bias and perform well in the
+      model but badly in the real environment [^3].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slides 99 and 103
+      - title: 'Janner et al. (2019), When to Trust Your Model: Model-Based Policy Optimization'
+        url: https://arxiv.org/abs/1906.08253
+        locator: Abstract
+      - source: spinning-up
+        locator: 'Part 2: Kinds of RL Algorithms — Model-Free vs Model-Based RL'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro2.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-99b
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-078
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - planning
+      - board-games
+    question: |
+      Go has about 250 legal moves per position, far too many to search every line to the end. How does
+      MCTS cope with this high branching factor?
+    options:
+      - text: It spends most simulations on promising moves, so the tree grows unevenly
+        correct: true
+      - text: It expands every legal move to the same depth before simulating any of them
+        why: Uniform expansion is exactly what becomes infeasible with a high branching factor.
+      - text: It replaces search by a table of the best move for every Go position
+        why: No such table exists; there are far too many positions.
+      - text: It considers only the first ten legal moves in a fixed order
+        why: MCTS selects moves by their statistics, not by a fixed cut-off.
+    explanation: |
+      MCTS handles large search spaces and long horizons by simulating outcomes and balancing new moves
+      against known good ones [^1]. Its tree grows asymmetrically toward the most promising subtrees,
+      which helps in high-branching games [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 102
+      - title: Monte Carlo tree search (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Monte_Carlo_tree_search
+        locator: Advantages and disadvantages
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-102
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-079
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - model-based-rl
+      - sample-efficiency
+    question: Why are model-based methods often more **sample-efficient** than model-free ones?
+    options:
+      - text: The model lets them simulate outcomes without taking real actions
+        correct: true
+      - text: They need no reward signal, so fewer episodes have to be scored
+        why: Model-based methods still learn from rewards.
+      - text: Their policies have fewer parameters, so they need less data to fit
+        why: Sample efficiency here is about real interactions, not policy size.
+      - text: They never explore, so every real interaction is spent on exploitation
+        why: Model-based agents also explore; the saving comes from simulated experience.
+    explanation: |
+      With a model, an agent can generate synthetic experience and plan ahead, so it needs fewer real
+      interactions; this is most valuable when real data is scarce or expensive [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 103
+      - source: spinning-up
+        locator: 'Part 2: Kinds of RL Algorithms — Model-Free vs Model-Based RL'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro2.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-103
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-080
+    type: multiple
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - learning-paradigms
+    question: Which problems are natural fits for reinforcement learning? Select all that apply.
+    options:
+      - text: Deciding how much stock to reorder each week to keep costs low over a year
+        correct: true
+      - text: Steering a drone around obstacles toward a landing spot
+        correct: true
+      - text: Labelling X-ray images as normal or abnormal from a labelled archive
+        why: A one-shot prediction with labels available is supervised classification.
+      - text: Grouping customers into segments when no labels or rewards exist
+        why: Finding structure without labels or rewards is unsupervised learning.
+    explanation: |
+      RL suits sequential decisions with feedback, such as games, robotics, autonomous vehicles, trading,
+      treatment planning, inventory management and recommendations [^1]. Problems with labels for each
+      input are supervised learning instead [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slides 105–106
+      - title: Reinforcement learning (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Reinforcement_learning
+        locator: Introduction
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-105
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-081
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - learning-paradigms
+    question: |
+      Why might a streaming service frame its recommendations as an RL problem rather than only as
+      supervised prediction of ratings?
+    options:
+      - text: Each recommendation shapes later user behaviour and long-term engagement
+        correct: true
+      - text: RL needs no data about users, so privacy problems disappear
+        why: RL learns from user interactions, which are user data.
+      - text: Supervised models cannot rank items by predicted rating
+        why: Ranking by predicted rating is standard supervised practice.
+      - text: RL guarantees the best recommendation from the very first user
+        why: RL has to explore and learn; it gives no such guarantee.
+    explanation: |
+      In recommendation, RL can adapt suggestions in real time from user interactions [^1]. Each
+      recommendation is an action that changes the next state (the user's behaviour), and the reward
+      (clicks, watch time) accumulates over time [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 106
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Key Concepts and Terminology'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-106
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-082
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - mdp
+    question: |
+      You set up RL for a trading agent. Which kinds of data do you **need** before training? Select all
+      that apply.
+    options:
+      - text: A description of the current situation, such as recent prices
+        correct: true
+      - text: The set of actions available, such as buy, sell or hold
+        correct: true
+      - text: A reward signal, such as the profit after each decision
+        correct: true
+      - text: An explicit transition model of how prices react to each trade
+        why: Transition dynamics are useful if available, but model-free RL can infer them from interaction.
+    explanation: |
+      RL needs state information, an action space and rewards; transition dynamics are optional and are
+      often inferred from interactions instead of being collected explicitly [^1]. Model-free methods
+      learn without such a model [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 107
+      - source: spinning-up
+        locator: 'Part 2: Kinds of RL Algorithms — Model-Free vs Model-Based RL'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro2.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-107
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-083
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - learning-paradigms
+    question: |
+      A hospital has a fixed log of past treatments: patient state, treatment given, outcome, next
+      state. New experiments on patients are not allowed. Which setting applies?
+    options:
+      - text: Offline RL, learning only from the recorded transitions
+        correct: true
+      - text: Online RL, trying new treatments to see what happens
+        why: Online RL needs new interactions, which are ruled out here.
+      - text: Unsupervised learning, since outcomes are not rewards
+        why: Outcomes can be turned into rewards; the task is still a decision problem.
+      - text: Model-based planning with the exact patient dynamics
+        why: The exact dynamics of patients are unknown.
+    explanation: |
+      A fixed dataset cannot react to new actions; if no new interactions are possible, an offline RL
+      method is chosen, and the data must cover the relevant states and actions [^1]. Offline RL learns
+      from previously collected data without further online data collection [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 108
+      - title: 'Levine et al. (2020), Offline Reinforcement Learning: Tutorial, Review, and Perspectives on Open Problems'
+        url: https://arxiv.org/abs/2005.01643
+        locator: Abstract
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-108
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-084
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - mdp
+    question: |
+      A dataset for offline RL records, for each step, only the state and the action taken. What is
+      missing before RL can use it?
+    options:
+      - text: The reward and the next state of each step
+        correct: true
+      - text: A label with the optimal action of each step
+        why: RL does not need optimal-action labels; it needs rewards.
+      - text: The network weights of the policy that collected the data
+        why: Offline RL can learn without the behaviour policy's weights.
+      - text: The total number of episodes in the dataset
+        why: Counting episodes does not supply the missing feedback.
+    explanation: |
+      Recorded interactions must include the action, the reward and the next state, and the data must let
+      the rewards be computed consistently [^1]. A transition $(s, a, r, s')$ is the unit that value-based
+      updates such as Q-learning consume [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 108
+      - source: hf-deep-rl-course
+        locator: Unit 2 — Introducing Q-Learning (Step 3 Perform action At, get reward Rt+1 and next state St+1)
+        url: https://huggingface.co/learn/deep-rl-course/unit2/q-learning
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-108b
+    status: reviewed
+    reviewed_by: claude
+  - id: rl-basics-085
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - return
+    question: |
+      You compare three RL algorithms and pick the one with the best average return. What should you
+      report as the final performance of the chosen agent?
+    options:
+      - text: Mean and spread of return on separate, held-out evaluation episodes
+        correct: true
+      - text: The highest single-episode return that was observed during training
+        why: A single best episode overstates typical performance and hides variance.
+      - text: The average return of the episodes used to choose the algorithm
+        why: Reusing selection data biases the estimate upward.
+      - text: The final training loss of the policy network
+        why: The policy-gradient "loss" is not a performance measure.
+    explanation: |
+      Evaluation should use separate episodes (or a suitable offline estimate), report the average return
+      and its variation, and keep the final evaluation apart from training and method selection [^1].
+      The policy-gradient surrogate loss does not measure performance [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 109
+      - source: spinning-up
+        locator: 'Part 3: Intro to Policy Optimization — Implementing the Simplest Policy Gradient'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-109
+    status: reviewed
+    reviewed_by: claude

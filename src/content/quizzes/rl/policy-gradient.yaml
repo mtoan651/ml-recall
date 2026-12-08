@@ -1068,3 +1068,566 @@ questions:
       url: https://github.com/ageron/handson-ml3/blob/ef1c9f5ab11083584635b9b3a7846f49c58a6084/18_reinforcement_learning.ipynb
     status: reviewed
     reviewed_by: claude
+  - id: policy-gradient-029
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-optimization
+    question: |
+      Training follows the three machine-learning steps: (1) a function with unknown parameters,
+      (2) a "loss", (3) optimization. In RL with a policy network, what plays the role of the loss?
+    options:
+      - text: The negative of the total reward collected in an episode
+        correct: true
+      - text: The cross-entropy between the chosen action and the correct action
+        why: There is no correct action to compare with.
+      - text: The mean squared error between the next and the current observation
+        why: Predicting observations is not the objective of the policy.
+      - text: The number of steps the episode lasted before it terminated
+        why: Episode length is not the objective in general (it is only in tasks where reward is given per step survived).
+    explanation: |
+      The unknown function is the policy network (actor), the quantity to maximize is the total reward
+      $R = \sum_t r_t$, so the "loss" is $-R$, and optimization adjusts the network's parameters [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slides 73–76
+      - source: spinning-up
+        locator: 'Part 3: Intro to Policy Optimization — Deriving the Simplest Policy Gradient'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-73
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-030
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-network
+      - softmax-policy
+    question: |
+      A policy network takes screen pixels and outputs the scores left 0.7, right 0.2, fire 0.1. Why does
+      the actor usually **sample** its action from these scores instead of always taking "left"?
+    options:
+      - text: Sampling still tries less likely actions, which may prove better
+        correct: true
+      - text: Sampling is required because the argmax of a softmax is not defined
+        why: The argmax is perfectly defined (here "left"); sampling is a design choice.
+      - text: Sampling makes the network's outputs sum to one
+        why: The softmax already makes the scores sum to one.
+      - text: Sampling makes each episode deterministic, which simplifies training
+        why: Sampling adds randomness; it makes episodes less deterministic.
+    explanation: |
+      The network is built like a classifier: one output neuron per action and a probability for each.
+      The action is then sampled based on these scores [^1]. Because a stochastic policy outputs a
+      probability distribution over actions, the agent explores without a hand-made exploration rule and
+      does not always follow the same trajectory [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 74
+      - source: hf-deep-rl-course
+        locator: Unit 4 — Advantages and disadvantages of policy-gradient methods (Policy-gradient methods can learn a stochastic policy)
+        url: https://huggingface.co/learn/deep-rl-course/unit4/advantages-disadvantages
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-74
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-031
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-network
+      - softmax-policy
+    question: |
+      A policy network outputs the action probabilities left 0.7, right 0.2, fire 0.1 in every state,
+      and the action is sampled independently at each step. What is the probability that the agent
+      fires **at least once** in 3 steps? Give 3 decimals.
+    answer:
+      numeric: 0.271
+      tolerance: 0.001
+      model: $1 - (1 - 0.1)^3 = 1 - 0.729 = 0.271$
+    explanation: |
+      The probability of not firing in one step is $0.9$, so of never firing in 3 independent steps
+      $0.9^3 = 0.729$; the complement is $0.271$ [^1]. A categorical policy samples from these
+      probabilities, so even a low-score action is tried sometimes [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 74
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Policies (Stochastic Policies)'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-74b
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-032
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-network
+    question: |
+      The last hidden layer of a policy network for an Atari game has 512 units, and the output layer
+      is fully connected with one neuron per action. The game has 18 possible actions. How many
+      parameters (weights and biases) does the output layer have?
+    answer:
+      numeric: 9234
+      tolerance: 0
+      model: $512 \times 18 + 18 = 9234$
+    explanation: |
+      Each action gets one output neuron [^1], so the layer has $512 \times 18$ weights plus 18 biases,
+      $9216 + 18 = 9234$ parameters [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 74
+      - source: d2l
+        locator: Sec. 4.1.2.1 The Model (Multilayer Perceptrons)
+        url: https://d2l.ai/chapter_multilayer-perceptrons/mlp.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-74c
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-033
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-optimization
+    question: |
+      We want to raise the expected total reward $R(\tau)$ of a policy network by gradient methods. Why
+      can't we simply backpropagate from $R(\tau)$ through the environment into the network, as a GAN
+      backpropagates through its discriminator?
+    options:
+      - text: Environment and reward are random black boxes, and actions are sampled
+        correct: true
+      - text: The policy network has no parameters that a gradient could change
+        why: The policy network has parameters θ; the obstacle lies outside the network.
+      - text: The total reward is always zero until the last step, so its gradient is zero
+        why: Sparse rewards make learning hard, but that is not why backpropagation is impossible.
+      - text: Backpropagation only works for regression losses, not for sums of rewards
+        why: Backpropagation works for any differentiable function; the environment is not one.
+    explanation: |
+      A GAN's discriminator is a network we can differentiate. In RL the environment and reward function
+      are black boxes, and both they and the actor's sampling are random, so the gradient of $R(\tau)$
+      cannot be computed by backpropagation; this is the main challenge of RL optimization [^1]. Policy
+      gradients get around it with the log-derivative trick [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 77
+      - source: spinning-up
+        locator: 'Part 3: Intro to Policy Optimization — Deriving the Simplest Policy Gradient'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-77
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-034
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - trajectory-probability
+    question: |
+      An episode always starts in $s_1$. The policy picks $a_1$ in $s_1$ with probability 0.7, the
+      environment then moves to $s_2$ with probability 0.5, and the policy picks $a_2$ in $s_2$ with
+      probability 0.4. What is the probability of the partial trajectory
+      $\tau = (s_1, a_1, s_2, a_2)$?
+    answer:
+      numeric: 0.14
+      tolerance: 0.0005
+      model: $1 \times 0.7 \times 0.5 \times 0.4 = 0.14$
+    explanation: |
+      A trajectory alternates sampled actions and random environment responses [^1]. Its probability is
+      the start-state probability times, for each step, the policy probability and the transition
+      probability: $1 \cdot 0.7 \cdot 0.5 \cdot 0.4 = 0.14$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 77
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — The RL Problem (probability of a trajectory)'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-77b
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-035
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-optimization
+    question: |
+      Which of these methods keep an explicit, parameterized **policy** that they improve directly?
+      Select all that apply.
+    options:
+      - text: REINFORCE-style policy gradient
+        correct: true
+      - text: Actor-critic
+        correct: true
+      - text: Tabular Q-learning
+        why: It learns action values; the policy is only derived from them (greedy or ε-greedy).
+      - text: Deep Q-Network (DQN)
+        why: DQN learns a Q-network; acting greedily on it gives the policy, which is not trained directly.
+    explanation: |
+      Policy-based methods learn the policy function directly; actor-critic methods keep such a policy
+      (the actor) and add a value estimate (the critic) that evaluates its actions [^1]. Q-learning and
+      DQN are value-based [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slides 85–86
+      - source: spinning-up
+        locator: 'Part 2: Kinds of RL Algorithms — What to Learn in Model-Free RL'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro2.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-86
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-036
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - advantage
+      - value-function
+    question: |
+      In state $s$ a policy picks actions $a_1, a_2, a_3$ with probabilities $0.5, 0.3, 0.2$, and their
+      action values are $Q^\pi(s, a_1) = 4$, $Q^\pi(s, a_2) = 10$, $Q^\pi(s, a_3) = 0$. What is the
+      advantage $A^\pi(s, a_2) = Q^\pi(s, a_2) - V^\pi(s)$, where $V^\pi(s)$ is the expected return of
+      following π from $s$?
+    answer:
+      numeric: 5
+      tolerance: 0.0005
+      model: $V^\pi(s) = 0.5 \cdot 4 + 0.3 \cdot 10 + 0.2 \cdot 0 = 5$, so $A = 10 - 5 = 5$
+    explanation: |
+      In actor-critic methods the critic evaluates the actions the actor proposes [^1]. $V^\pi(s)$ is the
+      policy-weighted average of the action values, here 5, and the advantage tells how much better
+      $a_2$ is than the policy's average action: $10 - 5 = 5$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 86
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Value Functions; Advantage Functions'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-86b
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-037
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-optimization
+    question: |
+      Each option is the training objective of a different learner. Which one is a **policy-gradient**
+      method?
+    options:
+      - text: Maximize $J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}[R(\tau)]$ by gradient ascent on θ
+        correct: true
+      - text: Minimize $\big(Q_\phi(s, a) - [r + \gamma \max_{a'} Q_\phi(s', a')]\big)^2$ over transitions
+        why: That is Q-learning/DQN, a value-based method; its policy is derived by acting greedily on Q.
+      - text: Minimize the cross-entropy between $\pi_\theta(\cdot \mid s)$ and an expert's action
+        why: That is behavioural cloning, supervised imitation without any reward.
+      - text: Minimize $\lVert f_\phi(s, a) - s' \rVert^2$ over observed transitions
+        why: That fits a dynamics model (a model-based ingredient), not the policy.
+    explanation: |
+      Value-based methods learn a value function and derive the policy from it; policy-gradient methods
+      adjust the policy's own parameters in the direction that raises the expected reward [^1]. Policy
+      optimization performs gradient ascent on $J(\pi_\theta)$, whereas Q-learning fits $Q$ with a
+      Bellman-equation objective [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 88
+      - source: spinning-up
+        locator: 'Part 2: Kinds of RL Algorithms — What to Learn in Model-Free RL'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro2.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-88
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-038
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-network
+    question: |
+      A policy-gradient agent's policy is a neural network $\pi_\theta(a \mid s)$. What does learning
+      change?
+    options:
+      - text: The network parameters θ that decide how the agent acts
+        correct: true
+      - text: The reward function, so that the agent's actions earn more reward
+        why: The reward is set by the environment; the agent cannot redefine it.
+      - text: The transition probabilities, so that good states become more likely
+        why: The environment's dynamics are outside the agent's control.
+      - text: The set of available actions, by removing the ones that were never rewarded
+        why: The action space is fixed; only the probabilities of actions change.
+    explanation: |
+      In policy gradient the agent's behaviour is controlled by the parameters of its policy function,
+      and learning adjusts those parameters [^1]. The update is gradient ascent on the expected return,
+      $\theta \leftarrow \theta + \alpha \nabla_\theta J(\pi_\theta)$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 89
+      - source: spinning-up
+        locator: 'Part 3: Intro to Policy Optimization — Deriving the Simplest Policy Gradient'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-89
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-039
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - model-free
+    question: |
+      A policy-gradient agent $\pi_\theta(a \mid s)$ trains by interacting with its environment. Which
+      of these does the **environment** supply? Select all that apply.
+    options:
+      - text: The next state after each action
+        correct: true
+      - text: The reward for each action
+        correct: true
+      - text: The gradient $\nabla_\theta$ of the return
+        why: The environment is a black box that gives no gradients; the agent computes $\nabla_\theta \log \pi_\theta$ itself.
+      - text: The probabilities of the actions in each state
+        why: Those come from the agent's own policy network $\pi_\theta$.
+    explanation: |
+      In policy-gradient methods the environment still provides the states, and it answers every action
+      with a reward and a next state [^1]. It does not depend on θ, so its terms drop out of the
+      gradient; the agent builds the gradient estimate from its own $\nabla_\theta \log \pi_\theta(a_t \mid s_t)$
+      weighted by the sampled returns [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 90
+      - source: spinning-up
+        locator: 'Part 3: Intro to Policy Optimization — Deriving the Simplest Policy Gradient'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-90
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-040
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-network
+    question: |
+      Why can a policy network handle a huge state space, such as raw game screens, that a lookup table
+      could not?
+    options:
+      - text: Shared parameters let it generalize to states it has never seen
+        correct: true
+      - text: It stores one row of action probabilities for every possible screen
+        why: That would be a table again; a network computes outputs from shared weights.
+      - text: It only accepts states that appeared in its training episodes
+        why: It can be applied to any input of the right shape, seen or not.
+      - text: It reduces the state space to a few states by rounding the pixel values
+        why: No such rounding is needed; the network takes the raw input.
+    explanation: |
+      Policy-gradient methods work well with large or high-dimensional state spaces because the policy
+      function learns to deal with that complexity directly [^1]. A parameterized policy (a neural
+      network) maps any state to action probabilities with one shared set of parameters [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 91
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Policies'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-91
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-041
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - continuous-actions
+      - gaussian-policy
+    question: |
+      A stochastic policy controls a robot joint whose torque can be any real number. What does the
+      policy network typically output?
+    options:
+      - text: The mean and standard deviation of a Gaussian over torques
+        correct: true
+      - text: One softmax probability for each possible real-valued torque
+        why: There are infinitely many torques, so they cannot each get an output neuron.
+      - text: A Q-value for each torque, from which the largest is chosen
+        why: That is value-based and would need a maximization over infinitely many actions.
+      - text: A single fixed torque that never varies for a given state
+        why: That is a deterministic policy, not a stochastic one.
+    explanation: |
+      Policy-gradient policies output either a specific action (deterministic) or a probability
+      distribution over actions (stochastic) [^1]. For continuous actions a common stochastic choice is a
+      diagonal Gaussian whose mean (and log standard deviation) come from the network [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 92
+      - source: spinning-up
+        locator: 'Part 1: Key Concepts in RL — Policies (Diagonal Gaussian Policies)'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-92
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-042
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-optimization
+    question: |
+      The objective of policy gradient is the expected return $J(\theta) = \mathbb{E}_{\tau \sim
+      \pi_\theta}[R(\tau)]$. You run the current policy for 4 episodes and get returns 4, 10, 7 and 7.
+      What is the sample estimate of $J(\theta)$?
+    answer:
+      numeric: 7
+      tolerance: 0.0005
+      model: $(4 + 10 + 7 + 7) / 4 = 7$
+    explanation: |
+      Policy gradient adjusts θ to maximize the expected cumulative reward (the return) [^1]. An
+      expectation over trajectories is estimated by averaging the returns of episodes sampled with the
+      current policy: $28 / 4 = 7$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 93
+      - source: spinning-up
+        locator: 'Part 3: Intro to Policy Optimization — Deriving the Simplest Policy Gradient'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-93
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-043
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l09
+      - policy-optimization
+    question: |
+      A policy has a single parameter $\theta = 2.0$, and $J(\theta)$ is its expected return. The
+      estimated policy gradient is $\nabla_\theta J = 3$ and the learning rate is $\alpha = 0.1$. What is
+      θ after one policy-gradient update?
+    answer:
+      numeric: 2.3
+      tolerance: 0.0005
+      model: Gradient ascent, $2.0 + 0.1 \times 3 = 2.3$
+    explanation: |
+      Policy gradient maximizes the expected return, so it steps **up** the gradient:
+      $\theta \leftarrow \theta + \alpha \nabla_\theta J$ [^1][^2]. Gradient descent ($2.0 - 0.3 = 1.7$)
+      would lower the return.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 94
+      - source: spinning-up
+        locator: 'Part 3: Intro to Policy Optimization — Deriving the Simplest Policy Gradient'
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-94
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-044
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - advantage
+      - td-error
+    question: |
+      An actor-critic agent estimates the advantage with the critic's TD error
+      $\delta = r + \gamma V(s') - V(s)$. The critic says $V(s) = 8$ and $V(s') = 10$; the step gave
+      $r = 1$, and $\gamma = 0.9$. What is $\delta$?
+    answer:
+      numeric: 2
+      tolerance: 0.0005
+      model: $1 + 0.9 \times 10 - 8 = 2$
+    explanation: |
+      Policy-gradient estimates have high variance; actor-critic methods use a value function (the critic)
+      to help the actor's update [^1]. The TD error $1 + 9 - 8 = 2$ is positive, so the action turned
+      out better than the critic expected and its probability is pushed up [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 94
+      - source: hf-deep-rl-course
+        locator: Unit 6 — Advantage Actor-Critic (A2C), Adding Advantage in Actor-Critic
+        url: https://huggingface.co/learn/deep-rl-course/unit6/advantage-actor-critic
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-94b
+    status: reviewed
+    reviewed_by: claude
+  - id: policy-gradient-045
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l09
+      - variance-reduction
+      - baseline
+    question: |
+      A policy-gradient agent estimates $\nabla_\theta J$ from a few sampled episodes, weighting each
+      $\nabla_\theta \log \pi_\theta(a_t \mid s_t)$ by the episode's return. Why does this estimate have
+      high variance?
+    options:
+      - text: Sampled actions and random transitions make the returns differ widely
+        correct: true
+      - text: The learning rate is too large, which adds noise to each gradient estimate
+        why: The learning rate scales the step taken; it does not change how noisy the estimate itself is.
+      - text: Backpropagation through the network adds rounding errors to every gradient
+        why: Numerical errors are tiny; the variance comes from sampling episodes.
+      - text: The policy is deterministic, so every episode returns the same reward
+        why: Identical episodes would give zero variance; the noise comes from randomness.
+    explanation: |
+      Estimating the policy gradient has high variance, which is a known challenge of the method [^1].
+      Each estimate averages over a few trajectories whose returns depend on random action samples and
+      random environment responses, so many trajectories are needed for a low-variance estimate; tricks
+      such as reward-to-go or a learned baseline (the critic in actor-critic) reduce the variance [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 9, slide 94
+      - source: spinning-up
+        locator: "Part 3: Intro to Policy Optimization — Don't Let the Past Distract You; Baselines in Policy Gradients"
+        url: https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-09/slide-94c
+    status: reviewed
+    reviewed_by: claude
