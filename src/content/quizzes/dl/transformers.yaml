@@ -5787,3 +5787,1786 @@ questions:
       ref: exercise-10/q20-v2
     status: reviewed
     reviewed_by: claude
+  - id: transformers-164
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - self-attention
+      - encoder-decoder
+    question: |
+      A trained Transformer encoder reads "the bank approved the loan" and "the bank flooded after the
+      storm". In both sentences "bank" is token 2, so its token embedding and its positional encoding are
+      identical. True or false: the encoder's output vector for "bank" is therefore the same in both sentences.
+    options:
+      - text: 'True'
+        why: The identical input row is only the starting point; every self-attention layer mixes in the other tokens of the sentence, and those differ.
+      - text: 'False'
+        correct: true
+    explanation: |
+      Stacking attention layers with feedforward networks turns an input sequence into contextual
+      representations: each output row is a weighted combination that depends on the whole sentence, not
+      only on the token at that position [^1]. An unmasked (bidirectional) encoder lets every position
+      attend to all others, so the later words ("approved the loan" vs. "flooded after the storm") change
+      the vector of "bank" [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 50 and 58
+      - source: d2l
+        locator: Sec. 11.4.2.1 A Bidirectional Encoder
+        url: https://d2l.ai/chapter_transformers/encoders-decoders.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-50
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-165
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - encoder-decoder
+      - tensor-shapes
+    question: |
+      An autoencoder passes a fixed 32-dimensional code to its decoder. An encoder–decoder Transformer
+      with $d_\text{model} = 512$ reads a 40-token source sentence. What does its decoder receive from the
+      encoder?
+    options:
+      - text: A $40 \times 512$ matrix, one vector per source token
+        correct: true
+      - text: A single 512-dimensional vector for the whole sentence
+        why: The Transformer does not pool the source into one vector; it keeps every position.
+      - text: A fixed $32 \times 512$ matrix, whatever the source length
+        why: The number of rows equals the source length, so it changes with the sentence.
+      - text: The $40 \times 40$ self-attention weights of the last encoder layer
+        why: The decoder reads the encoder's output representations (as keys and values), not its attention weights.
+    explanation: |
+      Instead of one fixed latent vector, the Transformer encoder returns a representation for every source
+      position, and the decoder chooses what to read from them through attention [^1]. Every sublayer
+      outputs $d_\text{model}$ features, so for 40 tokens the encoder output is $40 \times 512$; the decoder
+      uses it as keys and values of cross-attention [^2][^3].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 51 and 58
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.1 Encoder and Decoder Stacks
+      - source: d2l
+        locator: Sec. 11.4.3 Cross-Attention in an Encoder–Decoder
+        url: https://d2l.ai/chapter_transformers/encoders-decoders.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-58
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-166
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - transformer-architecture
+      - transformer-block
+    question: Which Transformer component is paired with the WRONG job?
+    options:
+      - text: 'Positional encoding: lets several heads attend to different relations'
+        correct: true
+      - text: 'Multi-head attention: captures several kinds of token relationships'
+        why: This pairing is right; each head can specialise in a different relation.
+      - text: 'Feedforward network: adds a nonlinear transformation of each token'
+        why: This pairing is right; the FFN applies a ReLU MLP to every position.
+      - text: 'Encoder: turns the input into representations for the decoder'
+        why: This pairing is right; the decoder then uses the encoder output to make its predictions.
+    explanation: |
+      The Transformer combines an encoder (input → representations) and a decoder (representations →
+      predictions) built from three key parts: multi-head attention for diverse relationships, a
+      feedforward network for nonlinearity, and positional encoding for order [^1]. Having several
+      relation types is the job of multiple heads, not of positional encoding [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 60
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3 Model Architecture (3.2.2, 3.3, 3.5)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-60
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-167
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - feed-forward
+      - relu
+    question: |
+      A tiny position-wise FFN, $\mathrm{FFN}(u) = \mathrm{ReLU}(uW_1 + b_1)W_2 + b_2$, has $d_\text{model} = 2$,
+      $d_\text{ff} = 3$,
+      $W_1 = \begin{pmatrix} 1 & 0 & -1 \\ 0 & 1 & 1 \end{pmatrix}$, $b_1 = (0, -3, 0)$,
+      $W_2 = \begin{pmatrix} 1 & 0 \\ 2 & 1 \\ 0 & 1 \end{pmatrix}$ and $b_2 = (0.5, 0)$.
+      For the token row $u = (1, 2)$, what is the FIRST feature of $\mathrm{FFN}(u)$?
+    answer:
+      numeric: 1.5
+      tolerance: 0.001
+      hint: a decimal number
+      model: $uW_1 + b_1 = (1, -1, 1)$; ReLU gives $(1, 0, 1)$; times $W_2$ gives $(1, 1)$; plus $b_2$ gives $(1.5, 1)$
+    explanation: |
+      The hidden pre-activation is $uW_1 + b_1 = (1, 2, 1) + (0, -3, 0) = (1, -1, 1)$; ReLU, $\max(0, z)$ per
+      feature, zeroes the middle unit to give $(1, 0, 1)$. Then $(1, 0, 1)W_2 = (1, 1)$, and adding $b_2$ gives
+      $(1.5, 1)$ [^1]. Without the ReLU the result would be $(-0.5, 0)$, so the nonlinearity matters. The
+      same two linear maps with a ReLU in between are applied to every position [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 61
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.3 Position-wise Feed-Forward Networks
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-61
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-168
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - feed-forward
+      - transformer-block
+    question: |
+      A layer's input holds $n$ token rows of width $d_\text{model}$. How does that layer's position-wise
+      FFN treat these rows?
+    options:
+      - text: It applies the same $W_1, b_1, W_2, b_2$ to each row separately
+        correct: true
+      - text: It flattens all $n$ rows into one long vector before the first layer
+        why: Then the weights would depend on $n$; the FFN works on one $1 \times d_\text{model}$ row at a time.
+      - text: It learns a separate pair of weight matrices for every position
+        why: The weights are shared across positions within a layer; they differ only between layers.
+      - text: It mixes neighbouring rows, like a convolution of kernel size 3
+        why: The FFN never mixes tokens; mixing across positions is the job of attention. It equals a convolution of kernel size 1.
+    explanation: |
+      Within one layer the FFN uses one set of parameters for every position, so it transforms each token
+      on its own, while attention is what combines information across positions [^1]. The original paper
+      describes it as two convolutions with kernel size 1, with different parameters from layer to
+      layer [^2]; d2l puts it as mixing channels, not tokens [^3].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 61
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.3 Position-wise Feed-Forward Networks
+      - source: d2l
+        locator: Sec. 11.1.1 Components of a Transformer Block
+        url: https://d2l.ai/chapter_transformers/transformer-block.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-61b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-169
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - feed-forward
+      - parameter-count
+    question: |
+      An encoder stacks $N = 4$ blocks ("$N\times$" in the architecture diagram). Each block has a
+      position-wise FFN with $d_\text{model} = 128$ and $d_\text{ff} = 512$, biases included. How many FFN
+      parameters does the whole encoder have?
+    answer:
+      numeric: 526848
+      tolerance: 0
+      hint: a whole number
+      model: $4 \times (128 \cdot 512 + 512 + 512 \cdot 128 + 128) = 4 \times 131{,}712 = 526{,}848$
+    explanation: |
+      One FFN has $2 \cdot 128 \cdot 512 + 512 + 128 = 131{,}712$ parameters. "$N\times$" repeats the block
+      with separate parameters in each copy, so the encoder has $4 \times 131{,}712 = 526{,}848$ [^1].
+      Weights are shared across positions inside a layer, but not across layers [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 61
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.3 Position-wise Feed-Forward Networks
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-61c
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-170
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - multi-head-attention
+    question: |
+      Multi-head attention computes $\mathrm{Concat}(\text{head}_1, \dots, \text{head}_h)\,W^O$. What is the
+      role of $W^O$?
+    options:
+      - text: It mixes the heads' outputs and maps the result to $d_\text{model}$
+        correct: true
+      - text: It rescales each attention row so that it sums to one
+        why: Row normalisation is done by the softmax inside each head, before the values are combined.
+      - text: It masks future positions before the heads are combined
+        why: Masks are applied to the scores inside each head, not to the concatenated output.
+      - text: It shortens the sequence from $n$ rows to one row per head
+        why: The number of rows stays $n$; $W^O$ acts on the feature dimension only.
+    explanation: |
+      Each head attends independently in its own projected subspace; their outputs are concatenated
+      along the features and then projected once more [^1]. That final linear map $W^O$, of shape
+      $h d_v \times d_\text{model}$, lets features from different heads interact and returns the width the
+      residual connection needs [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 62
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.2 Multi-Head Attention
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-62
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-171
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - self-attention
+      - encoder-decoder
+    question: Which of these attention layers is a SELF-attention layer?
+    options:
+      - text: A BERT layer in which each word of a review attends to the words of that same review
+        correct: true
+      - text: A decoder layer in which each French word attends to the English encoder outputs
+        why: Queries come from the target and keys/values from the source, so this is cross-attention.
+      - text: An image-captioning decoder whose word queries attend to CNN feature-map vectors
+        why: Queries and keys come from different sequences (words vs. image features), so it is cross-attention.
+      - text: A question-answering layer where question tokens attend to the passage tokens
+        why: The queries come from the question and the keys/values from a different sequence, the passage.
+    explanation: |
+      Self-attention is the case in which queries, keys and values are all computed from one and the same
+      sequence, so every token can relate to every other token of that sequence [^1]. When the queries
+      come from one sequence and the keys and values from another, it is cross-attention [^2]. ("Q = K = V =
+      input embeddings" on the slide is shorthand for "same source": $Q$, $K$ and $V$ are three different
+      learned projections of that input, which in deeper encoder layers is the previous layer's output [^3].)
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 63
+      - source: d2l
+        locator: Sec. 11.4.3 Cross-Attention in an Encoder–Decoder
+        url: https://d2l.ai/chapter_transformers/encoders-decoders.html
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.2 Multi-Head Attention; Sec. 3.2.3 Applications of Attention in our Model
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-63
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-172
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - self-attention
+      - multi-head-attention
+    question: |
+      A Transformer encoder layer runs unmasked multi-head self-attention with $h = 4$ heads on a source
+      sentence of 6 tokens. How many attention weights (query–key pairs, summed over all heads) does the
+      layer compute?
+    answer:
+      numeric: 144
+      tolerance: 0
+      hint: a whole number
+      model: $4 \times 6 \times 6 = 144$
+    explanation: |
+      In the encoder every token attends to every token of the input, itself included, and each head does
+      this independently, so each head has a full $6 \times 6$ weight matrix [^1]. Four heads give
+      $4 \cdot 36 = 144$ weights. The encoder needs no causal mask because the whole source is available
+      at once [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 64
+      - source: d2l
+        locator: Sec. 11.4.2.1 A Bidirectional Encoder
+        url: https://d2l.ai/chapter_transformers/encoders-decoders.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-64
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-173
+    type: multiple
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - transformer-block
+      - encoder-decoder
+      - masked-self-attention
+    question: |
+      Compare an encoder block and a decoder block of the original encoder–decoder Transformer. Which
+      features are found ONLY in the decoder block? Select all that apply.
+    options:
+      - text: A mask that hides later target positions in self-attention
+        correct: true
+      - text: An attention sublayer whose keys and values come from the encoder output
+        correct: true
+      - text: A position-wise feedforward sublayer
+        why: Both block types end with the same kind of position-wise FFN.
+      - text: Residual connections followed by layer normalization
+        why: Every sublayer of both block types is wrapped in Add & Norm.
+    explanation: |
+      The encoder block has multi-head self-attention and an FFN. The decoder block masks its self-attention
+      so that generated positions cannot see later ones, inserts encoder–decoder attention that aligns
+      output tokens with the source, and then applies the same kind of FFN [^1]. Residual connections and
+      layer normalization surround every sublayer in both stacks [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 65
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.1 Encoder and Decoder Stacks
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-65
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-174
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - transformer-block
+      - encoder-decoder
+      - masked-self-attention
+    question: |
+      In one decoder block of the original encoder–decoder Transformer, in which order are the three
+      sublayers applied to the target representation? (Each one is followed by Add & Norm.)
+    options:
+      - text: Masked self-attention → cross-attention to the encoder output → position-wise FFN
+        correct: true
+      - text: Cross-attention to the encoder output → masked self-attention → position-wise FFN
+        why: The block first lets each target position combine its allowed prefix; cross-attention then uses these updated states as queries.
+      - text: Masked self-attention → position-wise FFN → cross-attention to the encoder output
+        why: The FFN is the last sublayer, as in the encoder block; cross-attention sits in the middle.
+      - text: Position-wise FFN → masked self-attention → cross-attention to the encoder output
+        why: Both attention sublayers come before the FFN, which transforms each target row at the end.
+    explanation: |
+      Masked self-attention first lets each target position attend to itself and the earlier target positions;
+      cross-attention then takes its queries from these updated decoder states and its keys and values
+      from the encoder output $E$; finally a position-wise FFN transforms each target row. Each of the three
+      is wrapped in a residual connection followed by layer normalization [^1]. d2l's decoder block likewise inserts
+      cross-attention between causal self-attention and the FFN [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 65–66
+      - source: d2l
+        locator: Sec. 11.4.3.2 The Decoder Block and EncoderDecoder
+        url: https://d2l.ai/chapter_transformers/encoders-decoders.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-66
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-175
+    type: single
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-l07
+      - layer-normalization
+      - residual-connections
+    question: |
+      The original Transformer is post-norm: each sublayer $f$ outputs $\mathrm{LayerNorm}(x + f(x))$. Most
+      modern Transformers use pre-norm instead, $x + f(\mathrm{LayerNorm}(x))$. What is the main reason for
+      the switch?
+    options:
+      - text: The residual stream is never normalised, leaving a clean identity path through all layers
+        correct: true
+      - text: Pre-norm needs fewer learnable parameters, because it drops the $\gamma$ and $\beta$ of each norm
+        why: Both arrangements have one LayerNorm with its own γ and β per sublayer; only its position changes.
+      - text: Pre-norm guarantees that the output of every block has mean 0 and variance 1
+        why: In pre-norm the stream is a raw sum of updates with no fixed statistics; only post-norm normalises the stream (and its γ, β still rescale it).
+      - text: Pre-norm makes the residual additions unnecessary, saving one addition per sublayer
+        why: The addition $x + f(\cdot)$ is still there; pre-norm only moves the normalization onto the branch.
+    explanation: |
+      The original Transformer applies layer normalization after the residual addition [^1]. Post-norm
+      thus puts the norm on the residual stream itself, whereas pre-norm normalises only each sublayer's
+      input and leaves the stream an uninterrupted identity path. d2l shows that a deep post-norm stack at
+      initialization loses the differences between tokens and starves the query and key gradients of its
+      upper blocks [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 66 and 76
+      - source: d2l
+        locator: Sec. 11.1.2.1 Pre-Norm vs. Post-Norm; Sec. 11.1.5 Summary
+        url: https://d2l.ai/chapter_transformers/transformer-block.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-66b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-176
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - causal-mask
+      - encoder-decoder
+    question: |
+      True or false: because a translation decoder must not look at future target tokens, its
+      cross-attention over the encoder output also needs a causal mask over the source positions.
+    options:
+      - text: 'True'
+        why: The source sentence is fully known before decoding starts, so every target position may read all of it.
+      - text: 'False'
+        correct: true
+    explanation: |
+      Only the decoder's self-attention over target inputs must block future positions. The complete
+      source is already available, so cross-attention may read all of it [^1]. d2l notes that the encoder
+      output is fully available before decoding, so cross-attention uses no causal mask [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 66
+      - source: d2l
+        locator: Sec. 11.4.3.2 The Decoder Block and EncoderDecoder
+        url: https://d2l.ai/chapter_transformers/encoders-decoders.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-66c
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-177
+    type: single
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-l07
+      - causal-mask
+      - parallelism
+    question: |
+      A decoder is trained with teacher forcing on 6 shifted target inputs, all processed in one parallel
+      pass with a causal mask in every self-attention layer. You change only the input token at position 4.
+      Which output positions of the decoder can change?
+    options:
+      - text: Positions 4, 5 and 6
+        correct: true
+      - text: Positions 1 to 4
+        why: Reversed — earlier positions are not allowed to read position 4, while later ones are.
+      - text: Only position 4
+        why: Positions 5 and 6 may attend to position 4, so the change reaches them through attention.
+      - text: All six positions
+        why: The mask blocks positions 1–3 from reading position 4 in every layer, so their outputs stay fixed.
+    explanation: |
+      During teacher-forced training all shifted inputs are known, so the positions are computed in
+      parallel, but the causal mask limits each position to its allowed prefix [^1]. Output $t$ therefore
+      depends only on inputs $1, \dots, t$ in every layer: a change at position 4 reaches outputs 4–6 and
+      leaves 1–3 untouched. Together with the one-position offset of the inputs, this keeps each prediction
+      from seeing its own label [^2]. Cross-attention and the FFN never mix target positions, so they cannot
+      carry the change backward.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 67
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.1 Encoder and Decoder Stacks (Decoder)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-67
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-178
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - autoregressive-generation
+      - inference
+    question: |
+      At prediction time a translation decoder starts from `<BOS>` and emits one token per decoder pass
+      (no beam search). The final output is 5 words followed by `<EOS>`. How many decoder passes are
+      needed? (The encoder runs once and is not counted.)
+    answer:
+      numeric: 6
+      tolerance: 0
+      hint: a whole number
+      model: 5 passes for the words + 1 pass that emits `<EOS>` = 6
+    explanation: |
+      Each pass predicts one token, which is appended to the prefix before the next pass; generation stops
+      when `<EOS>` is produced, so 5 words + `<EOS>` take 6 passes [^1]. The encoder runs once and the
+      decoder once per generated token [^2]. During training, by contrast, all positions are computed in
+      one parallel pass.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 68
+      - source: d2l
+        locator: Sec. 11.4.3.3 Training and Autoregressive Decoding
+        url: https://d2l.ai/chapter_transformers/encoders-decoders.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-68
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-179
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - autoregressive-generation
+      - inference
+    question: |
+      At one generation step the model's next-token probabilities are cat 0.45, dog 0.35, cow 0.20.
+      Which statement is correct?
+    options:
+      - text: Greedy decoding outputs "cat"; sampling outputs "dog" 35% of the time
+        correct: true
+      - text: Greedy decoding and sampling both always output "cat"
+        why: Sampling draws from the distribution, so "dog" and "cow" also occur.
+      - text: Greedy decoding picks a token at random in proportion to its probability
+        why: That describes sampling; greedy takes the highest-probability token.
+      - text: Sampling always outputs "cow", the least likely token, to add diversity
+        why: Sampling follows the probabilities; "cow" is drawn only 20% of the time.
+    explanation: |
+      Greedy decoding takes the token with the highest probability at every step, while sampling draws a
+      token according to the predicted distribution [^1]. In d2l's GPT sampler, greedy decoding is the
+      special case of keeping only the top-1 logit [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 68
+      - source: d2l
+        locator: Sec. 11.2.4 Sampling from the Model
+        url: https://d2l.ai/chapter_transformers/gpt.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-68b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-180
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - kv-cache
+      - autoregressive-generation
+    question: |
+      True or false: with a key–value cache, a decoder can generate all tokens of a 20-token answer in a
+      single parallel pass, just as in teacher-forced training.
+    options:
+      - text: 'True'
+        why: The cache only avoids recomputing old keys and values; token 21 still needs token 20 to exist first.
+      - text: 'False'
+        correct: true
+    explanation: |
+      Caching earlier keys and values saves repeated computation, but every new token is conditioned on the
+      tokens produced before it, so generation stays one token at a time [^1]. At inference the future target
+      tokens are unknown, unlike in training, where all shifted inputs are given [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 67–68
+      - source: d2l
+        locator: Sec. 11.2.4 Sampling from the Model
+        url: https://d2l.ai/chapter_transformers/gpt.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-68c
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-181
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - positional-encoding
+      - self-attention
+    question: |
+      True or false: a self-attention layer with no positional information and no mask is permutation
+      INVARIANT — if you reorder the input tokens, the output row at each position stays exactly the same.
+    options:
+      - text: 'True'
+        why: The output rows are reordered in the same way as the inputs; that is equivariance, not invariance.
+      - text: 'False'
+        correct: true
+    explanation: |
+      Such a layer satisfies $F(PX) = PF(X)$ for any permutation matrix $P$: reordering the inputs reorders
+      the outputs identically. This is permutation EQUIVARIANCE. Invariance would mean the output does not
+      change at all, as with averaging all rows [^1]. (Slide 69 of the lecture calls Transformers
+      "permutation invariant"; slide 71 gives the precise term.) d2l states the same property as
+      $f(\Pi X) = \Pi f(X)$ for unmasked self-attention without dropout [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 69 and 71
+      - source: d2l
+        locator: Sec. 10.4.1 Permutation Equivariance
+        url: https://d2l.ai/chapter_attention/positional-information.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-69
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-182
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - positional-encoding
+      - self-attention
+    question: |
+      An encoder without any positional information gives "I love apples" and "apples love I" the same
+      output vectors, only in a different row order. Which single change lets it represent the two word
+      orders differently?
+    options:
+      - text: Add positional encodings to the token embeddings
+        correct: true
+      - text: Use 16 attention heads instead of 8 in every layer
+        why: Every head is still permutation equivariant; more heads see the same unordered set of tokens.
+      - text: Stack 12 encoder layers instead of the usual 6
+        why: A stack of equivariant layers is still equivariant, so depth cannot recover the order.
+      - text: Widen the position-wise FFN from 2048 to 4096 hidden units
+        why: The FFN treats each token on its own and never looks at positions, so its width does not help.
+    explanation: |
+      Without positions the two sentences contain the same tokens, so attention cannot tell their orders
+      apart; positional encodings give each position its own numerical pattern, which is added to the
+      token embeddings [^1]. Concatenating heads keeps self-attention equivariant, and stacking equivariant
+      layers or token-wise MLPs preserves equivariance, so more heads, layers or FFN width do not help [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 70–71
+      - source: d2l
+        locator: Sec. 10.4.1 Permutation Equivariance
+        url: https://d2l.ai/chapter_attention/positional-information.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-70
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-183
+    type: multiple
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-l07
+      - self-attention
+      - pooling
+    question: |
+      $X$ holds $n$ token vectors as rows, with no positional information. Which operations are permutation
+      INVARIANT, i.e. give exactly the same result for every reordering of the rows? Select all that apply.
+    options:
+      - text: The mean of all rows of $X$
+        correct: true
+      - text: The element-wise maximum over all rows of $X$
+        correct: true
+      - text: The output matrix of unmasked self-attention on $X$
+        why: Its rows move along with the input rows (equivariance), so the matrix changes when the order changes.
+      - text: The output matrix of causally masked self-attention on $X$
+        why: The causal mask depends on order, so reordering changes what each token can see and hence the outputs.
+    explanation: |
+      Averaging or max-pooling over all rows ignores their order, so the result is invariant [^1].
+      Unmasked self-attention is equivariant: $F(PX) = PF(X)$, so the output matrix is reordered rather
+      than unchanged. An order-dependent mask such as the causal mask breaks the symmetry altogether [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 71
+      - source: d2l
+        locator: Sec. 10.4.1 Permutation Equivariance
+        url: https://d2l.ai/chapter_attention/positional-information.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-71
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-184
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - self-attention
+    question: |
+      Self-attention $F$ (shared parameters, no positional information, no mask) maps a 5-token input $X$
+      to $Y = F(X)$. You swap tokens 1 and 2 of the input. What is $F$ of the new input?
+    options:
+      - text: $Y$ with rows 1 and 2 swapped, all other rows unchanged
+        correct: true
+      - text: Exactly $Y$, since attention ignores the order of its inputs
+        why: The individual output rows follow their tokens, so the swap shows up in the output.
+      - text: A completely new matrix, since every attention weight changes
+        why: Each token sees the same set of keys and values as before, so its output vector is unchanged.
+      - text: $Y$ with rows 1 and 2 swapped, and rows 3–5 recomputed differently
+        why: Tokens 3–5 still attend to the same set of tokens, so their outputs do not change.
+    explanation: |
+      With a permutation matrix $P$ that swaps rows 1 and 2, permutation equivariance gives
+      $F(PX) = PF(X) = PY$: the outputs are swapped in the same way as the inputs [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 71
+      - source: d2l
+        locator: Sec. 10.4.1 Permutation Equivariance
+        url: https://d2l.ai/chapter_attention/positional-information.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-71b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-185
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - positional-encoding
+      - sinusoidal
+    question: |
+      The sinusoidal encoding sets $PE(p, 2i) = \sin(p/10000^{2i/d})$ and
+      $PE(p, 2i+1) = \cos(p/10000^{2i/d})$ for an even model width $d$. With $d = 128$, how many different
+      frequencies $1/10000^{2i/d}$ does the encoding use?
+    answer:
+      numeric: 64
+      tolerance: 0
+      hint: a whole number
+      model: $i = 0, 1, \dots, d/2 - 1 = 63$, so 64 sine/cosine pairs, one frequency each.
+    explanation: |
+      Here $i$ indexes a sine/cosine PAIR, not a single feature: feature $2i$ holds the sine and feature
+      $2i+1$ the cosine of the same angle, so $i$ runs from 0 to $d/2 - 1$ and there are $128/2 = 64$
+      frequencies [^1]. (Slide 72 says $i$ runs from 0 to $d_\text{model} - 1$; with the $2i$ / $2i+1$
+      indexing it is the paired range of slide 73.) The wavelengths form a geometric progression from
+      $2\pi$ to $10000 \cdot 2\pi$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 72–73
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.5 Positional Encoding
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-72
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-186
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - positional-encoding
+      - sinusoidal
+    question: |
+      In the sinusoidal positional encoding $\sin(p/10000^{2i/d})$, $\cos(p/10000^{2i/d})$, which features
+      change fastest as the position $p$ moves from one token to the next?
+    options:
+      - text: The low-index features (small $i$), whose frequency is highest
+        correct: true
+      - text: The high-index features (large $i$), whose frequency is highest
+        why: For large $i$ the divisor $10000^{2i/d}$ is large, so the angle grows slowly; these features change slowly.
+      - text: All features change at the same rate, only shifted in phase
+        why: Each pair has its own frequency; the frequencies fall geometrically along the feature index.
+      - text: Only the cosine features change; the sine features stay fixed
+        why: Sine and cosine of the same pair change together, at the same frequency.
+    explanation: |
+      Pair $i$ uses the angle $p / 10000^{2i/d}$. For $i = 0$ the angle grows by 1 radian per position,
+      while for the last pairs it grows by almost nothing [^1]. d2l compares the table to a binary counter:
+      low-index columns flip quickly, high-index columns slowly [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 72–73
+      - source: d2l
+        locator: Sec. 10.4.2.2 Sinusoidal Encodings
+        url: https://d2l.ai/chapter_attention/positional-information.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-72b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-187
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - positional-encoding
+      - sinusoidal
+    question: |
+      With $PE(p, 2i) = \sin(p/10000^{2i/d})$, $PE(p, 2i+1) = \cos(p/10000^{2i/d})$ and $d = 4$, compute the
+      dot product $PE(3) \cdot PE(4)$ of the encodings of positions 3 and 4. Angles are in radians; round to
+      4 decimals.
+    answer:
+      numeric: 1.5403
+      tolerance: 0.0005
+      hint: a decimal number
+      model: $\cos(1) + \cos(0.01) \approx 0.5403 + 0.99995 \approx 1.5403$
+    explanation: |
+      With $d = 4$ the two pairs use the frequencies $1/10000^{0} = 1$ and $1/10000^{2/4} = 0.01$ [^1]. For
+      each pair, $\sin a \sin b + \cos a \cos b = \cos(a - b)$, so the pair contributes $\cos((4 - 3)\,\omega)$,
+      and the sum is $\cos 1 + \cos 0.01 \approx 1.5403$. The result depends only on the offset, not on the
+      positions themselves, because moving by $\delta$ rotates each pair by an angle that depends only on
+      $\delta$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 73
+      - source: d2l
+        locator: Sec. 10.4.2.3 Sinusoidal Encodings as Rotations
+        url: https://d2l.ai/chapter_attention/positional-information.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-73
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-188
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - positional-encoding
+      - sinusoidal
+    question: |
+      What is the sinusoidal positional encoding ($\sin$ on even features, $\cos$ on odd features) of the
+      FIRST position, $p = 0$, when $d = 6$?
+    options:
+      - text: $[0, 1, 0, 1, 0, 1]$
+        correct: true
+      - text: $[1, 0, 1, 0, 1, 0]$
+        why: This swaps sine and cosine; $\sin 0 = 0$ goes on even features and $\cos 0 = 1$ on odd ones.
+      - text: $[0, 0, 0, 0, 0, 0]$
+        why: The cosine features are $\cos 0 = 1$, not 0.
+      - text: $[0, 1, 0, 0.5, 0, 0.25]$
+        why: At $p = 0$ every angle is 0 whatever its frequency, so all cosines equal 1.
+    explanation: |
+      Every angle $p / 10000^{2i/d}$ is 0 when $p = 0$, so the sine features are $\sin 0 = 0$ and the
+      cosine features are $\cos 0 = 1$, giving $[0, 1, 0, 1, 0, 1]$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 73
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.5 Positional Encoding
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-73b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-189
+    type: short_answer
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-l07
+      - positional-encoding
+      - sinusoidal
+    question: |
+      In the sinusoidal encoding with $d = 8$, the sine/cosine pair $i = 2$ (features 4 and 5) uses the angle
+      $p / 10000^{2i/d}$. After how many positions does this pair repeat, i.e. what is its wavelength?
+      Round to 1 decimal.
+    answer:
+      numeric: 628.3
+      tolerance: 0.1
+      hint: a decimal number
+      model: $10000^{4/8} = 100$, so the angle is $p/100$ and the period is $2\pi \cdot 100 \approx 628.3$ positions.
+    explanation: |
+      The pair repeats when the angle grows by $2\pi$. With divisor $10000^{4/8} = 100$, that takes
+      $2\pi \cdot 100 \approx 628.3$ positions [^1]. In general the wavelengths form a geometric
+      progression from $2\pi$ (for $i = 0$) up to almost $10000 \cdot 2\pi$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 72–73
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.5 Positional Encoding
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-73c
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-190
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - positional-encoding
+      - embeddings
+    question: |
+      The token at position $p = 1$ has the embedding $[0.5, -0.2, 0.1, 0.3]$ ($d = 4$). The sinusoidal
+      encoding is added element-wise (no extra scaling). What is feature 0 of the resulting input vector?
+      Round to 4 decimals.
+    answer:
+      numeric: 1.3415
+      tolerance: 0.0005
+      hint: a decimal number
+      model: $0.5 + \sin(1/10000^{0}) = 0.5 + \sin 1 \approx 0.5 + 0.8415 = 1.3415$
+    explanation: |
+      Feature 0 is the sine of pair $i = 0$, whose divisor is $10000^0 = 1$, so the encoding adds
+      $\sin 1 \approx 0.8415$ to $0.5$ [^1]. The full encoding of $p = 1$ is about
+      $[0.8415, 0.5403, 0.0100, 1.0000]$, and the input is the element-wise sum [^2]. (The original
+      Transformer first multiplies the embedding by $\sqrt{d_\text{model}}$; this question leaves that out.)
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 73–74
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.4 Embeddings and Softmax; Sec. 3.5 Positional Encoding
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-74
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-191
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - positional-encoding
+      - embeddings
+    question: |
+      As in the original Transformer, token embedding vectors are multiplied by $\sqrt{d_\text{model}}$
+      before the sinusoidal encoding is added. With $d_\text{model} = 16$, the first token (position $p = 0$)
+      has the embedding $(0.1, -0.2, 0.3, \dots)$. What is feature 1 (counting from 0) of its input vector?
+    answer:
+      numeric: 0.2
+      tolerance: 0.001
+      hint: a decimal number
+      model: $-0.2 \cdot \sqrt{16} + \cos 0 = -0.8 + 1 = 0.2$
+    explanation: |
+      Feature 1 is odd, so it holds a cosine; at $p = 0$ every angle is 0 and $\cos 0 = 1$. The embedding
+      entry is first scaled by $\sqrt{16} = 4$ to $-0.8$, and the element-wise sum is $-0.8 + 1 = 0.2$ [^1].
+      The original paper multiplies the embedding weights by $\sqrt{d_\text{model}}$ and adds positional
+      encodings of the same dimension [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 73–74
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.4 Embeddings and Softmax; Sec. 3.5 Positional Encoding
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-74b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-192
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - positional-encoding
+      - learned-embeddings
+      - parameter-count
+    question: |
+      A model with $d_\text{model} = 768$ and a maximum length of 512 tokens replaces its sinusoidal
+      positional encoding with a learned table (one trainable vector per position). How many trainable
+      parameters does this change add?
+    answer:
+      numeric: 393216
+      tolerance: 0
+      hint: a whole number
+      model: $512 \times 768 = 393{,}216$ (the sinusoidal version has none)
+    explanation: |
+      A sinusoidal encoding is computed by a fixed formula, so it learns no parameters [^1]. A learned table
+      has one $d_\text{model}$-vector per position, $512 \cdot 768 = 393{,}216$ parameters, and rows beyond
+      the training length never receive gradients [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 75
+      - source: d2l
+        locator: Sec. 10.4.2.1 Learned Positions
+        url: https://d2l.ai/chapter_attention/positional-information.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-75
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-193
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - positional-encoding
+      - extrapolation
+    question: |
+      True or false: because the sinusoidal formula can be evaluated for any position, a Transformer trained
+      on 512-token inputs is guaranteed to stay accurate on 2,048-token inputs.
+    options:
+      - text: 'True'
+        why: Being able to compute the encoding does not mean the trained model handles those positions well; this must be tested.
+      - text: 'False'
+        correct: true
+    explanation: |
+      The formula is defined for unseen positions, but reliable prediction beyond the training length still
+      has to be checked [^1]. The original paper only hoped sinusoids "may" help extrapolation [^2], and the
+      ALiBi paper was motivated by position methods that extrapolate poorly beyond the training length [^3].
+      In d2l's experiment, a model trained on 128-byte inputs with sinusoidal encodings degrades sharply at
+      512 bytes [^4]. (Slide 75's claim that sinusoids "work well" on longer sequences is stronger than the
+      evidence.)
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 73 and 75
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.5 Positional Encoding
+      - title: 'Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation (Press et al., 2022)'
+        url: https://arxiv.org/abs/2108.12409
+        locator: Abstract
+      - source: d2l
+        locator: Sec. 10.4.5.2 The Experiment
+        url: https://d2l.ai/chapter_attention/positional-information.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-75b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-194
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - residual-connections
+      - layer-normalization
+    question: |
+      In an Add & Norm step, the sublayer input is $a = [1, 0, 2, 1]$ and the sublayer output is
+      $b = [1, 2, 0, 3]$. Layer normalization uses $\gamma = 1$, $\beta = 0$, the population variance and a
+      negligible $\varepsilon$. What is the LAST feature of $\mathrm{LayerNorm}(a + b)$? Round to 3 decimals.
+    answer:
+      numeric: 1.732
+      tolerance: 0.001
+      hint: a decimal number
+      model: $a + b = [2, 2, 2, 4]$, $\mu = 2.5$, $\sigma^2 = 0.75$; $(4 - 2.5)/\sqrt{0.75} \approx 1.732$
+    explanation: |
+      Add first: $a + b = [2, 2, 2, 4]$. Then normalise across the features of this one token:
+      $\mu = 2.5$, $\sigma^2 = (3 \cdot 0.25 + 2.25)/4 = 0.75$, so the last feature becomes
+      $1.5/\sqrt{0.75} = \sqrt{3} \approx 1.732$ [^1]. The variance is the biased (divide-by-$d$) estimator,
+      as in PyTorch's `LayerNorm` [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 76–78
+      - title: torch.nn.LayerNorm (PyTorch documentation)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html
+        locator: Formula and description of the variance estimator
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-76
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-195
+    type: short_answer
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-l07
+      - residual-connections
+      - gradient
+    question: |
+      A toy stack has 10 scalar sublayers, each wrapped in a residual connection: $y_k = y_{k-1} + f_k(y_{k-1})$.
+      At the current input every $f_k$ has the local derivative $f_k' = 0.1$. What is $dy_{10}/dy_0$? Round to
+      3 decimals.
+    answer:
+      numeric: 2.594
+      tolerance: 0.001
+      hint: a decimal number
+      model: $(1 + 0.1)^{10} \approx 2.594$, compared with $0.1^{10} = 10^{-10}$ without the residual connections
+    explanation: |
+      Each residual step has the derivative $1 + f_k'$, so the chain rule gives $1.1^{10} \approx 2.594$.
+      Without the identity term it would be $0.1^{10} = 10^{-10}$, a vanished gradient. Adding a sublayer's
+      input to its output is what keeps information and gradients flowing through deep stacks [^1]; d2l
+      describes each sublayer as adding an update to a shared residual stream [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 76 and 83
+      - source: d2l
+        locator: Sec. 11.1.1 Components of a Transformer Block
+        url: https://d2l.ai/chapter_transformers/transformer-block.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-76b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-196
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - layer-normalization
+      - parameter-count
+    question: |
+      An encoder has 6 blocks with $d_\text{model} = 512$, and each block has 2 Add & Norm steps. Each layer
+      normalization learns a scale $\gamma_r$ and a shift $\beta_r$ for every feature $r$. How many learnable
+      layer-normalization parameters does the encoder have in total?
+    answer:
+      numeric: 12288
+      tolerance: 0
+      hint: a whole number
+      model: $6 \cdot 2 \cdot (512 + 512) = 12{,}288$
+    explanation: |
+      Layer normalization standardises one token's features with that token's own mean and variance and
+      then applies the learned $\gamma_r$ and $\beta_r$ to feature $r$ [^1], so one LayerNorm has
+      $2 \cdot 512 = 1024$ parameters; PyTorch's `LayerNorm` likewise learns $\gamma$ and $\beta$ of the
+      normalized shape [^2]. The mean and variance are computed, not learned, so the count does not depend
+      on the number of tokens or the batch size: $12 \cdot 1024 = 12{,}288$.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 77
+      - title: torch.nn.LayerNorm (PyTorch documentation)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html
+        locator: Description; elementwise_affine
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-77
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-197
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - residual-connections
+      - tensor-shapes
+    question: |
+      You change a Transformer's FFN sublayer so that it maps each token from $d_\text{model} = 512$ down to
+      256 features. What breaks first?
+    options:
+      - text: The residual addition $u + f(u)$, since the two terms have different widths
+        correct: true
+      - text: The softmax inside attention, since its rows no longer sum to one
+        why: The softmax works on attention scores; it is unaffected by the FFN's output width.
+      - text: The causal mask, which needs exactly $d_\text{model}$ positions
+        why: The mask's size depends on the number of tokens, not on the feature width.
+      - text: Nothing; layer normalization rescales the output back to 512 features
+        why: Layer norm keeps the width it is given; it cannot create missing features.
+    explanation: |
+      A residual connection adds the sublayer's input to its output, so both must have the same shape [^1].
+      For this reason every sublayer and embedding layer of the Transformer outputs vectors of the same
+      width $d_\text{model}$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 77
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.1 Encoder and Decoder Stacks
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-77b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-198
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - layer-normalization
+    question: |
+      With $\gamma = 1$, $\beta = 0$, the population variance and a negligible $\varepsilon$, layer
+      normalization maps the token $u = (1, 3, 1, 3)$ to $(-1, 1, -1, 1)$. What does it give for the next
+      token, $v = (12, 18, 12, 18)$?
+    options:
+      - text: $(-1, 1, -1, 1)$
+        correct: true
+      - text: $(-3, 3, -3, 3)$
+        why: This subtracts the mean but forgets to divide by the standard deviation, which is 3 here.
+      - text: $(10, 16, 10, 16)$
+        why: This reuses $u$'s statistics ($\mu = 2$, $\sigma = 1$); each token is normalised with its own mean and variance.
+      - text: $(-1/3, 1/3, -1/3, 1/3)$
+        why: This divides by the variance (9) instead of the standard deviation $\sqrt{9} = 3$.
+    explanation: |
+      Layer normalization uses the token's own statistics: for $v$, $\mu = 15$ and $\sigma^2 = 9$, so the
+      features become $(12 - 15)/3 = -1$ and $(18 - 15)/3 = 1$, the same as for $u$ [^1]. Since $v = 3u + 9$, a
+      positive rescaling and a common shift of one token's features cancel out; only $\gamma$ and $\beta$
+      set the final scale and offset [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 77–78
+      - title: torch.nn.LayerNorm (PyTorch documentation)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html
+        locator: Formula
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-78
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-199
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - layer-normalization
+    question: |
+      Layer normalization of the token $u = [2, 4, 6, 8]$ (population variance, negligible $\varepsilon$) uses
+      the learned parameters $\gamma = [2, 2, 2, 2]$ and $\beta = [1, 1, 1, 1]$. What is the LAST output
+      feature? Round to 3 decimals.
+    answer:
+      numeric: 3.683
+      tolerance: 0.001
+      hint: a decimal number
+      model: $\hat{u}_4 = (8 - 5)/\sqrt{5} \approx 1.342$; $2 \cdot 1.342 + 1 \approx 3.683$
+    explanation: |
+      First standardise: $\mu = 5$, $\sigma^2 = 5$, so $\hat{u}_4 = 3/\sqrt{5} \approx 1.342$. Then scale and
+      shift: $\gamma_4 \hat{u}_4 + \beta_4 \approx 3.683$ [^1]. After the learned scale and shift the
+      features no longer need mean 0 and variance 1 (here the mean is 1) [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 77–78
+      - title: torch.nn.LayerNorm (PyTorch documentation)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html
+        locator: Formula; elementwise_affine
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-78b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-200
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - tensor-shapes
+      - encoder-decoder
+    question: |
+      An encoder–decoder Transformer has $d_\text{model} = 12$ and $H = 3$ heads with $d_k = d_v = 4$. The
+      source has 5 tokens and the shifted target has 7 tokens (one sentence, no batch dimension). In a
+      decoder's cross-attention sublayer, what is the shape of ONE head's key matrix $K_h$?
+    answer:
+      accept:
+        - 5 × 4
+      pattern: \(?\s*5\s*[x×*,]\s*4\s*\)?
+      hint: rows × columns, e.g. 3 × 3
+      model: $5 \times 4$ — keys come from the 5 rows of the encoder output, each projected to $d_k = 4$
+    explanation: |
+      Cross-attention takes its keys and values from the final encoder output $E$ ($5 \times 12$) and its
+      queries from the 7 target rows [^1]. Each head projects $E$ with its own $12 \times 4$ key matrix, so
+      $K_h = E W_K^h$ is $5 \times 4$; that head's queries are $7 \times 4$ and its weights $7 \times 5$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 66 and 79
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.2 Multi-Head Attention; Sec. 3.2.3 Applications of Attention in our Model
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-79
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-201
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - tensor-shapes
+      - encoder-decoder
+    question: |
+      Same model: $d_\text{model} = 12$, $H = 3$, source of 5 tokens, shifted target of 7 tokens, output
+      vocabulary of size $C$, one sentence. Which shape is WRONG?
+    options:
+      - text: 'Decoder FFN output: $7 \times 4$'
+        correct: true
+      - text: 'Final encoder output $E$: $5 \times 12$'
+        why: Correct — one $d_\text{model}$-row per source token.
+      - text: 'One head of target self-attention weights: $7 \times 7$'
+        why: Correct — each target position scores every target position (future ones masked).
+      - text: 'Decoder vocabulary logits: $7 \times C$'
+        why: Correct — one row of $C$ scores per target position.
+    explanation: |
+      The FFN and the residual outputs keep the feature width $d_\text{model} = 12$, so the decoder FFN
+      output is $7 \times 12$; $4$ is the per-head width $d_v$, which only appears inside attention before
+      the heads are concatenated [^1]. Every sublayer outputs $d_\text{model}$ features so that residual
+      connections work [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 79
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.1 Encoder and Decoder Stacks; Sec. 3.2.2 Multi-Head Attention
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-79b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-202
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - long-range-dependencies
+      - self-attention
+    question: |
+      A sequence has 64 tokens. After ONE layer, how many input positions can influence the output at
+      position 40 in (a) unmasked self-attention and (b) a 1-D convolution with kernel size 3?
+    options:
+      - text: (a) 64, (b) 3
+        correct: true
+      - text: (a) 40, (b) 3
+        why: 40 is the answer for causally masked attention (positions 1–40); unmasked attention sees all 64.
+      - text: (a) 3, (b) 64
+        why: Reversed — the convolution is local, while attention connects every pair of positions.
+      - text: (a) 64, (b) 64
+        why: A kernel of size 3 covers only the position and its two neighbours in one layer.
+    explanation: |
+      Each token attends to all others at once, so the receptive field of self-attention is global by
+      design, whereas a convolution's receptive field is local and fixed by its kernel [^1]. The original
+      paper lists a constant maximum path length for self-attention but $O(\log_k n)$ or $O(n/k)$ stacked
+      layers for convolutions [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 81
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 4 Why Self-Attention, Table 1
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-81
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-203
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - parallelism
+      - rnn
+    question: |
+      For a sequence of length $n$, what is the minimum number of SEQUENTIAL operations needed to compute
+      one recurrent layer and one self-attention layer during training?
+    options:
+      - text: 'Recurrent: $O(n)$; self-attention: $O(1)$'
+        correct: true
+      - text: 'Recurrent: $O(1)$; self-attention: $O(n)$'
+        why: Reversed — the RNN must wait for $h_{t-1}$, while attention has no such chain.
+      - text: 'Recurrent: $O(n)$; self-attention: $O(n^2)$'
+        why: $O(n^2)$ is attention's total work, but it is all independent, so it can run in parallel.
+      - text: 'Recurrent: $O(\log n)$; self-attention: $O(1)$'
+        why: An RNN's hidden states form a chain of $n$ dependent updates; they cannot be split into a tree.
+    explanation: |
+      Self-attention needs no earlier hidden state to compute position $t$, so all positions of a layer can be computed
+      at once on parallel hardware [^1]. The original paper lists $O(1)$ sequential operations for
+      self-attention and $O(n)$ for a recurrent layer, although attention's total work grows as
+      $O(n^2 d)$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 82
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 4 Why Self-Attention, Table 1
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-82
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-204
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - residual-connections
+      - layer-normalization
+    question: |
+      Which Transformer components are chiefly responsible for stable gradient flow when dozens of layers
+      are stacked?
+    options:
+      - text: Residual connections and layer normalization
+        correct: true
+      - text: Positional encodings and token embeddings
+        why: These supply order and token identity at the input; they do not shape gradient flow through depth.
+      - text: The causal mask and cross-attention
+        why: These control which positions can be read; they are not what keeps deep stacks trainable.
+      - text: The output softmax and greedy decoding
+        why: Greedy decoding is an inference procedure and the output softmax sits only at the top.
+    explanation: |
+      Residual connections plus layer normalization stabilise gradient propagation across many layers,
+      which, together with short attention paths, allows deeper models and large-scale pretraining [^1].
+      d2l discusses how the placement of the normalization (pre- vs. post-norm) affects gradients at
+      initialization [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 83
+      - source: d2l
+        locator: Sec. 11.1.2 Normalization
+        url: https://d2l.ai/chapter_transformers/transformer-block.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-83
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-205
+    type: true_false
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - multi-head-attention
+    question: |
+      True or false: replacing one attention head with 8 heads makes a layer 8 times deeper, because each
+      head processes the output of the previous head.
+    options:
+      - text: 'True'
+        why: The heads sit side by side on the same input and their outputs are concatenated.
+      - text: 'False'
+        correct: true
+    explanation: |
+      The heads project the same input into different subspaces and attend in parallel, so they add
+      representational variety without adding sequential depth [^1]. Their outputs are concatenated and
+      projected by $W^O$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 62 and 84
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.2.2 Multi-Head Attention
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-84
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-206
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - transformer-architecture
+      - vision-transformer
+    question: |
+      The same Transformer block (embedding, self-attention, feedforward) is used for text, images, speech,
+      protein sequences and code. What makes this possible?
+    options:
+      - text: Inputs become sequences of vectors, and the block assumes no modality-specific structure
+        correct: true
+      - text: The block contains separate built-in convolutional and recurrent paths for each type of data
+        why: A plain Transformer block has neither convolution nor recurrence; that lack of priors is what makes it generic.
+      - text: Every kind of input is first converted into English words before entering the model
+        why: Images become patch vectors and speech becomes frame vectors; nothing is translated into words.
+      - text: The attention weights are fixed in advance for each modality by the model designer
+        why: Attention weights are computed from the input; only the projection matrices are learned.
+    explanation: |
+      Once the input is split into units (words, image patches, audio frames, residues) and mapped to
+      vectors, the same embedding–attention–FFN structure applies, and self-supervised pretraining lets it
+      transfer to many tasks [^1]. A ViT, for example, treats non-overlapping image patches as tokens [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 85
+      - source: d2l
+        locator: Sec. 11.5.1 Patches as Tokens
+        url: https://d2l.ai/chapter_transformers/vision-transformer.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-85
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-207
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - encoder-only
+      - decoder-only
+      - vision-transformer
+    question: Which model is described WRONGLY?
+    options:
+      - text: 'ViT: a causal decoder that generates an image one pixel at a time'
+        correct: true
+      - text: 'BERT: an encoder pretrained partly by predicting masked tokens'
+        why: Correct — BERT is encoder-only and uses context on both sides of a masked token.
+      - text: 'GPT: a causal decoder stack trained to predict the next token'
+        why: Correct — each position sees only earlier tokens.
+      - text: 'AlphaFold2: protein structure from specialised attention modules'
+        why: Correct — it relies on attention, but not only on the original text Transformer stack.
+    explanation: |
+      A Vision Transformer splits an image into patches, maps each patch to a vector and processes them with
+      Transformer ENCODER layers; it is a classifier, not a pixel-by-pixel generator [^1][^2]. BERT uses a
+      bidirectional encoder with masked-token prediction, GPT a causal decoder for next-token prediction,
+      and AlphaFold2 its own attention-based components [^1][^3].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 86
+      - source: d2l
+        locator: Sec. 11.5.2 The Vision Transformer Architecture
+        url: https://d2l.ai/chapter_transformers/vision-transformer.html
+      - source: d2l
+        locator: Sec. 11.4.2 Bidirectional Context and Masked-Token Prediction
+        url: https://d2l.ai/chapter_transformers/encoders-decoders.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-86
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-208
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - complexity
+      - long-sequences
+    question: |
+      To cut the quadratic cost of attention on a 4,096-token document, a model lets each query attend only
+      to a sliding window of 256 keys (as in Longformer-style local attention). How many query–key scores
+      does one head compute per layer? (Ignore the edges of the sequence.)
+    answer:
+      numeric: 1048576
+      tolerance: 0
+      hint: a whole number
+      model: $4096 \times 256 = 1{,}048{,}576$, instead of $4096^2 = 16{,}777{,}216$ for full attention
+    explanation: |
+      Full attention scores every token pair, $O(n^2)$ in time and memory, which limits long inputs;
+      efficient variants such as Longformer reduce this at some cost in accuracy [^1]. A window of $w$
+      keys needs $n \cdot w$ scores, $O(nw)$ work per layer, but distant tokens can then only be reached
+      through several stacked layers [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 87 and 92
+      - source: d2l
+        locator: Sec. 10.6.1 Sliding-Window Attention
+        url: https://d2l.ai/chapter_attention/windowed-linear-attention.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-87
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-209
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - complexity
+      - long-sequences
+    question: |
+      Linear attention replaces the softmax kernel by a factorised feature map $\phi(q)^\top\phi(k)$
+      (Katharopoulos et al., 2020; Performer builds $\phi$ from random features). What does it trade away to
+      get cost linear in sequence length?
+    options:
+      - text: Precise recall — all keys and values are squeezed into one fixed-size state
+        correct: true
+      - text: Parallel training — it must process the tokens one after another during training
+        why: Linear attention can still be trained in parallel (e.g. in chunks); its weakness is precision of retrieval.
+      - text: Learnable parameters — its query, key and value projections must stay fixed
+        why: The projections are still learned; only the similarity function changes.
+      - text: Long-range access — each token can see only a local window of neighbours
+        why: That is the trade-off of sliding-window attention; linear attention still covers every key.
+    explanation: |
+      Efficient variants reduce the $O(n^2)$ cost but introduce accuracy trade-offs [^1]. Linear attention
+      accumulates all keys and values into a fixed-size $d_h \times d_v$ state, which limits how many pairs it
+      can retrieve exactly; with feature maps such as $\mathrm{elu}(x) + 1$ it also lacks the softmax's
+      temperature sharpening, so it recalls stored pairs less reliably than softmax attention [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 87 and 92
+      - source: d2l
+        locator: Sec. 10.6.2.3 Capacity and Sharpness; Sec. 10.6.2.4 Recall Under Each Mechanism
+        url: https://d2l.ai/chapter_attention/windowed-linear-attention.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-87b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-210
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - vision-transformer
+      - inductive-bias
+    question: |
+      You must classify medical images with only 3,000 labelled examples and no pretrained model. A small
+      CNN beats a ViT of similar size. What is the most likely reason?
+    options:
+      - text: The ViT must learn locality from data, while the CNN has it built in
+        correct: true
+      - text: The ViT has too few parameters to fit 3,000 images
+        why: Transformers are data-hungry because of weak priors, not because they lack capacity.
+      - text: Self-attention cannot process two-dimensional inputs at all
+        why: ViT handles images by turning patches into a token sequence.
+      - text: The CNN uses positional encodings and the ViT does not
+        why: A ViT adds position embeddings to its patches; a CNN gets position from its sliding kernels.
+    explanation: |
+      Transformers have many parameters and weak inductive bias, so they rely on large datasets to learn
+      structure and may overfit small ones [^1]. CNNs build in locality and translation equivariance; d2l's
+      parameter-matched CNN beats its ViT on a 60,000-image dataset, while ViTs catch up when pretrained on
+      tens of millions of images [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 88–89
+      - source: d2l
+        locator: Sec. 11.5.4 Comparison with a Parameter-Matched Convolutional Network
+        url: https://d2l.ai/chapter_transformers/vision-transformer.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-88
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-211
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - inductive-bias
+      - transformer-architecture
+    question: |
+      Which structural assumptions are NOT built into a plain Transformer encoder, and must be learned from
+      data instead? Select all that apply.
+    options:
+      - text: Nearby pixels or tokens are more related than distant ones (locality)
+        correct: true
+      - text: Inputs are processed in a fixed order, one step after another (recurrence)
+        correct: true
+      - text: Any token may exchange information with any other token in one layer
+        why: This is built in — all-to-all attention connects every pair directly.
+      - text: The mixing weights between tokens depend on the current input
+        why: This is built in — attention weights are computed from the input's queries and keys.
+    explanation: |
+      Transformers learn relations fully from data: they encode neither spatial locality as CNNs do nor
+      sequential recurrence as RNNs do, which lowers sample efficiency on small datasets; hybrids add
+      convolution or recurrence back [^1]. d2l names locality and translation equivariance as the priors a
+      CNN has and a ViT must learn [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 89
+      - source: d2l
+        locator: Sec. 11.5.4 Comparison with a Parameter-Matched Convolutional Network
+        url: https://d2l.ai/chapter_transformers/vision-transformer.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-89
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-212
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - positional-encoding
+      - extrapolation
+    question: |
+      ALiBi is one of the extensions proposed for inputs longer than the training length. How does it give
+      the model position information?
+    options:
+      - text: It subtracts from each attention score a penalty proportional to the query–key distance
+        correct: true
+      - text: It rotates each query and key by an angle that depends on the token's position
+        why: That describes rotary position embeddings (RoPE), another of the proposed extensions.
+      - text: It adds a learned vector for each position to the token embeddings
+        why: That is a learned absolute table, whose untrained rows are exactly what fails beyond the training length.
+      - text: It caches the previous segment's hidden states and lets the next segment attend to them
+        why: That is the segment-level memory of Transformer-XL; ALiBi keeps no memory and changes only the attention scores.
+    explanation: |
+      Learned positional embeddings do not extrapolate naturally beyond the training length, and rotary
+      encodings, ALiBi and recurrence-based memory are proposed extensions [^1]. ALiBi adds no position
+      embeddings at all: it biases each query–key score with a penalty proportional to their distance, and
+      a model trained on length 1024 extrapolated to length 2048 [^2]. In d2l's experiment ALiBi's
+      perplexity stays flat at a length where learned, sinusoidal and rotary schemes degrade [^3].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 90
+      - title: 'Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation (Press et al., 2022)'
+        url: https://arxiv.org/abs/2108.12409
+        locator: Abstract
+      - source: d2l
+        locator: Sec. 10.4.5.2 The Experiment
+        url: https://d2l.ai/chapter_attention/positional-information.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-90
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-213
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - robustness
+      - adversarial-examples
+    question: |
+      An attack swaps a few words of a movie review for synonyms. Human readers still judge the review the
+      same way, but a fine-tuned BERT classifier now flips its prediction. Which Transformer limitation does
+      this show?
+    options:
+      - text: Brittleness to small, meaning-preserving input changes
+        correct: true
+      - text: The quadratic cost of attention on long inputs
+        why: The review's length barely changes, and cost is not what broke the prediction.
+      - text: Failure to extrapolate beyond the training context length
+        why: Swapping words for synonyms does not make the input longer than the training inputs.
+      - text: Too little data to learn the structure that a CNN builds in
+        why: BERT was pretrained on very large corpora; the problem is sensitivity to crafted inputs, not a lack of data.
+    explanation: |
+      A Transformer's prediction can change when its input is altered only slightly or crafted
+      adversarially, a limitation traced to complex multi-layer, multi-head interactions [^1]. TextFooler generates such adversarial
+      text: it preserves meaning and grammar, so humans still classify it correctly, yet it successfully
+      attacked fine-tuned BERT [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 91
+      - title: Is BERT Really Robust? A Strong Baseline for Natural Language Attack on Text Classification and Entailment (Jin et al., 2020)
+        url: https://arxiv.org/abs/1907.11932
+        locator: Abstract
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-91
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-214
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - complexity
+      - long-sequences
+    question: Which remedy is matched with the WRONG Transformer limitation?
+    options:
+      - text: 'LoRA: reduces the $O(n^2)$ cost of attention on long documents'
+        correct: true
+      - text: 'Longformer: sparse attention to process long inputs efficiently'
+        why: Correct — local (sparse) attention lowers the quadratic cost.
+      - text: 'Transformer-XL: recurrence-style memory to extend the context'
+        why: Correct — it carries memory across segments to reach beyond one window.
+      - text: 'Hybrid CNN–attention models: restore missing locality bias'
+        why: Correct — convolutions add the locality prior that attention lacks.
+    explanation: |
+      LoRA addresses data and parameter efficiency during fine-tuning, not attention's sequence-length cost
+      [^1]. It freezes the pretrained weights and trains small low-rank matrices in each layer, cutting the
+      number of trainable parameters dramatically [^2]. Longformer-style sparse attention targets
+      efficiency, Transformer-XL targets context length, and hybrids target inductive bias [^1].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 92
+      - title: 'LoRA: Low-Rank Adaptation of Large Language Models (Hu et al., 2021)'
+        url: https://arxiv.org/abs/2106.09685
+        locator: Abstract
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-92
+    status: reviewed
+    reviewed_by: claude
