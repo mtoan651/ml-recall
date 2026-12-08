@@ -1271,3 +1271,1982 @@ questions:
       ref: exercise-09/q06-v2
     status: reviewed
     reviewed_by: claude
+  - id: gnn-034
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-basics
+      - graph-structure
+    question: |
+      Which of these datasets is most naturally modelled as a **graph**, rather than as a grid
+      (like an image) or a sequence (like a sentence)?
+    options:
+      - text: A set of molecules, each made of atoms joined by chemical bonds
+        correct: true
+      - text: A collection of 64 × 64 grayscale photos of handwritten digits
+        why: Pixels sit on a regular 2-D grid with fixed neighbours, which is the setting CNNs are built for.
+      - text: Hourly temperature readings from one weather station over a year
+        why: This is an ordered sequence with one value per time step, the setting of RNNs.
+      - text: A table of house prices with one row per house and fixed columns
+        why: Independent rows of fixed features have no relations between entities to model.
+    explanation: |
+      CNNs exploit the regular grid of images and RNNs the order of sequences. In a molecule the
+      meaning lies in which atoms are bonded to which, and an atom can have any number of
+      neighbours with no natural order, so the data is relational and non-Euclidean: a graph with
+      atoms as nodes and bonds as edges [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slides 5 and 8
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: Graphs and where to find them; Graph-valued data in the wild
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-05
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-035
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - message-passing
+      - aggregation
+    question: |
+      A GNN layer updates node $i$ as
+      $h_i^{(l+1)} = \mathrm{UPDATE}\big(h_i^{(l)},\ \mathrm{AGGREGATE}\{h_j^{(l)} : j \in \mathcal N(i)\}\big)$,
+      where $\mathcal N(i)$ is the set of neighbours of $i$. Which information does the new
+      embedding $h_i^{(l+1)}$ depend on directly?
+    options:
+      - text: Node $i$'s own layer-$l$ embedding and those of its neighbours
+        correct: true
+      - text: The layer-$l$ embeddings of every node in the graph
+        why: Only nodes in $\mathcal N(i)$ enter the aggregate; distant nodes matter only through more layers.
+      - text: Only the layer-$l$ embeddings of the neighbours, never its own
+        why: The UPDATE function receives $h_i^{(l)}$ as its first argument.
+      - text: Only node $i$'s raw input features $x_i$
+        why: Neighbour embeddings are aggregated at every layer; that is what makes the layer graph-aware.
+    explanation: |
+      In the message-passing framework a node collects its neighbours' current embeddings,
+      reduces them with an aggregation function, and combines the result with its own current
+      embedding in an update step [^1][^2]. Nodes farther away influence $h_i$ only after
+      several layers.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 6
+      - title: 'Wikipedia: Graph neural network'
+        url: https://en.wikipedia.org/wiki/Graph_neural_network#Message_passing_layers
+        locator: Message passing layers
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-06
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-036
+    type: true_false
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - message-passing
+      - aggregation
+    question: |
+      True or false: a message-passing GNN layer can only be applied to graphs in which every
+      node has the same number of neighbours.
+    options:
+      - text: 'True'
+        why: Sum, mean and max accept any number of inputs, so neighbourhoods of different sizes are fine.
+      - text: 'False'
+        correct: true
+    explanation: |
+      Unlike a convolution kernel with a fixed number of weights per position, a GNN aggregates
+      the neighbour set with a function such as sum, mean or max that works for any set size and
+      ignores order. That is why GNNs handle irregular graphs where one node has 2 neighbours and
+      another has 200 [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 7
+      - title: 'Wikipedia: Graph neural network'
+        url: https://en.wikipedia.org/wiki/Graph_neural_network#Message_passing_layers
+        locator: Message passing layers (permutation-invariant aggregation)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-07
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-037
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - weight-sharing
+      - inductive
+    question: |
+      A GNN is trained on molecules with 10–30 atoms. Later it must predict a property of a
+      molecule with 55 atoms. What makes this possible without changing the model?
+    options:
+      - text: Its layer weights are shared by all nodes, so they do not depend on the node count
+        correct: true
+      - text: The 55-atom adjacency matrix is cropped to the largest size seen in training
+        why: Cropping would throw away atoms and bonds; GNNs need no fixed input size.
+      - text: The model stores one learned embedding per atom position, padded with zeros up to 55
+        why: Per-position embeddings would tie the model to a node numbering; GNN weights are shared, not per node.
+      - text: It is not possible; a GNN must be retrained for every new graph size
+        why: Weight sharing across nodes lets a trained GNN run on graphs of any size.
+    explanation: |
+      The weights of a GNN layer (the message/update functions) are shared by all nodes, so the
+      parameter count depends on feature sizes, not on how many nodes the graph has. The same
+      trained model can therefore be run on new graphs and unseen nodes [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 7
+      - title: Hamilton, Ying & Leskovec (2017), Inductive Representation Learning on Large Graphs
+        url: https://arxiv.org/abs/1706.02216
+        locator: Abstract (embeddings for unseen nodes and graphs)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-07b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-038
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-basics
+    question: |
+      An online shop models its data as a graph for a recommender system. What do the nodes and
+      the edges most naturally represent?
+    options:
+      - text: Users and products are nodes; an edge joins a user to an item they bought
+        correct: true
+      - text: Nodes are purchases; an edge links two purchases made on the same calendar day
+        why: Same-day links ignore who bought what, which is the signal a recommender needs.
+      - text: Nodes are product categories; an edge links categories with similar names
+        why: Name similarity says nothing about user preferences.
+      - text: Nodes are users only; each product becomes a column of the adjacency matrix
+        why: The adjacency matrix is square over nodes; products would then have to be nodes too.
+    explanation: |
+      In a recommendation graph both users and items are nodes and an interaction (purchase,
+      click, rating) is an edge between a user and an item. Predicting a future interaction is
+      then a link-prediction problem [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 8
+      - title: 'Wikipedia: Graph neural network'
+        url: https://en.wikipedia.org/wiki/Graph_neural_network#Applications
+        locator: Applications, Social networks (recommender systems)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-08
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-039
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-basics
+      - adjacency-matrix
+    question: |
+      To feed a graph to a neural network it must be turned into numbers. Which two kinds of
+      information does this encoding need to capture?
+    options:
+      - text: How the nodes are connected, and what attributes each node has
+        correct: true
+      - text: The drawing coordinates of each node, and the colour of each edge
+        why: A drawing layout is arbitrary; the same graph can be drawn in many ways.
+      - text: The number of nodes, and the maximum degree of the graph
+        why: These are summary statistics; they lose which node is linked to which.
+      - text: The order in which nodes were added, and their insertion timestamps
+        why: A graph has no inherent node order; the encoding must describe structure and attributes.
+    explanation: |
+      A graph is first a logical object (entities and relations). Before learning it is encoded
+      as matrices or tensors that describe its **structure** (who is connected to whom, e.g. an
+      adjacency matrix) and its **attributes** (a feature vector per node, and optionally per
+      edge) [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 10
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: The challenges of using graphs in machine learning
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-10
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-040
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - adjacency-matrix
+      - graph-basics
+    question: |
+      A graph $G = (A, X)$ has $N = 7$ nodes, and every node has $F = 4$ features. What are the
+      shapes of the adjacency matrix $A$ and the node feature matrix $X$?
+    options:
+      - text: $A$ is $7 \times 7$ and $X$ is $7 \times 4$
+        correct: true
+      - text: $A$ is $7 \times 4$ and $X$ is $7 \times 7$
+        why: The two are swapped; $A$ relates nodes to nodes, $X$ relates nodes to features.
+      - text: $A$ is $7 \times 7$ and $X$ is $4 \times 7$
+        why: By the usual convention $X$ has one **row** per node, $x_i^\top$, so it is $N \times F$.
+      - text: $A$ is $4 \times 4$ and $X$ is $7 \times 4$
+        why: $A$ has one row and column per node, not per feature.
+    explanation: |
+      $A \in \{0,1\}^{N \times N}$ has an entry for every ordered pair of nodes, and
+      $X \in \mathbb R^{N \times F}$ stacks the feature vectors $x_i^\top$ as rows [^1][^2]. So
+      here $A$ is $7 \times 7$ and $X$ is $7 \times 4$.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slides 11–12
+      - title: 'Wikipedia: Adjacency matrix'
+        url: https://en.wikipedia.org/wiki/Adjacency_matrix
+        locator: Definition
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-11
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-041
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-basics
+    question: |
+      A social network has 500 users. For each user we store three features: age, activity
+      level and number of friends. What is the shape of the node feature matrix $X$, with one
+      row per node?
+    answer:
+      accept:
+        - (500, 3)
+      pattern: '[(\[]?\s*500\s*[,x×]\s*3\s*[)\]]?'
+      hint: Rows × columns, e.g. (10, 2) or 10×2
+      model: $500 \times 3$ — one row per user, one column per feature
+    explanation: |
+      Each node $v_i$ has a feature vector $x_i \in \mathbb R^F$; stacking the transposed vectors
+      as rows gives $X \in \mathbb R^{N \times F}$ [^1]. Here $N = 500$ and $F = 3$. This matrix
+      is the input signal of the GNN [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 12
+      - title: 'PyTorch Geometric documentation: Introduction by Example'
+        url: https://pytorch-geometric.readthedocs.io/en/2.8.1/get_started/introduction.html
+        locator: Data Handling of Graphs (data.x has shape [num_nodes, num_node_features])
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-12
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-042
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - adjacency-matrix
+      - self-loops
+      - directed-graph
+    question: |
+      Which statements about the adjacency matrix $A$ of a graph are correct? Select all that
+      apply.
+    options:
+      - text: For an undirected graph, $A = A^\top$
+        correct: true
+      - text: Its entries may be real numbers that encode edge strengths
+        correct: true
+      - text: Its diagonal always contains ones, because each node is linked to itself
+        why: A plain $A$ has zeros on the diagonal unless the graph has self-loops; they are added on purpose as $A + I$.
+      - text: For a directed graph, $A_{ij} = 1$ always implies $A_{ji} = 1$
+        why: A directed edge $i \to j$ need not have a reverse edge, so $A$ can be non-symmetric.
+    explanation: |
+      $A_{ij}$ is 1 when nodes $i$ and $j$ are linked and 0 otherwise; a weighted graph stores
+      edge weights instead. An undirected edge appears in both $A_{ij}$ and $A_{ji}$, so $A$ is
+      symmetric; a directed graph's $A$ generally is not. Self-loops are not part of $A$ by
+      default; GNNs often add them explicitly, $\tilde A = A + I_N$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 13
+      - title: 'Wikipedia: Adjacency matrix'
+        url: https://en.wikipedia.org/wiki/Adjacency_matrix
+        locator: Definition (zero diagonal without loops); Examples, Directed graphs; Data structures (edge weights stored in the entries)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-13
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-043
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-basics
+      - complexity
+    question: |
+      A molecule has $N = 30$ atoms and 32 bonds. Each bond is described by $P = 4$ features
+      (bond type, ring membership, …). If the edge features are stored as a **dense** tensor
+      $\mathcal E \in \mathbb R^{N \times N \times P}$, how many numbers does it hold?
+    answer:
+      numeric: 3600
+      tolerance: 0
+      model: $30 \times 30 \times 4 = 3600$
+    explanation: |
+      The dense edge-feature tensor keeps a $P$-vector for every ordered node pair, so it has
+      $N \cdot N \cdot P = 30 \cdot 30 \cdot 4 = 3600$ entries [^1]. Only 64 of the 900 node-pair
+      slots ($2 \times 32$ directed bonds) hold real bond features, which is why libraries store
+      edge features as an $|E| \times P$ matrix next to an edge list instead [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 14
+      - title: 'PyTorch Geometric documentation: Introduction by Example'
+        url: https://pytorch-geometric.readthedocs.io/en/2.8.1/get_started/introduction.html
+        locator: Data Handling of Graphs (edge_attr has shape [num_edges, num_edge_features])
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-14
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-044
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-basics
+    question: |
+      In a molecular graph, which piece of information belongs in the **edge** features rather
+      than in the node features?
+    options:
+      - text: Whether a bond is single, double or triple
+        correct: true
+      - text: The element of each atom, such as carbon or oxygen
+        why: The element describes one atom, so it is a node feature.
+      - text: The formal charge carried by each atom
+        why: Charge belongs to a single atom, a node attribute.
+      - text: The number of bonds each atom forms (its valence)
+        why: Valence is a property of one atom; it is stored with the node.
+    explanation: |
+      Node features describe what an entity is (atom type, charge, valence), while edge features
+      describe the relationship between two nodes, such as the type or strength of a bond [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slides 12 and 14
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: Graphs and where to find them (vertex vs edge attributes); Graph-valued data in the wild (molecules as graphs)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-14b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-045
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-basics
+    question: |
+      A graph prepared for a GNN is written $G = (V, E, X, A, \mathcal E)$ with $N$ nodes, $F$
+      features per node and $P$ features per edge. Which component has shape $N \times N \times P$?
+    options:
+      - text: The edge tensor $\mathcal E$
+        correct: true
+      - text: The adjacency matrix $A$
+        why: $A$ is $N \times N$; it holds one number per node pair, not a vector.
+      - text: The node feature matrix $X$
+        why: $X$ is $N \times F$, one feature vector per node.
+      - text: The edge set $E$
+        why: $E$ is a set of node pairs, a subset of $V \times V$, not a feature tensor.
+    explanation: |
+      The full GNN input combines entity information ($X$, $N \times F$) and relational
+      information: the connectivity $A$ ($N \times N$) and, optionally, a $P$-dimensional
+      attribute vector for each node pair, giving $\mathcal E$ of shape $N \times N \times P$ [^1].
+      In practice edge features are stored only for existing edges [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 15
+      - title: 'PyTorch Geometric documentation: Introduction by Example'
+        url: https://pytorch-geometric.readthedocs.io/en/2.8.1/get_started/introduction.html
+        locator: Data Handling of Graphs
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-15
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-046
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - message-passing
+    question: |
+      Once a graph is encoded as $(A, X, \mathcal E)$, how does a GNN build a representation for
+      each node?
+    options:
+      - text: Each layer, nodes gather and transform their neighbours' features
+        correct: true
+      - text: Each node ID gets a free embedding vector that is looked up and never shared
+        why: A free per-node lookup table ignores the features and cannot be applied to new nodes.
+      - text: The nodes are sorted by degree and read as a sequence by an RNN
+        why: Any node ordering is arbitrary; GNNs avoid imposing one.
+      - text: The rows of $A$ are concatenated into one long vector fed to an MLP
+        why: Flattening $A$ depends on the node numbering and on the graph size.
+    explanation: |
+      A GNN learns by iterated neighbourhood aggregation: in every layer each node combines the
+      current embeddings of its neighbours and updates its own. Repeating this over layers spreads
+      structural and contextual information through the graph, and the final embeddings feed
+      node-, edge- or graph-level predictions [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 17
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: Passing messages between parts of the graph
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-17
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-047
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - message-passing
+      - aggregation
+    question: |
+      A GNN layer computes $m_i = \sum_{j \in \mathcal N(i)} h_j$ and then
+      $h_i' = \sigma(W m_i + b)$. Which part of this layer contains the trainable parameters?
+    options:
+      - text: The transformation step, through $W$ and $b$
+        correct: true
+      - text: The aggregation step, through the sum over neighbours
+        why: A plain sum (or mean, max) has nothing to learn.
+      - text: The activation $\sigma$, whose slope is learned per node
+        why: ReLU or tanh is a fixed function here.
+      - text: The neighbour sets $\mathcal N(i)$, which are adjusted by backpropagation
+        why: The neighbourhoods come from the fixed adjacency matrix, not from training.
+    explanation: |
+      Each layer has two steps: aggregation gathers the neighbours' features with a
+      parameter-free function, and the transformation projects the aggregated message with a
+      learnable weight matrix and bias, followed by a non-linearity. Learning happens in
+      $W^{(l)}$ and $b^{(l)}$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slides 18 and 21
+      - title: Kipf & Welling (2017), Semi-Supervised Classification with Graph Convolutional Networks
+        url: https://arxiv.org/abs/1609.02907
+        locator: Sec. 2 Fast Approximate Convolutions on Graphs (Eq. 2, layer-wise weight matrix)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-18
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-048
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - parameter-count
+      - graphsage
+    question: |
+      A two-layer GNN updates every node as
+      $h_i^{(l+1)} = \sigma\big(W^{(l)} [\,h_i^{(l)} ; m_i^{(l)}\,] + b^{(l)}\big)$, where
+      $m_i^{(l)}$ is the sum of the neighbours' layer-$l$ embeddings and $[\,\cdot\,;\,\cdot\,]$
+      stacks the node's own embedding on top of that sum (as GraphSAGE does). Input nodes have
+      10 features, the hidden embeddings have 64, and the output has 3. How many trainable
+      parameters does the model have (weights and biases)?
+    answer:
+      numeric: 1731
+      tolerance: 0
+      hint: a whole number
+      model: $(64 \cdot 20 + 64) + (3 \cdot 128 + 3) = 1344 + 387 = 1731$
+    explanation: |
+      The neighbour sum has no parameters, so each layer only has $W^{(l)}$ and $b^{(l)}$ [^1].
+      Concatenating the node's own embedding with the aggregated message doubles the input
+      width, so $W^{(l)}$ is (output size) × (2 × input size) [^2]. Layer 1:
+      $64 \cdot 20 + 64 = 1344$. Layer 2: $3 \cdot 128 + 3 = 387$. Total 1731, independent of
+      the number of nodes, because the weights are shared by all nodes. With the plain update
+      $\sigma(W^{(l)} m_i^{(l)} + b^{(l)})$ the same sizes would give
+      $(10 \cdot 64 + 64) + (64 \cdot 3 + 3) = 899$.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slides 6 and 18
+      - title: Hamilton, Ying & Leskovec (2017), Inductive Representation Learning on Large Graphs
+        url: https://arxiv.org/abs/1706.02216
+        locator: Sec. 3.1 Embedding generation (Algorithm 1, line 5, CONCAT of $h_v$ and $h_{\mathcal N(v)}$)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-18b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-049
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - message-passing
+      - adjacency-matrix
+    question: |
+      A GNN receives the adjacency matrix $A$, the node features $X$ and the edge features
+      $\mathcal E$. Which of the three decides **which pairs of nodes exchange messages**?
+    options:
+      - text: The adjacency matrix $A$
+        correct: true
+      - text: The node feature matrix $X$
+        why: $X$ says what each node sends, not to whom.
+      - text: The edge feature tensor $\mathcal E$
+        why: Edge features can change how a message is weighted, but only along edges that $A$ already contains.
+      - text: No input; every node sends messages to all other nodes
+        why: That would be a complete graph (as in self-attention); a GNN follows the graph's edges.
+    explanation: |
+      In message passing, $A$ defines the neighbourhoods $\mathcal N(i)$ and hence who talks to
+      whom, $X$ supplies the content each node contributes, and $\mathcal E$ (if present)
+      modulates how each message is formed [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 19
+      - title: 'Wikipedia: Graph neural network'
+        url: https://en.wikipedia.org/wiki/Graph_neural_network#Message_passing_layers
+        locator: Message passing layers
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-19
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-050
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - aggregation
+      - permutation-invariance
+      - attention
+    question: |
+      The AGGREGATE step of a message-passing layer combines the messages from the neighbours of
+      node $i$, which are stored in an arbitrary order. Which of these weighted or unweighted
+      aggregators is **not** permutation-invariant, and so is unsuitable?
+    options:
+      - text: A weighted sum whose $k$-th weight is learned for the $k$-th slot of the neighbour list
+        correct: true
+      - text: A weighted sum whose weights are attention scores computed from $h_i$ and each $h_j$
+        why: Each weight follows its neighbour's content, so reordering the list moves weights and messages together and the sum is unchanged.
+      - text: The element-wise maximum of the neighbour messages
+        why: Max ignores order and works for any number of neighbours.
+      - text: The element-wise mean of the neighbour messages
+        why: A mean is unchanged by reordering and gives a fixed-size result.
+    explanation: |
+      AGGREGATE must give the same result for every ordering of the neighbours and must accept
+      any number of them; sum, mean, max and attention pooling qualify [^1][^2]. In attention
+      pooling the weight $\alpha_{ij}$ is computed from the embeddings of $i$ and $j$, so it
+      travels with neighbour $j$ when the list is reordered [^2]. A weight tied to a list
+      **position** does not: with messages $(2, 5)$ and slot weights $(1, 0)$ the result is 2,
+      but the same neighbours stored as $(5, 2)$ give 5. It would also need a fixed maximum
+      number of slots.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 20
+      - title: 'Wikipedia: Graph neural network'
+        url: https://en.wikipedia.org/wiki/Graph_neural_network#Message_passing_layers
+        locator: Message passing layers (permutation-invariant aggregation operator; Graph attention network, coefficients computed from node features)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-20
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-051
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - message-passing
+      - hand-computation
+    question: |
+      Node $i$ has three neighbours with scalar embeddings $h_a = 4$, $h_b = -2$ and $h_c = 6$.
+      The edges carry scalar weights $e_{ia} = 0.5$, $e_{ib} = 1.5$ and $e_{ic} = 0.5$. The
+      message function is $\phi(h_i, h_j, e_{ij}) = e_{ij}\,h_j$ and AGGREGATE is a sum. What is
+      the aggregated message $m_i$?
+    answer:
+      numeric: 2
+      tolerance: 0
+      model: $0.5 \cdot 4 + 1.5 \cdot (-2) + 0.5 \cdot 6 = 2 - 3 + 3 = 2$
+    explanation: |
+      The message function lets edge features shape each neighbour's contribution; here each
+      message is the neighbour embedding scaled by the edge weight, and the sum aggregates them
+      [^1][^2]: $m_i = 2 - 3 + 3 = 2$.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 20
+      - title: 'Wikipedia: Graph neural network'
+        url: https://en.wikipedia.org/wiki/Graph_neural_network#Message_passing_layers
+        locator: Message passing layers (message function of node and edge features)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-20b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-052
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - parameter-count
+    question: |
+      A GNN layer computes $h_i^{(l+1)} = \sigma(W^{(l)} m_i^{(l)} + b^{(l)})$ with column vectors
+      $m_i^{(l)} \in \mathbb R^{16}$ and $h_i^{(l+1)} \in \mathbb R^{8}$. What is the shape of
+      $W^{(l)}$?
+    options:
+      - text: $8 \times 16$
+        correct: true
+      - text: $16 \times 8$
+        why: With $W m$ and $m$ a column vector, $W$ needs 16 **columns** to match $m$ and 8 rows for the output.
+      - text: $16 \times 16$
+        why: A square matrix would keep the embedding at 16 dimensions, not map it to 8.
+      - text: $8 \times 8$
+        why: $W$ must accept the 16-dimensional message as input.
+    explanation: |
+      The transformation projects the aggregated message into a new feature space. For
+      $W m$ with $m \in \mathbb R^{16}$ and output in $\mathbb R^{8}$, $W \in \mathbb R^{8 \times 16}$
+      and $b \in \mathbb R^{8}$ [^1][^2]. (Libraries that store node vectors as rows write
+      $H W$ with $W$ of shape $16 \times 8$ — the same map, transposed.)
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 21
+      - title: Kipf & Welling (2017), Semi-Supervised Classification with Graph Convolutional Networks
+        url: https://arxiv.org/abs/1609.02907
+        locator: Sec. 2 Fast Approximate Convolutions on Graphs (Eq. 2, $H^{(l)} W^{(l)}$ row convention)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-21
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-053
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - hand-computation
+    question: |
+      A node's aggregated message is $m = (3, 1)^\top$. The layer computes
+      $h = \mathrm{ReLU}(W m + b)$ with
+      $W = \begin{pmatrix} 1 & -1 \\ 0.5 & 2 \end{pmatrix}$ and $b = (-1, -4)^\top$.
+      What is $h$?
+    answer:
+      accept:
+        - (1, 0)
+      pattern: \(?\s*1(\.0*)?\s*[,;]\s*0(\.0*)?\s*\)?
+      hint: Two numbers, e.g. (2, 0.5)
+      model: $W m + b = (3 - 1 - 1,\ 1.5 + 2 - 4) = (1, -0.5)$, so $h = (1, 0)$
+    explanation: |
+      The transformation is a linear map plus bias followed by the activation [^1]:
+      $W m = (3 \cdot 1 + 1 \cdot (-1),\ 3 \cdot 0.5 + 1 \cdot 2) = (2, 3.5)$; adding $b$ gives
+      $(1, -0.5)$; ReLU sets the negative entry to 0, so $h = (1, 0)$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 21
+      - source: d2l
+        locator: Sec. 4.1.4 Activation Functions (ReLU and Leaky ReLU)
+        url: https://d2l.ai/chapter_multilayer-perceptrons/mlp.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-21b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-054
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - receptive-field
+      - depth
+    question: |
+      Six nodes form the path $v_1 - v_2 - v_3 - v_4 - v_5 - v_6$. Each GNN layer lets a node
+      combine its own embedding with those of its direct neighbours. What is the **smallest**
+      number of layers after which $v_1$'s embedding can depend on $v_5$'s input features?
+    answer:
+      numeric: 4
+      tolerance: 0
+      model: $v_5$ is 4 hops from $v_1$, so 4 layers
+    explanation: |
+      Each layer extends a node's receptive field by one hop: after $L$ layers a node has
+      information from its $L$-hop neighbourhood [^1][^2]. The shortest path from $v_1$ to $v_5$
+      has 4 edges, so 4 layers are needed.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 22
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: Passing messages between parts of the graph (stacking layers)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-22
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-055
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - receptive-field
+    question: |
+      True or false: in a 2-layer GNN whose update combines each node's own embedding with its
+      neighbours', the final embedding of node $i$ depends only on nodes **exactly** two hops
+      away from $i$.
+    options:
+      - text: 'True'
+        why: Layer 1 already mixes in the 1-hop neighbours and node $i$ itself, and layer 2 keeps them.
+      - text: 'False'
+        correct: true
+    explanation: |
+      Stacking layers enlarges the receptive field: after 2 layers, node $i$ sees all nodes
+      within **at most** 2 hops — itself, its neighbours and their neighbours — not only the ring
+      at distance 2 [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 22
+      - title: 'Wikipedia: Graph neural network'
+        url: https://en.wikipedia.org/wiki/Graph_neural_network#Message_passing_layers
+        locator: Message passing layers (stacking n layers reaches n hops)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-22b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-056
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-tasks
+    question: |
+      A GNN predicts whether two users of a social network will become friends. What does its
+      output head take as input?
+    options:
+      - text: The final embeddings of both users (plus pair features, if any)
+        correct: true
+      - text: The final embedding of one user only
+        why: Whether a link forms depends on both endpoints.
+      - text: A readout over all node embeddings of the whole network
+        why: Pooling the whole graph gives one vector per graph; it cannot tell which pair is asked about.
+      - text: The raw rows of the adjacency matrix for the two users
+        why: The head works on learned embeddings, which already summarise the neighbourhoods.
+    explanation: |
+      For link-level outputs the GNN combines the final embeddings of the two nodes (and, if
+      available, the edge features of the pair) into a score $\hat y_{ij} = f_{out}(h_i, h_j, e_{ij})$
+      [^1]. Node-level heads use one embedding; graph-level heads use a readout [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 23
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: GNN Predictions by Pooling Information
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-23
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-057
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-tasks
+      - hand-computation
+    question: |
+      A link predictor scores a pair of nodes as $\hat y_{uv} = \sigma(h_u^\top h_v)$, where
+      $\sigma$ is the logistic sigmoid. The final embeddings are $h_u = (1, 2, 0)$ and
+      $h_v = (2, 0.5, 3)$. What is $\hat y_{uv}$? Give three decimals.
+    answer:
+      numeric: 0.953
+      tolerance: 0.002
+      model: $h_u^\top h_v = 2 + 1 + 0 = 3$, and $\sigma(3) = 1/(1 + e^{-3}) \approx 0.953$
+    explanation: |
+      Link-level outputs combine the two endpoint embeddings [^1]; a dot product followed by a
+      sigmoid is the simplest choice, used e.g. by graph auto-encoders [^2]. Here
+      $h_u^\top h_v = 3$, so $\hat y_{uv} = 1/(1 + e^{-3}) \approx 0.953$: the model thinks the
+      link is likely.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 23
+      - title: Kipf & Welling (2016), Variational Graph Auto-Encoders
+        url: https://arxiv.org/abs/1611.07308
+        locator: Generative model (Eq. 2, inner-product decoder $\sigma(z_i^\top z_j)$)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-23b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-058
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - readout
+      - pooling
+    question: |
+      A graph has three nodes with final embeddings $h_1 = (1, 4)$, $h_2 = (3, -2)$ and
+      $h_3 = (2, 1)$. What graph embedding $g$ does an element-wise **max** readout produce?
+    answer:
+      accept:
+        - (3, 4)
+      pattern: \(?\s*3(\.0*)?\s*[,;]\s*4(\.0*)?\s*\)?
+      hint: Two numbers, e.g. (5, -1)
+      model: $g = (\max(1,3,2),\ \max(4,-2,1)) = (3, 4)$
+    explanation: |
+      Max pooling takes the maximum of each feature over all nodes, $g_k = \max_i h_{i,k}$ [^1][^2].
+      Feature 1: $\max(1, 3, 2) = 3$; feature 2: $\max(4, -2, 1) = 4$. Note that the two maxima
+      come from different nodes. (Sum would give $(6, 3)$ and mean $(2, 1)$.)
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 24
+      - title: 'Wikipedia: Graph neural network'
+        url: https://en.wikipedia.org/wiki/Graph_neural_network#Architecture
+        locator: Architecture (global pooling / readout layer)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-24
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-059
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - readout
+      - graph-classification
+    question: |
+      A GNN must predict a molecule's **molecular weight**, which is the total of the
+      contributions of its atoms. Which readout over the final atom embeddings fits this target
+      best?
+    options:
+      - text: Sum
+        correct: true
+      - text: Mean
+        why: Dividing by the atom count hides the molecule's size, so a big and a small molecule of the same composition look alike.
+      - text: Max
+        why: The maximum keeps only the most extreme atom per feature and ignores how many atoms there are.
+      - text: The embedding of the first atom in the file
+        why: Picking one node depends on the node order and ignores the rest of the molecule.
+    explanation: |
+      Sum readout adds up every node's contribution, which matches additive, size-dependent
+      graph properties; mean normalises by size and max highlights the dominant feature value
+      [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 24
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: Into the Weeds, Comparing aggregation operations
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-24b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-060
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - message-passing
+    question: In which order does the forward pass of a GNN for graph classification run?
+    options:
+      - text: Build $X$ and $A$ → aggregate neighbours → transform → repeat over layers → readout and predict
+        correct: true
+      - text: Build $X$ and $A$ → readout and predict → aggregate neighbours → transform → repeat over layers
+        why: The readout pools the **final** node embeddings, so it comes after all message-passing layers.
+      - text: Transform → build $X$ and $A$ → aggregate neighbours → readout and predict → repeat over layers
+        why: The input matrices must exist before any layer can transform them.
+      - text: Build $X$ and $A$ → transform → readout and predict → aggregate neighbours → repeat over layers
+        why: Pooling before aggregation would discard the graph structure before it is used.
+    explanation: |
+      The pipeline is: input preparation, message passing (aggregation), transformation with
+      learnable weights, repetition over layers, and a task-specific output — for graph-level
+      tasks a readout followed by an output head [^1][^2]. Backpropagation then updates
+      $W^{(l)}, b^{(l)}$.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 25
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: Graph Neural Networks; Passing messages between parts of the graph
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-25
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-061
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-tasks
+    question: |
+      Given a protein–protein interaction network, a biologist wants to predict which pairs of
+      proteins interact but have not yet been tested. Which type of GNN task is this?
+    options:
+      - text: Link prediction
+        correct: true
+      - text: Node classification
+        why: Node classification labels single proteins, not pairs.
+      - text: Graph classification
+        why: There is one network; nothing is labelled per whole graph.
+      - text: Graph generation
+        why: The task scores missing edges in an existing graph rather than creating new graphs.
+    explanation: |
+      Node tasks label each node, link tasks score the existence or likelihood of an edge between
+      two nodes, and graph tasks label whole graphs [^1]. Predicting untested interactions is
+      predicting missing edges [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 26
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: What types of problems have graph structured data? (Edge-level task)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-26
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-062
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-tasks
+      - mlp
+    question: |
+      To label users of a social network as influencers or regular users, why can a GNN beat an
+      MLP that sees only each user's own features?
+    options:
+      - text: Influencers tend to link to influencers, and it uses neighbour features
+        correct: true
+      - text: The GNN has more parameters per node than the MLP, so it fits the labels better
+        why: GNN weights are shared by all nodes; the gain comes from using the graph, not from extra parameters.
+      - text: The GNN copies the true labels of the neighbours into its input at test time
+        why: Labels are targets, not inputs; the GNN aggregates features of neighbours.
+      - text: The MLP cannot represent a binary label, while a GNN can
+        why: An MLP with a sigmoid output handles binary classification easily.
+    explanation: |
+      In node prediction each node is a data point, but nodes are not independent: connected
+      users tend to be alike. Aggregating neighbour features lets the GNN exploit this, which a
+      per-node model cannot [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 27
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: What types of problems have graph structured data? (Node-level task, Zachary's karate club)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-27
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-063
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-tasks
+    question: |
+      To train a link predictor on a friendship graph, the existing friendships are the positive
+      examples. Where do the **negative** examples usually come from?
+    options:
+      - text: Randomly drawn pairs of users who are not friends
+        correct: true
+      - text: The existing friendships with their direction reversed
+        why: In an undirected graph a reversed friendship is the same edge, so it is still positive.
+      - text: Users with no friends at all, each used as one example
+        why: Link prediction examples are node **pairs**, not single nodes.
+      - text: Random copies of the positive pairs with label 0
+        why: Giving the same pair both labels would make the task contradictory.
+    explanation: |
+      In link prediction each node pair is a data point labelled 1 if an edge exists and 0
+      otherwise. Because non-edges vastly outnumber edges, a sample of non-connected pairs is
+      drawn as negatives (negative sampling) [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 28
+      - title: Kipf & Welling (2016), Variational Graph Auto-Encoders
+        url: https://arxiv.org/abs/1611.07308
+        locator: Experiments on link prediction (randomly sampled pairs of unconnected nodes as non-edges)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-28
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-064
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-tasks
+    question: |
+      A small undirected friendship graph has 6 users and 5 friendships. For link prediction,
+      every unordered pair of users who are **not** friends is a candidate negative example. How
+      many candidate negative pairs are there?
+    answer:
+      numeric: 10
+      tolerance: 0
+      model: $\binom{6}{2} - 5 = 15 - 5 = 10$
+    explanation: |
+      Link prediction treats node pairs as data points: existing edges are positives and
+      non-connected pairs are negatives [^1]. Six users form $\binom{6}{2} = 15$ unordered pairs,
+      5 of which are friendships, leaving 10 non-edges. In large sparse graphs the non-edges grow
+      roughly like $N^2/2$, so only a random sample is used; PyTorch Geometric's
+      `RandomLinkSplit`, for example, draws as many negative pairs as positive edges by
+      default [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 28
+      - title: 'PyTorch Geometric documentation: RandomLinkSplit'
+        url: https://pytorch-geometric.readthedocs.io/en/2.8.1/generated/torch_geometric.transforms.RandomLinkSplit.html
+        locator: Parameters (add_negative_train_samples, neg_sampling_ratio)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-28b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-065
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-classification
+    question: |
+      True or false: to train a GNN that classifies molecules as toxic or non-toxic, every
+      molecule in the dataset must have the same number of atoms, because each adjacency matrix
+      must have the same $N \times N$ shape.
+    options:
+      - text: 'True'
+        why: Each molecule keeps its own $A$ and $X$; shared weights and a readout handle any size.
+      - text: 'False'
+        correct: true
+    explanation: |
+      In graph prediction each molecule is one data point with its own node feature matrix and
+      adjacency matrix, of whatever size [^1]. The layers share weights across nodes, and a
+      permutation-invariant readout (sum, mean, max) turns any number of node embeddings into a
+      fixed-size graph vector [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 29
+      - title: 'Wikipedia: Graph neural network'
+        url: https://en.wikipedia.org/wiki/Graph_neural_network#Architecture
+        locator: Architecture (global pooling / readout layer)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-29
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-066
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-tasks
+    question: |
+      In which kind of GNN task is the input a **collection of separate graphs**, each one a
+      training example with a single label?
+    options:
+      - text: Graph prediction, e.g. classifying molecules by toxicity
+        correct: true
+      - text: Node prediction, e.g. labelling users of one social network
+        why: Node prediction uses one graph and outputs a label per node.
+      - text: Link prediction, e.g. suggesting new friendships in one network
+        why: Link prediction also works within one graph and scores node pairs.
+      - text: Node regression, e.g. estimating the age of each user
+        why: Node regression is still per-node on one graph, only with a numeric target.
+    explanation: |
+      Node and link prediction take a single graph (its node features and adjacency matrix) and
+      output a label per node or a probability per node pair. Graph prediction takes many graphs,
+      each a data point, and outputs one label per graph [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 30
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: What types of problems have graph structured data? (Graph-level task)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-30
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-067
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - training
+    question: |
+      One GNN training iteration has four stages: forward pass, loss calculation,
+      backpropagation and optimization. Which stage actually **changes** the weights?
+    options:
+      - text: Optimization (Adam step)
+        correct: true
+      - text: Backpropagation
+        why: Backpropagation only computes the gradients; it does not apply them.
+      - text: Loss calculation
+        why: The loss measures the error; it changes nothing by itself.
+      - text: The forward pass
+        why: The forward pass uses the current weights to make predictions.
+    explanation: |
+      The forward pass aggregates and transforms node features to make predictions, the loss
+      (e.g. cross-entropy) measures the error, backpropagation derives how the loss changes with
+      each weight, and the optimizer uses those gradients to update the weights
+      [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 31
+      - source: d2l
+        locator: Sec. 4.3 Backpropagation
+        url: https://d2l.ai/chapter_multilayer-perceptrons/backprop.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-31
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-068
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - sparse-matrix
+      - complexity
+    question: |
+      A social graph has $10^6$ users, each with about 100 friends. Why is it stored as an
+      **edge list** rather than as a dense adjacency matrix?
+    options:
+      - text: Dense $A$ has $10^{12}$ entries; the edge list has about $10^8$ pairs
+        correct: true
+      - text: An edge list keeps the graph symmetric, while a dense matrix cannot
+        why: A dense matrix represents undirected graphs fine ($A = A^\top$); the problem is size.
+      - text: Edge lists allow node features, while adjacency matrices cannot be combined with $X$
+        why: Both store only structure; node features live in $X$ either way.
+      - text: GNN layers cannot multiply by a matrix, so they need a list
+        why: Matrix form ($\tilde A X$) is standard; the dense matrix is simply too large here.
+    explanation: |
+      A graph's structure can be given as an adjacency matrix or as an edge list [^1]. A dense
+      matrix needs $N^2 = 10^{12}$ entries, almost all zero, whereas listing the roughly
+      $10^6 \times 100 = 10^8$ directed pairs takes memory proportional to the number of edges [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 32
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: The challenges of using graphs in machine learning (adjacency lists)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-32
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-069
+    type: true_false
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-tasks
+    question: |
+      True or false: in node classification on one social network, the whole network (user
+      features plus friendships) is the input, and the output is one label per user.
+    options:
+      - text: 'True'
+        correct: true
+      - text: 'False'
+        why: The model reads the full graph and emits a prediction for every node, e.g. influencer or regular user.
+    explanation: |
+      In a node-level task a single graph is fed to the GNN, with node features and the
+      friendship structure, and it outputs one prediction per node [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slides 32–33
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: What types of problems have graph structured data? (Node-level task)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-33
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-070
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - adjacency-matrix
+      - self-loops
+    question: |
+      Four users form the friendship path $v_1 - v_2 - v_3 - v_4$. A GNN uses the adjacency
+      matrix with self-loops, $\tilde A = A + I$. What is the row of $\tilde A$ for $v_2$?
+    options:
+      - text: $(1, 1, 1, 0)$
+        correct: true
+      - text: $(1, 0, 1, 0)$
+        why: This is the row of $A$; the self-loop adds a 1 at position 2.
+      - text: $(0, 1, 0, 0)$
+        why: This keeps only the self-loop and drops the two friends.
+      - text: $(1, 1, 1, 1)$
+        why: $v_2$ is not linked to $v_4$; they are two hops apart.
+    explanation: |
+      $v_2$ is friends with $v_1$ and $v_3$, so row 2 of $A$ is $(1, 0, 1, 0)$; adding the
+      identity puts a 1 on the diagonal, giving $(1, 1, 1, 0)$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 34 (worked example, re-asked with a new graph)
+      - title: Kipf & Welling (2017), Semi-Supervised Classification with Graph Convolutional Networks
+        url: https://arxiv.org/abs/1609.02907
+        locator: Sec. 2 Fast Approximate Convolutions on Graphs ($\tilde A = A + I_N$)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-34
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-071
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - message-passing
+      - hand-computation
+    question: |
+      Four users form the path $v_1 - v_2 - v_3 - v_4$ and have scalar engagement scores
+      $X = (3, 1, 2, 5)^\top$. A GNN aggregates with self-loops: $M = \tilde A X$ with
+      $\tilde A = A + I$. What is the aggregated message $m_3$ of $v_3$?
+    answer:
+      numeric: 8
+      tolerance: 0
+      model: $m_3 = x_2 + x_3 + x_4 = 1 + 2 + 5 = 8$
+    explanation: |
+      With self-loops, each node sums its own feature and its neighbours' [^1][^2]. $v_3$ is
+      linked to $v_2$ and $v_4$, so $m_3 = 1 + 2 + 5 = 8$. The full vector is
+      $M = (4, 6, 8, 7)^\top$.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 35 (worked example, re-asked with new numbers)
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: Into the Weeds, Graph convolutions as matrix multiplications
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-35
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-072
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - aggregation
+      - normalisation
+      - hand-computation
+    question: |
+      Four users form the path $v_1 - v_2 - v_3 - v_4$ with scalar features
+      $X = (3, 1, 2, 5)^\top$. Instead of a sum, the GNN uses **mean** aggregation over each
+      node's neighbours including itself, $M = \tilde D^{-1}\tilde A X$, where $\tilde A = A + I$
+      and $\tilde D$ is the diagonal degree matrix of $\tilde A$. What is $m_4$?
+    answer:
+      numeric: 3.5
+      tolerance: 0.001
+      model: $m_4 = (x_3 + x_4)/2 = (2 + 5)/2 = 3.5$
+    explanation: |
+      Mean aggregation divides the sum over the closed neighbourhood by its size [^1]. $v_4$
+      has one neighbour ($v_3$) plus itself, so $\tilde D_{44} = 2$ and
+      $m_4 = (2 + 5)/2 = 3.5$. Row-normalising by $\tilde D^{-1}$ keeps high-degree nodes from
+      getting larger values just because they have more neighbours; the mean suits neighbourhoods
+      of varying size [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slides 20 and 35
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks, Distill
+        url: https://distill.pub/2021/gnn-intro/
+        locator: Into the Weeds, Comparing aggregation operations
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-35b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-073
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - hand-computation
+    question: |
+      In a one-layer GNN on four nodes, the aggregated messages are $M = (4, 6, 8, 7)^\top$
+      (one scalar per node). The transformation is $H = \mathrm{ReLU}(0.5\,M - 2.5)$. Which
+      node's embedding becomes exactly 0?
+    options:
+      - text: $v_1$
+        correct: true
+      - text: $v_2$
+        why: $0.5 \cdot 6 - 2.5 = 0.5 > 0$, so ReLU keeps it.
+      - text: $v_3$
+        why: $0.5 \cdot 8 - 2.5 = 1.5 > 0$.
+      - text: $v_4$
+        why: $0.5 \cdot 7 - 2.5 = 1.0 > 0$.
+    explanation: |
+      The transformation applies the weight and bias, then the activation [^1]. Pre-activations:
+      $(-0.5, 0.5, 1.5, 1.0)$. ReLU sets the negative one to 0, so $H = (0, 0.5, 1.5, 1.0)^\top$
+      and only $v_1$ is zeroed [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 36 (worked example, re-asked with new numbers)
+      - source: d2l
+        locator: Sec. 4.1.4 Activation Functions (ReLU and Leaky ReLU)
+        url: https://d2l.ai/chapter_multilayer-perceptrons/mlp.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-36
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-074
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - hand-computation
+    question: |
+      A GNN's hidden embedding of node $v_4$ is $h_4 = 1.0$. The output layer predicts the
+      probability that a user is an influencer as $\hat y_i = \sigma(w_{out}\,h_i + b_{out})$
+      with $w_{out} = 2$, $b_{out} = -1.5$ and $\sigma$ the logistic sigmoid. What is
+      $\hat y_4$? Give three decimals.
+    answer:
+      numeric: 0.622
+      tolerance: 0.002
+      model: $\sigma(2 \cdot 1.0 - 1.5) = \sigma(0.5) = 1/(1 + e^{-0.5}) \approx 0.622$
+    explanation: |
+      The output head is a logistic unit on the final embedding [^1]:
+      $z = 2 \cdot 1.0 - 1.5 = 0.5$ and $\sigma(0.5) = 1/(1 + e^{-0.5}) \approx 0.622$ [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 37 (worked example, re-asked with new numbers)
+      - title: 'Wikipedia: Cross-entropy'
+        url: https://en.wikipedia.org/wiki/Cross-entropy
+        locator: Cross-entropy loss function and logistic regression (logistic function)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-37
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-075
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - hand-computation
+    question: |
+      A GNN outputs influencer probabilities $\hat y = (0.182, 0.378, 0.818, 0.622)$ for users
+      $v_1, \dots, v_4$, whose true labels are $y = (0, 1, 1, 0)$. With a threshold of 0.5,
+      which users are **misclassified**? Select all that apply.
+    options:
+      - text: $v_1$
+        why: $0.182 < 0.5$ predicts 0, which matches $y_1 = 0$.
+      - text: $v_2$
+        correct: true
+      - text: $v_3$
+        why: $0.818 \ge 0.5$ predicts 1, which matches $y_3 = 1$.
+      - text: $v_4$
+        correct: true
+    explanation: |
+      Thresholding at 0.5 gives predictions $(0, 0, 1, 1)$ [^1]. $v_2$ is an influencer
+      predicted as regular ($0.378 < 0.5$), and $v_4$ is a regular user predicted as influencer
+      ($0.622 \ge 0.5$). The loss will push these two probabilities toward their labels during
+      training [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 37 (worked example, re-asked with new numbers)
+      - title: 'Wikipedia: Cross-entropy'
+        url: https://en.wikipedia.org/wiki/Cross-entropy
+        locator: Cross-entropy loss function and logistic regression
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-37b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-076
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - hand-computation
+      - training
+    question: |
+      Four nodes have predicted probabilities $\hat y = (0.182, 0.378, 0.818, 0.622)$ and
+      labels $y = (0, 1, 1, 0)$. What is the mean binary cross-entropy
+      $\mathcal L = -\frac{1}{N}\sum_i \big[y_i \ln \hat y_i + (1 - y_i)\ln(1 - \hat y_i)\big]$,
+      with natural logarithms? Give three decimals.
+    answer:
+      numeric: 0.587
+      tolerance: 0.003
+      model: $\tfrac14\big[-\ln 0.818 - \ln 0.378 - \ln 0.818 - \ln 0.378\big] \approx \tfrac14(0.201 + 0.973 + 0.201 + 0.973) \approx 0.587$
+    explanation: |
+      Each node contributes $-\ln$ of the probability given to its true class [^1][^2]:
+      $v_1$: $-\ln(1 - 0.182) = 0.201$; $v_2$: $-\ln 0.378 = 0.973$; $v_3$: $-\ln 0.818 = 0.201$;
+      $v_4$: $-\ln(1 - 0.622) = 0.973$. The mean is $2.347/4 \approx 0.587$ (0.588 with unrounded probabilities); the two misclassified
+      nodes contribute most of it.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 38 (worked example, re-asked with new numbers)
+      - title: 'Wikipedia: Cross-entropy'
+        url: https://en.wikipedia.org/wiki/Cross-entropy
+        locator: Cross-entropy loss function and logistic regression
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-38
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-077
+    type: short_answer
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-l08
+      - hand-computation
+      - training
+    question: |
+      A one-layer GNN on four nodes has aggregated messages $m = (4, 6, 8, 7)$, scalar weight
+      $W = 0.5$ and bias $b = -2.5$, so $h_i = \mathrm{ReLU}(W m_i + b) = (0, 0.5, 1.5, 1.0)$.
+      The output is $\hat y_i = \sigma(2 h_i - 1.5) = (0.182, 0.378, 0.818, 0.622)$, the labels
+      are $y = (0, 1, 1, 0)$, and the loss is the mean binary cross-entropy over the $N = 4$
+      nodes, for which $\partial \mathcal L / \partial z_i = (\hat y_i - y_i)/N$ with
+      $z_i = 2 h_i - 1.5$. What is $\partial \mathcal L / \partial W$? Give three decimals.
+    answer:
+      numeric: -0.418
+      tolerance: 0.005
+      model: $\sum_i \frac{\hat y_i - y_i}{4} \cdot 2 \cdot \mathbb 1[W m_i + b > 0] \cdot m_i = 0 - 1.868 - 0.730 + 2.179 \approx -0.418$
+    explanation: |
+      By the chain rule, $\frac{\partial \mathcal L}{\partial W} = \sum_i \frac{\partial \mathcal L}{\partial z_i}\,\frac{\partial z_i}{\partial h_i}\,\frac{\partial h_i}{\partial W}$
+      with $\partial z_i/\partial h_i = 2$ and $\partial h_i/\partial W = m_i$ where the ReLU is
+      active, 0 otherwise [^1][^2]. $v_1$ (pre-activation $-0.5$) contributes 0;
+      $v_2$: $\frac{-0.622}{4} \cdot 2 \cdot 6 \approx -1.868$; $v_3$: $\frac{-0.182}{4} \cdot 2 \cdot 8 \approx -0.730$;
+      $v_4$: $\frac{0.622}{4} \cdot 2 \cdot 7 \approx 2.179$. Sum $\approx -0.418$, so gradient
+      descent with $\eta = 0.1$ would raise $W$ to about $0.542$.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 38 (worked example, re-asked with new numbers)
+      - source: d2l
+        locator: Sec. 4.3 Backpropagation
+        url: https://d2l.ai/chapter_multilayer-perceptrons/backprop.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-38b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-078
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - training
+    question: |
+      In a one-layer GNN with $h_i = \mathrm{ReLU}(W m_i + b)$, node $v_1$ has pre-activation
+      $W m_1 + b = -0.5$ while its prediction is wrong. How much does $v_1$'s loss term
+      contribute to $\partial \mathcal L / \partial W$ in this step?
+    options:
+      - text: Nothing, since ReLU's slope is 0 for a negative input
+        correct: true
+      - text: The most of all nodes, because its prediction is wrong
+        why: A large output error is multiplied by the ReLU slope, which is 0 here.
+      - text: Exactly $m_1$, the aggregated message of $v_1$
+        why: $m_1$ is multiplied by the upstream gradient and the ReLU slope, which is 0.
+      - text: A negative amount equal to the pre-activation $-0.5$
+        why: The pre-activation value is not a gradient term; the factor that matters is the slope 0.
+    explanation: |
+      The gradient flows back through $\partial \hat y/\partial h$ and $\partial h/\partial W$
+      [^1]. For ReLU, $\partial h_1/\partial(W m_1 + b) = 0$ when the input is negative, so the
+      whole product for $v_1$ is 0 in this step, however large its error [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 38
+      - source: d2l
+        locator: Sec. 4.1.4 Activation Functions (ReLU derivative is 0 for negative inputs)
+        url: https://d2l.ai/chapter_multilayer-perceptrons/mlp.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-38c
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-079
+    type: single
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-tasks
+      - training
+    question: |
+      You split the edges of a citation graph into train and test sets for link prediction.
+      Why must the test edges be **removed** from the graph the GNN uses for message passing
+      during training?
+    options:
+      - text: Otherwise the endpoints pass messages over the edge being predicted
+        correct: true
+      - text: Otherwise the adjacency matrix no longer fits in GPU memory
+        why: A few held-out edges barely change the memory needed.
+      - text: Otherwise the graph becomes directed and $A$ loses its symmetry
+        why: Keeping or removing undirected edges does not change the symmetry of $A$.
+      - text: Otherwise the number of trainable parameters grows with the test set
+        why: Parameters depend on feature sizes, not on which edges are present.
+    explanation: |
+      Connected nodes share information through message passing, so a naive split leaks: if a
+      test edge stays in the graph, the embeddings of its endpoints are computed using that edge,
+      and the model can "see" the answer. Splits must be made at the level of the task (node,
+      edge or graph) to avoid leakage through neighbours [^1]. Graph auto-encoders are therefore
+      trained on a copy of the graph with the validation and test links removed [^2], and
+      PyTorch Geometric's `RandomLinkSplit` keeps validation and test edges out of the training
+      graph [^3].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 39
+      - title: Kipf & Welling (2016), Variational Graph Auto-Encoders
+        url: https://arxiv.org/abs/1611.07308
+        locator: Experiments on link prediction (trained on the graph with held-out links removed)
+      - title: 'PyTorch Geometric documentation: RandomLinkSplit'
+        url: https://pytorch-geometric.readthedocs.io/en/2.8.1/generated/torch_geometric.transforms.RandomLinkSplit.html
+        locator: Description (training split excludes validation and test edges)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-39
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-080
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - training
+    question: Which of these are sensible practices when training a GNN? Select all that apply.
+    options:
+      - text: Use dropout and weight decay against overfitting
+        correct: true
+      - text: Stop training when the validation loss stops improving
+        correct: true
+      - text: Initialise every weight to exactly zero for stability
+        why: All-zero weights give every hidden unit the same gradient, so they never become different; use small random (e.g. Glorot) values.
+      - text: Use Adam with a learning rate around 1 to converge faster
+        why: Typical Adam learning rates for GNNs are around $10^{-3}$ to $10^{-4}$; a rate near 1 usually diverges.
+    explanation: |
+      Recommended defaults include small random (Xavier/Glorot) initialisation, Adam with a
+      learning rate of about $10^{-3}$–$10^{-4}$, dropout and weight decay as regularisers, and
+      early stopping on the validation loss [^1]. Kipf and Welling's GCN, for example, trains
+      with Adam (learning rate 0.01), dropout, L2 regularisation and early stopping [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 39
+      - title: Kipf & Welling (2017), Semi-Supervised Classification with Graph Convolutional Networks
+        url: https://arxiv.org/abs/1609.02907
+        locator: Sec. 5.2 Experimental Set-Up
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-39b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-081
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-tasks
+    question: Which pair of metrics is typically reported for a **link prediction** task?
+    options:
+      - text: ROC-AUC and average precision
+        correct: true
+      - text: Mean absolute error and mean squared error
+        why: These suit regression targets, e.g. predicting a molecule's numeric property.
+      - text: BLEU and perplexity
+        why: These are text-generation metrics.
+      - text: Intersection over union and pixel accuracy
+        why: These are image-segmentation metrics.
+    explanation: |
+      Link prediction ranks candidate node pairs by score, with far more negative than positive
+      pairs, so threshold-free ranking metrics such as ROC-AUC and average precision are used.
+      Node tasks typically use accuracy or micro/macro-F1, and graph tasks accuracy, ROC-AUC or
+      MAE/MSE depending on the target [^1]. Graph auto-encoders, for example, are evaluated on
+      held-out edges and sampled non-edges with ROC-AUC and average precision [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 40
+      - title: Kipf & Welling (2016), Variational Graph Auto-Encoders
+        url: https://arxiv.org/abs/1611.07308
+        locator: Experiments on link prediction (AUC and AP, Table 1)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-40
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-082
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - normalisation
+      - renormalization-trick
+    question: |
+      A GCN multiplies by $\hat A = \tilde D^{-1/2}(A + I)\tilde D^{-1/2}$ in every layer, where
+      $\tilde D$ is the degree matrix of $A + I$. For full-graph training on a fixed graph, why can
+      $\hat A$ be computed **once** before training?
+    options:
+      - text: It uses only the graph structure, which stays fixed
+        correct: true
+      - text: It depends on the weights, which are frozen after the first epoch
+        why: $\hat A$ contains no learned weights at all, and the weights keep changing.
+      - text: It is the identity matrix after normalisation, so nothing needs storing
+        why: $\hat A$ has non-zero off-diagonal entries for every edge.
+      - text: It depends on the node features, which are normalised once at the start
+        why: $\hat A$ is built from $A$ and degrees only, not from $X$.
+    explanation: |
+      The normalised adjacency is a function of $A$ alone, so recomputing degrees every epoch
+      would waste time; it is precomputed and stored as a sparse matrix [^1][^2]. Note: the
+      degree matrix must be that of $A + I$ ($\tilde D$), not of $A$.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slides 40–41
+      - title: Kipf & Welling (2017), Semi-Supervised Classification with Graph Convolutional Networks
+        url: https://arxiv.org/abs/1609.02907
+        locator: Sec. 3.1 Example (preprocessing step $\hat A$)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-40b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-083
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - sparse-matrix
+      - complexity
+    question: |
+      An undirected graph without self-loops has $N = 100{,}000$ nodes, and every node has
+      exactly 10 neighbours. A GCN precomputes $\hat A = \tilde D^{-1/2}(A + I)\tilde D^{-1/2}$,
+      where $\tilde D$ is the degree matrix of $A + I$, and stores it as a sparse matrix.
+      Multiplying a matrix by one feature column costs one multiply-add per stored non-zero
+      entry; a dense product touches all $N^2$ entries. How many times fewer multiply-adds does
+      the sparse product $\hat A x$ need than the dense one? Round to a whole number.
+    answer:
+      numeric: 9091
+      tolerance: 1
+      hint: a whole number
+      model: $\mathrm{nnz}(\hat A) = 10N + N = 1.1 \times 10^6$; $10^{10} / (1.1 \times 10^6) \approx 9091$
+    explanation: |
+      Each node's row of $A$ holds its 10 neighbours, so $A$ has $10N = 10^6$ non-zeros (every
+      undirected edge is stored in both directions). The self-loops add $N = 10^5$ diagonal
+      entries, and the degree normalisation changes values but not the sparsity pattern [^1][^2].
+      A sparse product therefore costs $1.1 \times 10^6$ multiply-adds against $N^2 = 10^{10}$
+      for the dense one, a ratio of about 9091; the sparse cost grows with the number of edges,
+      not with $N^2$ [^2]. Note that the self-loops make the product slightly more expensive:
+      slide 41 lists them in its efficiency table, but their benefit is keeping each node's own
+      information, not speed.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slides 40–41
+      - title: Kipf & Welling (2017), Semi-Supervised Classification with Graph Convolutional Networks
+        url: https://arxiv.org/abs/1609.02907
+        locator: Abstract (scales linearly in the number of edges); Sec. 2.2 Layer-Wise Linear Model (renormalization trick, sparse product after Eq. 8)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-41
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-084
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - self-loops
+      - normalisation
+    question: |
+      A graph contains an isolated node $v$ (no edges) with feature vector $x_v$. A GCN layer
+      first computes $\hat A X$ with $\hat A = \tilde D^{-1/2}(A + I)\tilde D^{-1/2}$, where
+      $\tilde D$ is the diagonal degree matrix of $A + I$. What is row $v$ of $\hat A X$?
+    options:
+      - text: $x_v$ itself, since $v$'s only neighbour is $v$, with degree 1
+        correct: true
+      - text: The zero vector, since $v$ has no neighbours to aggregate
+        why: That is row $v$ of $AX$ without self-loops; with $A + I$, node $v$ gets weight $1/\sqrt{1 \cdot 1} = 1$ on itself.
+      - text: Undefined, since the normalisation divides by a zero degree
+        why: That happens with $D^{-1/2}$ of $A$ alone; with the self-loop every degree in $\tilde D$ is at least 1.
+      - text: The mean of all node features, since $v$ links to no one
+        why: An isolated node is linked to no other node, so no other row of $X$ enters row $v$.
+    explanation: |
+      With the self-loop, row $v$ of $A + I$ has a single 1, on the diagonal, so
+      $\tilde D_{vv} = 1$ and $\hat A_{vv} = 1/\sqrt{1 \cdot 1} = 1$; row $v$ of $\hat A X$ is
+      just $x_v$ [^1][^2]. Without self-loops row $v$ of $A$ is all zeros: the node would lose
+      its own features, and $D^{-1/2}$ would require dividing by a zero degree. Keeping each
+      node's own information and well-scaled propagation is what self-loops are for; slide 41
+      lists them in an efficiency table, but they add $N$ non-zeros and so cost slightly more
+      compute, not less.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slides 39 and 41
+      - title: Kipf & Welling (2017), Semi-Supervised Classification with Graph Convolutional Networks
+        url: https://arxiv.org/abs/1609.02907
+        locator: Sec. 2.2 Layer-Wise Linear Model (renormalization trick, $\tilde A = A + I_N$, $\tilde D_{ii} = \sum_j \tilde A_{ij}$)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-41b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-085
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-tasks
+    question: |
+      A security team builds a graph whose nodes are hosts and whose edges are network
+      connections, and wants to flag suspicious connections. At which level does the GNN make
+      its predictions?
+    options:
+      - text: Edge level
+        correct: true
+      - text: Node level
+        why: Flagging a host would be node-level; here each connection (edge) is judged.
+      - text: Graph level
+        why: One label for the whole network cannot say which connection is suspicious.
+      - text: Readout level
+        why: Readout is a pooling step for graph-level tasks, not a prediction level.
+    explanation: |
+      Anomaly detection in computer networks, such as spotting suspicious connections, is a
+      cybersecurity application of GNNs [^1][^2]; judging individual connections means scoring
+      edges.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 43
+      - title: 'Wikipedia: Graph neural network'
+        url: https://en.wikipedia.org/wiki/Graph_neural_network#Applications
+        locator: Applications, Cyber security (anomaly detection in computer networks)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-43
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-086
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graphsage
+      - aggregation
+      - permutation-invariance
+    question: |
+      Besides mean and max-pooling aggregators, GraphSAGE offers an **LSTM** aggregator. An LSTM
+      reads its inputs as an ordered sequence, but a node's neighbours have no natural order.
+      How do the GraphSAGE authors apply the LSTM to a neighbourhood?
+    options:
+      - text: They feed it the sampled neighbours in a random order
+        correct: true
+      - text: They sort the neighbours by node ID before the LSTM
+        why: Node IDs are arbitrary labels, so the output would still change when the graph is renumbered.
+      - text: They order the neighbours by degree, highest first
+        why: Nodes with equal degree still have no defined order, and the paper does not do this; it uses random permutations.
+      - text: They replace the recurrence by a sum over neighbours
+        why: Then it would no longer be an LSTM; the paper keeps the LSTM and only changes the input order.
+    explanation: |
+      GraphSAGE samples a fixed-size set of neighbours and aggregates them with a mean, an LSTM
+      or a pooling aggregator (a fully connected layer followed by element-wise max) [^1][^2].
+      The authors note that an LSTM is not permutation-invariant because it processes its inputs
+      sequentially, and adapt it to an unordered set by running it on a random permutation of
+      the node's neighbours [^2]. The pooling aggregator, by contrast, is symmetric by
+      construction.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 44
+      - title: Hamilton, Ying & Leskovec (2017), Inductive Representation Learning on Large Graphs
+        url: https://arxiv.org/abs/1706.02216
+        locator: Sec. 3.3 Aggregator Architectures (LSTM aggregator; Pooling aggregator)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-44
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-087
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - gin
+      - expressive-power
+    question: |
+      Which GNN architecture was designed to be as powerful as the Weisfeiler–Lehman graph
+      isomorphism test at telling graph structures apart, which makes it a strong choice for
+      graph classification?
+    options:
+      - text: GIN (Graph Isomorphism Network)
+        correct: true
+      - text: GCN (Graph Convolutional Network)
+        why: Xu et al. show that GCN-style aggregators cannot distinguish some simple structures.
+      - text: GraphSAGE with mean aggregation
+        why: Mean aggregation loses multiset sizes, so it is less expressive than the WL test.
+      - text: GAT (Graph Attention Network)
+        why: GAT learns neighbour weights, but its weighted averages are not injective on multisets.
+    explanation: |
+      Xu et al. analyse the expressive power of message-passing GNNs, show that popular variants
+      such as GCN and GraphSAGE fail to distinguish some simple graphs, and propose an architecture
+      provably as powerful as the WL test — GIN, which uses sum aggregation followed by an MLP
+      [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 44
+      - title: Xu, Hu, Leskovec & Jegelka (2019), How Powerful are Graph Neural Networks?
+        url: https://arxiv.org/abs/1810.00826
+        locator: Abstract
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-44b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-088
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l08
+      - attention
+    question: |
+      What sets **graph transformers** such as Graphormer apart from message-passing GNNs like
+      GCN?
+    options:
+      - text: Attention can span all node pairs, with graph structure injected through extra encodings
+        correct: true
+      - text: They drop node features and learn only from the adjacency matrix
+        why: Graph transformers use node features as their tokens.
+      - text: They replace attention with fixed degree-normalised averages
+        why: That describes GCN; transformers learn attention weights.
+      - text: They work only on sequences, so graphs are first linearised by a random walk
+        why: Graph transformers operate on the graph directly; structure enters via positional or structural encodings.
+    explanation: |
+      Plain self-attention treats the input as a complete graph and ignores the real edges, so
+      graph transformers add encodings of the graph's structure (positional or structural
+      encodings) to the Transformer. This combines global context with relational reasoning
+      [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 44
+      - title: Ying et al. (2021), Do Transformers Really Perform Bad for Graph Representation?
+        url: https://arxiv.org/abs/2106.05234
+        locator: Abstract (structural encodings in Graphormer)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-44c
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-089
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-basics
+    question: |
+      A payment company models accounts as nodes and transactions as edges. New transactions
+      arrive every second, and fraud must be detected as the graph changes. Which research
+      direction of GNNs addresses this setting most directly?
+    options:
+      - text: Dynamic and temporal GNNs
+        correct: true
+      - text: Graph foundation models
+        why: Large pretrained graph models target transfer across domains, not real-time change.
+      - text: Explainable GNNs
+        why: Explanations help trust a prediction but do not model a graph that evolves over time.
+      - text: Graph isomorphism testing
+        why: Deciding whether two graphs are identical is not about time-varying structure.
+    explanation: |
+      Dynamic and temporal GNNs aim to model graphs whose nodes and edges change over time, for
+      real-time learning in evolving systems; caching or incrementally updating embeddings is one
+      practical way to keep up with such graphs [^1]. Anomaly and fraud detection on network and
+      transaction graphs are listed among GNN applications [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slides 40 and 45
+      - title: 'Wikipedia: Graph neural network'
+        url: https://en.wikipedia.org/wiki/Graph_neural_network#Applications
+        locator: Applications, Cyber security (anomaly detection); Heterophilic Graph Learning (graph fraud/anomaly detection)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-45
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-090
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l08
+      - graph-basics
+    question: What is a **graph foundation model**?
+    options:
+      - text: A large GNN pretrained on many graphs, whose representations transfer to new domains
+        correct: true
+      - text: The adjacency matrix and feature matrix that form a graph's basic input
+        why: That is the graph representation, not a model.
+      - text: The first GNN ever published, on which later architectures are based
+        why: The term refers to large pretrained models, not to a historical model.
+      - text: A GNN trained from scratch for each new dataset with a fixed recipe
+        why: Training from scratch is the opposite of reusing a pretrained foundation model.
+    explanation: |
+      Like foundation models for text and images, graph foundation models are large GNNs (or
+      graph transformers) pretrained on broad graph data, so that their representations can be
+      adapted to many downstream graphs and tasks [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 8, slide 45
+      - title: Liu et al. (2023), Graph Foundation Models — Concepts, Opportunities and Challenges
+        url: https://arxiv.org/abs/2310.11829
+        locator: Abstract (models pre-trained on extensive graph data and adapted to various graph tasks)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-08/slide-45b
+    status: reviewed
+    reviewed_by: claude
