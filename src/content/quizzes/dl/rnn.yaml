@@ -6430,3 +6430,418 @@ questions:
       ref: exercise-07/q20-v2
     status: reviewed
     reviewed_by: claude
+  - id: rnn-185
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex09
+      - vanishing-gradients
+      - rnn
+    question: What is a major weakness of a plain (vanilla) RNN on long sequences?
+    options:
+      - text: It is unable to take numerical inputs of any kind
+        why: RNNs work on numeric vectors such as word embeddings.
+      - text: It always needs convolutional layers placed in front of it
+        why: A recurrent layer works on its own; convolutions are optional.
+      - text: It cannot be used for any classification task
+        why: Many-to-one RNNs classify whole sequences, for example sentiment.
+      - text: It has trouble keeping information over many time steps
+        correct: true
+    explanation: |
+      Information from early inputs must pass through every intermediate hidden state, and the backward signal is
+      a product of one Jacobian per step, which tends to shrink (or blow up). So distant dependencies are hard to
+      learn [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 9, question 9; Lecture 7, slides 7–8; Lecture 6, slide 29
+      - source: d2l
+        locator: Sec. 8.5.1 Vanishing and Exploding Gradients
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-09/q09
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-186
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex09
+      - ce6146-l06
+      - vanishing-gradients
+    question: |
+      A plain (vanilla) RNN language model reads text one word per step. Which prediction requires it to carry
+      information across the most time steps, and is therefore the one it most likely gets wrong?
+    options:
+      - text: Choosing "are" in "The keys to the old cabinet in the hall ___ lost"
+        correct: true
+      - text: Predicting "York" when the previous word is "New"
+        why: The deciding word is the one just before, a one-step dependency.
+      - text: Predicting "you" when the previous word is "Thank"
+        why: Again the cue is the previous word, which a plain RNN handles easily.
+      - text: Predicting "Kong" when the previous word is "Hong"
+        why: A one-step dependency; no information has to survive many updates.
+    explanation: |
+      The verb must agree with "keys" (plural), which comes 8 words before the gap, so that information has to survive
+      8 state updates. The gradient that would teach this passes back through the same chain and shrinks by roughly a
+      constant factor per step, so such long-range dependencies are hard for a plain RNN to learn [^1][^2]. The other
+      cases depend only on the previous word. Self-attention would link the gap and "keys" directly in one step.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 9, question 9; Lecture 7, slides 7–8; Lecture 6, slide 29
+      - source: d2l
+        locator: Sec. 8.5.1 Vanishing and Exploding Gradients
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-09/q09-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-187
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex10
+      - gradient-clipping
+      - exploding-gradients
+    question: When an RNN is trained, what is gradient clipping for?
+    options:
+      - text: Making the input sequences longer
+        why: Clipping acts on gradients; it does not change the data.
+      - text: Capping overly large gradients
+        correct: true
+      - text: Cutting the recurrent connections
+        why: The recurrence stays intact; only the gradient vector is rescaled.
+      - text: Driving all of the weights to zero
+        why: Clipping keeps the gradient's direction and only shortens it; it does not zero weights.
+    explanation: |
+      Backpropagation through many time steps can produce huge gradients, and one huge update can wreck training.
+      Clipping rescales the gradient whenever its norm exceeds a threshold, before the optimizer step [^1][^2]. It
+      counters exploding gradients but does nothing against vanishing ones.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 10, question 11; Lecture 6, slide 35; Lecture 7, slide 44
+      - source: d2l
+        locator: Sec. 8.4.3 Gradient Clipping
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-10/q11
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-188
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex10
+      - ce6146-l06
+      - gradient-clipping
+      - exploding-gradients
+    question: |
+      An RNN's gradient is $g = (4, 0.5)$ and the clipping threshold is 1. Clipping by value caps each entry to
+      $[-1, 1]$; clipping by norm rescales $g$ to length 1 whenever $\lVert g \rVert_2 > 1$. Which statement is true?
+    options:
+      - text: Value clipping gives $(1, 0.5)$, a new direction; norm clipping keeps the direction of $g$
+        correct: true
+      - text: Both give $(1, 0.5)$, since only the first entry exceeds the threshold
+        why: Norm clipping rescales the whole vector, giving $g / \lVert g \rVert \approx (0.992, 0.124)$.
+      - text: Norm clipping gives $(1, 0.5)$; value clipping gives about $(0.992, 0.124)$
+        why: Swapped — capping entries one by one gives $(1, 0.5)$, rescaling the whole vector gives $(0.992, 0.124)$.
+      - text: Neither changes $g$, because its second entry is below the threshold
+        why: The first entry (4) and the norm ($\approx 4.03$) both exceed 1, so both methods change $g$.
+    explanation: |
+      Norm clipping multiplies the whole vector by $1/\lVert g \rVert = 1/4.031$, giving $(0.992, 0.124)$: the update
+      is shorter but points the same way [^1][^2]. Value clipping cuts each entry on its own, giving $(1, 0.5)$, so the
+      ratio of the entries changes from 8 : 1 to 2 : 1 and the update direction changes [^3]. Both prevent a huge
+      exploding-gradient step; the global-norm version used in the lecture does it without changing the direction.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 10, question 11; Lecture 6, slide 35
+      - source: d2l
+        locator: Sec. 8.4.3 Gradient Clipping
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html
+      - title: PyTorch documentation, torch.nn.utils.clip_grad_value_ (parameter clip_value)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.utils.clip_grad_value_.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-10/q11-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-189
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex10
+      - truncated-bptt
+      - bptt
+    question: Why is truncated backpropagation through time used on long sequences?
+    options:
+      - text: Its backward pass spans a limited window
+        correct: true
+      - text: It removes the need for a loss function
+        why: A loss is still computed; truncation only limits how far its gradient travels back.
+      - text: It updates nothing but the final output layer
+        why: All recurrent and input weights are still updated, using the truncated gradients.
+      - text: It swaps the recurrent network for a CNN
+        why: The model stays recurrent; only the backward pass is cut.
+    explanation: |
+      Full BPTT unrolls the network over the whole sequence and stores every step, which costs much memory and
+      compute on long inputs. Truncated BPTT backpropagates over windows of at most $K$ steps, which makes training
+      feasible, at the price that very long dependencies are harder to learn [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 10, question 12; Lecture 6, slide 36
+      - source: d2l
+        locator: Sec. 8.5.2 Truncated Backpropagation Through Time
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-10/q12
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-190
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex10
+      - ce6146-l06
+      - truncated-bptt
+      - bptt
+    question: |
+      An RNN is trained on one long stream of 1,200 time steps. With full BPTT, the optimizer makes a single update
+      after backpropagating through all 1,200 steps. With truncated BPTT in windows of $K = 40$ steps, it updates the
+      parameters after each window. How many parameter updates does one pass over the stream give?
+    answer:
+      numeric: 30
+      tolerance: 0
+      model: $1200 / 40 = 30$ updates, each backpropagating through at most 40 steps.
+    explanation: |
+      Truncated BPTT cuts the stream into windows and stops the gradient at each window boundary [^1]. Each update
+      then needs to store and backpropagate through only the 40 steps of its window instead of all 1,200, and the
+      parameters are updated $1200/40 = 30$ times per pass instead of once [^2]. The price is that no gradient links
+      steps more than one window apart, so very long dependencies are harder to learn.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 10, question 12; Lecture 6, slide 36
+      - source: d2l
+        locator: Sec. 8.5.2 Truncated Backpropagation Through Time
+        url: https://d2l.ai/chapter_recurrent-neural-networks/bptt.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-10/q12-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-191
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex10
+      - gru
+      - gates
+    question: What does the reset gate of a GRU decide?
+    options:
+      - text: How many output classes the network will predict
+        why: The output size is set by the output layer, not by a gate.
+      - text: The learning rate used at each time step
+        why: Gates are activations inside the cell; the learning rate belongs to the optimizer.
+      - text: How much of $h_{t-1}$ enters the candidate state
+        correct: true
+      - text: How many examples the training dataset holds
+        why: Dataset size has nothing to do with gates.
+    explanation: |
+      In the candidate $\tilde h_t = \tanh(r_t \odot (W_{hh}h_{t-1} + b_{hh}) + W_{ih}x_t + b_{ih})$, the reset gate
+      $r_t$ scales the contribution of the previous state. Values near 0 suppress the past, so the candidate is
+      built mainly from the current input [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 10, question 13; Lecture 6, slides 53–54, 56
+      - source: d2l
+        locator: Sec. 12.1.3 Gated Recurrent Units
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-10/q13
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-192
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex10
+      - ce6146-l06
+      - gru
+      - gates
+    question: |
+      A GRU computes $\tilde h_t = \tanh(r_t \odot (W_{hh}h_{t-1} + b_{hh}) + W_{ih}x_t + b_{ih})$ and
+      $h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde h_t$. Which gate values turn it into a plain (vanilla) tanh RNN,
+      $h_t = \tanh(W_{hh}h_{t-1} + b_{hh} + W_{ih}x_t + b_{ih})$?
+    options:
+      - text: $r_t = 1$ and $z_t = 1$
+        correct: true
+      - text: $r_t = 0$ and $z_t = 1$
+        why: Then $h_t = \tanh(W_{ih}x_t + b_{ih})$ ignores $h_{t-1}$, so there is no recurrence at all.
+      - text: $r_t = 1$ and $z_t = 0$
+        why: Then $h_t = h_{t-1}$; the state is copied and the input is ignored.
+      - text: $r_t = 0$ and $z_t = 0$
+        why: With $z_t = 0$ the state is again copied unchanged, whatever the candidate is.
+    explanation: |
+      With $r_t = 1$ the full recurrent term enters the candidate, and with $z_t = 1$ the new state is the candidate
+      itself, so $h_t = \tanh(W_{hh}h_{t-1} + b_{hh} + W_{ih}x_t + b_{ih})$ — the vanilla RNN [^1][^2]. The gates let a
+      GRU move away from this case: a small $r_t$ suppresses the past inside the candidate, and a small $z_t$ keeps the
+      old state. (d2l writes the blend with $z_t$ and $1 - z_t$ swapped, so there $z_t = 0$ gives the plain RNN.)
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 10, question 13; Lecture 6, slides 54, 56
+      - source: d2l
+        locator: Sec. 12.1.3 Gated Recurrent Units
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-10/q13-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-193
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex10
+      - gru
+      - lstm
+    question: Which statement correctly contrasts a GRU with an LSTM?
+    options:
+      - text: The GRU keeps its own cell state and has three gates
+        why: That describes the LSTM (input, forget, output gates plus a cell state).
+      - text: The GRU has update and reset gates and no cell state
+        correct: true
+      - text: The LSTM is unable to process sequential inputs at all
+        why: Both are recurrent cells built for sequences.
+      - text: The GRU works without any hidden state
+        why: The GRU's hidden state is its only state; it serves as both memory and output.
+    explanation: |
+      An LSTM keeps a cell state $c_t$ next to $h_t$ and uses input, forget and output gates. A GRU merges the two
+      into one state $h_t$ and uses only an update and a reset gate, which makes the cell simpler while still
+      keeping information over time [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 10, question 14; Lecture 6, slides 53, 57
+      - source: d2l
+        locator: Sec. 12.1.3 Gated Recurrent Units
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-10/q14
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-194
+    type: single
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-ex10
+      - ce6146-l06
+      - gru
+      - lstm
+    question: |
+      A GRU and an LSTM both start from a zero state and run for many steps. Which statement about the range of their
+      recurrent memory ($h_t$ for the GRU, the cell state $c_t$ for the LSTM) is true?
+    options:
+      - text: Each entry of the GRU's $h_t$ stays in $[-1, 1]$; the LSTM's $c_t$ can exceed 1 in magnitude
+        correct: true
+      - text: Both stay in $[-1, 1]$, because all of their candidates pass through a tanh
+        why: The LSTM adds $i_t \odot \tilde c_t$ to $f_t \odot c_{t-1}$; with both gates near 1, $c_t$ keeps growing.
+      - text: The GRU's $h_t$ can grow without bound; the LSTM's $c_t$ stays in $[-1, 1]$
+        why: Reversed; the GRU's convex blend keeps its state bounded, while the LSTM's cell sum does not.
+      - text: Neither is bounded, because neither applies a tanh to its memory
+        why: The GRU's memory is a convex mix of values in $[-1, 1]$, so it stays in that range without a tanh.
+    explanation: |
+      The GRU update $h_t = (1 - z_t)h_{t-1} + z_t\tilde h_t$ is a convex mix of the old state and a tanh candidate, so
+      from a zero start every entry stays in $[-1, 1]$ [^2]. The LSTM's $c_t = f_t c_{t-1} + i_t \tilde c_t$ is not a
+      convex mix: with $f_t \approx i_t \approx 1$ it can add almost 1 per step, so after $t$ steps an entry can approach
+      $t$ in magnitude, which is why the LSTM squashes $c_t$ with tanh before its output gate [^1][^2]. This separate,
+      unbounded cell state is exactly what the GRU does not have.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 10, question 14; Lecture 6, slides 49, 53–54, 57
+      - source: d2l
+        locator: Sec. 12.1.3 Gated Recurrent Units; Sec. 12.1.6 Exercises, "Output squashing"
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-10/q14-v2
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-195
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-ex10
+      - bidirectional-rnn
+      - sequence-labeling
+    question: Why does a bidirectional RNN often label the words of a sentence better than a one-directional RNN?
+    options:
+      - text: It sees context on both sides
+        correct: true
+      - text: It always has fewer parameters to train
+        why: It runs two RNNs, so it usually has about twice as many parameters.
+      - text: It ignores the order of the words
+        why: Both directions process the words strictly in order, one forward and one backward.
+      - text: It can be trained without any labels
+        why: Sequence labeling with a BiRNN is still supervised.
+    explanation: |
+      One RNN reads the sentence left to right and another right to left; their states are concatenated, so the
+      label of each word can depend on words both before and after it [^1][^2]. This needs the whole sequence in
+      advance, so it does not suit strictly online prediction.
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 10, question 15; Lecture 6, slide 64
+      - source: d2l
+        locator: Sec. 12.1 Gated Recurrent Networks, exercise "Bidirectional leak"
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-10/q15
+    status: reviewed
+    reviewed_by: claude
+  - id: rnn-196
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-ex10
+      - ce6146-l06
+      - bidirectional-rnn
+    question: For which of these tasks is a bidirectional RNN NOT a suitable choice?
+    options:
+      - text: Tagging each word of a finished sentence with its part of speech
+        why: The whole sentence is available, so both directions can be computed.
+      - text: Suggesting the next word while a user is still typing
+        correct: true
+      - text: Recognizing named entities in archived news articles
+        why: The full text exists in advance, which is exactly the setting the lecture cites for BiRNNs.
+      - text: Classifying the sentiment of a complete product review
+        why: The review is complete, so a backward pass over it is possible.
+    explanation: |
+      The backward RNN starts from the end of the sequence, so a BiRNN needs the whole input before it can predict
+      [^1]. When predicting the next word, the following words do not exist yet — a model that used them in
+      training would be cheating and could not run the same way at test time [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Exercise 10, question 15; Lecture 6, slide 64
+      - source: d2l
+        locator: Sec. 12.1 Gated Recurrent Networks, exercise "Bidirectional leak"
+        url: https://d2l.ai/chapter_recurrent-modern/lstm.html
+    source:
+      id: ncu-intro-dl
+      ref: exercise-10/q15-v2
+    status: reviewed
+    reviewed_by: claude
