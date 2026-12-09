@@ -1,7 +1,7 @@
 /**
  * The owner's NCU course CE6146 *Introduction to Deep Learning*, for the exam-prep page
- * (src/pages/ce6146.astro). Questions written from its slides and in-class exercises (source
- * `ncu-intro-dl`) carry the tag `ce6146` plus one tag per lecture or exercise. Syllabus weeks
+ * (src/pages/ce6146.astro). Questions written from its slides, in-class exercises and past final
+ * exams (source `ncu-intro-dl`) carry the tag `ce6146` plus one tag per lecture, exercise or exam. Syllabus weeks
  * whose slides are not in the bank yet point at the bank topics that cover them: move a week to
  * COURSE_LECTURES when questions from its slides are added.
  */
@@ -55,6 +55,13 @@ export const COURSE_EXERCISES: readonly CourseUnit[] = [
   { label: msg("Exercise 8"), tag: "ce6146-ex08" },
   { label: msg("Exercise 9"), tag: "ce6146-ex09" },
   { label: msg("Exercise 10"), tag: "ce6146-ex10" },
+];
+
+/** Past final exams, newest first: every item paraphrased (or an equivalent bank question tagged). */
+export const COURSE_EXAMS: readonly CourseUnit[] = [
+  { label: msg("Final exam 114-1 (fall 2025)"), tag: "ce6146-final-1141" },
+  { label: msg("Final exam 113-1 (fall 2024)"), tag: "ce6146-final-1131" },
+  { label: msg("Final exam 112-1 (fall 2023)"), tag: "ce6146-final-1121" },
 ];
 
 export interface CourseWeek {

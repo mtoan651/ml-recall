@@ -328,8 +328,9 @@ are not ml-recall backups, or from a newer format, are rejected with a message.
 
 `/ce6146/` (`src/pages/ce6146.astro`, data in `src/lib/course.ts`): the owner's course
 *Introduction to Deep Learning* (NCU). Questions written from its slides and in-class exercises
-(source `ncu-intro-dl`) carry the tag `ce6146` plus `ce6146-l01`… per lecture and
-`ce6146-ex01`… per exercise. The page has a timed test and a mixed-test link over all of them,
+(source `ncu-intro-dl`) carry the tag `ce6146` plus `ce6146-l01`… per lecture,
+`ce6146-ex01`… per exercise and `ce6146-final-1121`… per past final exam (`COURSE_EXAMS`, shown
+first). The page has a timed test and a mixed-test link over all of them,
 one card per lecture and exercise (practice = the tag page, a tag test, a progress bar), and the
 later syllabus weeks mapped to bank topics (`COURSE_UPCOMING`, with notes and test links and a
 [topic preset](#mixed-tests) over them). When questions from a new lecture's slides are added,

@@ -3,26 +3,27 @@
 Active-recall quiz bank for AI/ML/DL: exam-style questions with LaTeX, cited explanations, timed
 mock exams and spaced repetition. Free static site on GitHub Pages.
 
-> **Status: v0.7.0 — 4063 questions, all reviewed, with CE6146 exam prep (every
-> content slide of Lectures 1–9 and every question of Exercises 1–10 covered, course questions
-> drawn more often in tests), spaced repetition, topic notes, search, offline use and a Vietnamese
-> interface; live at <https://mtoan651.github.io/ml-recall/>.**
+> **Status: v0.7.0 + unreleased — 4204 questions, all reviewed, with CE6146 exam prep (every
+> content slide of Lectures 1–9 and every item of Exercises 1–10 and three past final exams
+> covered, course questions drawn more often in tests), spaced repetition, topic notes, search,
+> offline use and a Vietnamese interface; live at <https://mtoan651.github.io/ml-recall/>.**
 > Next: CE6146 autoencoders and GANs once the course publishes them ([roadmap](docs/roadmap.md)).
 
 ## What's inside
 
-- **4063 questions** across 10 domains — 985 imported from open-licensed quiz sets, 1226 adapted
+- **4204 questions** across 10 domains — 985 imported from open-licensed quiz sets, 1226 adapted
   from open-licensed exercises, courses, books and code (d2l, OpenIntro, Hands-On ML notebooks, Gutmann, Deep Learning Interviews,
   UBC, Neuromatch, Kaggle Learn, forall x, LLMs-from-scratch, Tensor Puzzles, …), 374 adapted
-  from non-commercial course material (MIT OpenCourseWare, NPTEL), 1105 paraphrased from the
-  CE6146 course exercises and lectures, 373 original. All are reviewed: 56 by the owner and 4007
-  by Claude at the owner's request (shown as "AI-checked").
+  from non-commercial course material (MIT OpenCourseWare, NPTEL), 1246 paraphrased from the
+  CE6146 course exercises, lectures and past exams, 373 original. All are reviewed: 56 by the
+  owner and 4148 by Claude at the owner's request (shown as "AI-checked").
 - Four question types: `single`, `multiple` (select all), `true_false`, `short_answer`
   (auto-graded fill-in: a number, a word or phrase, or a gap-fill with several blanks).
 - **Timed tests** for every topic and tag: up to 20 random questions, one minute each, scored and
   explained at the end. **Mixed tests** draw 10–50 questions from any topics, tags and difficulties.
 - **CE6146 exam prep** (`/ce6146/`): every content slide of Lectures 1–9 and every in-class
-  exercise (1–10) has questions (plus a "twin" per exercise question), practised per lecture or as one
+  exercise (1–10) has questions (plus a "twin" per exercise question), and so does every item of
+  the past final exams 112-1, 113-1 and 114-1; practised per exam, lecture or exercise or as one
   test; tests draw these course questions 4× (or 16×) as often as others.
 - **Review** brings questions back with spaced repetition (FSRS): each one returns just before
   you would forget it, sooner after a wrong answer.
@@ -40,16 +41,16 @@ mock exams and spaced repetition. Free static site on GitHub Pages.
 | Domain | Topics | Questions | Reviewed |
 | --- | ---: | ---: | ---: |
 | Artificial Intelligence | 6 | 312 | 312 |
-| Mathematics for ML | 5 | 493 | 493 |
-| Machine Learning | 14 | 965 | 965 |
-| Deep Learning | 10 | 1275 | 1275 |
+| Mathematics for ML | 5 | 501 | 501 |
+| Machine Learning | 14 | 986 | 986 |
+| Deep Learning | 10 | 1366 | 1366 |
 | Computer Vision | 3 | 126 | 126 |
-| Natural Language Processing | 5 | 220 | 220 |
-| Generative Models | 3 | 106 | 106 |
+| Natural Language Processing | 5 | 222 | 222 |
+| Generative Models | 3 | 121 | 121 |
 | Large Language Models | 4 | 138 | 138 |
-| Reinforcement Learning | 3 | 170 | 170 |
+| Reinforcement Learning | 3 | 174 | 174 |
 | Practical Tools | 4 | 258 | 258 |
-| **Total** | | **4063** | **4063** |
+| **Total** | | **4204** | **4204** |
 
 Questions come from 56 external sources: importers for the Hugging Face LLM, Deep RL, AI Agents
 and Audio courses, Microsoft AI, ML and Data Science for Beginners, Google's ML Crash Course and

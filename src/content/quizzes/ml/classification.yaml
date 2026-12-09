@@ -1283,3 +1283,111 @@ questions:
       ref: exercise-01/q16-v2
     status: reviewed
     reviewed_by: claude
+  - id: classification-035
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1121
+      - class-imbalance
+    question: An image classifier is trained on data where one class is far rarer than the others. Which techniques help it handle the severe imbalance? Select all that apply.
+    options:
+      - text: Weighting the loss so that errors on rare classes cost more
+        correct: true
+      - text: Oversampling the rare class, e.g. with augmented copies of its images
+        correct: true
+      - text: Using focal loss to down-weight easy, well-classified examples
+        correct: true
+      - text: Judging models by per-class recall, F1 or PR-AUC
+        correct: true
+      - text: Choosing the model with the highest overall accuracy
+        why: Accuracy is dominated by the majority class; predicting it everywhere can already score very high.
+      - text: Dropping the rare class from the training set to simplify learning
+        why: The model then cannot recognize that class at all.
+    explanation: |
+      Imbalance can be attacked at the data level (resampling, augmentation), the loss level (class
+      weights, focal loss) and the evaluation level (metrics that do not hide the minority class) [^1].
+      Buda et al. found oversampling the most reliable remedy for CNNs and saw no overfitting from
+      it [^2].
+
+      **Model answer outline (Part 5, bonus):**
+      - Data level: oversample or augment the minority class; undersample the majority; collect more minority data.
+      - Loss level: class-weighted cross-entropy (weights inversely proportional to class frequency); focal loss.
+      - Model/training: transfer learning from a pretrained CNN; two-stage training (learn features, then rebalance the classifier); ensembles.
+      - Decision/evaluation: tune the threshold on validation data; report per-class recall, F1, PR-AUC or a confusion matrix instead of plain accuracy.
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1121, Part 5 (bonus); Lecture 1, slides 89–92
+      - title: Buda, Maki & Mazurowski (2018), A systematic study of the class imbalance problem in convolutional neural networks
+        url: https://arxiv.org/abs/1710.05381
+        locator: Abstract
+    source:
+      id: ncu-intro-dl
+      ref: final-1121/p5-a
+    status: reviewed
+    reviewed_by: claude
+  - id: classification-036
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1121
+      - class-imbalance
+      - class-weights
+    question: |
+      A defect-image dataset has 1,000 normal and 200 defective images ($n = 1200$, $K = 2$ classes). The
+      loss uses inverse-frequency class weights $w_c = n / (K \cdot n_c)$, where $n_c$ is the count of class $c$.
+      What weight does the defective class get?
+    answer:
+      numeric: 3
+      tolerance: 0.001
+      model: $w_{\text{defect}} = 1200 / (2 \cdot 200) = 3$ (and $w_{\text{normal}} = 1200 / 2000 = 0.6$)
+    explanation: |
+      $1200/(2 \cdot 200) = 3$, while the normal class gets $0.6$: each defective image now counts five
+      times as much as a normal one, so both classes contribute equally to the total loss. This
+      "balanced" weighting is one loss-level remedy for imbalance [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1121, Part 5 (bonus)
+      - title: 'scikit-learn documentation: compute_class_weight'
+        url: https://scikit-learn.org/stable/modules/generated/sklearn.utils.class_weight.compute_class_weight.html
+        locator: class_weight="balanced"
+    source:
+      id: ncu-intro-dl
+      ref: final-1121/p5-b
+    status: reviewed
+    reviewed_by: claude
+  - id: classification-037
+    type: single
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-final-1121
+      - class-imbalance
+      - focal-loss
+    question: Focal loss multiplies the cross-entropy of each example by $(1 - p_t)^\gamma$, where $p_t$ is the predicted probability of the true class and $\gamma > 0$. What does this factor achieve on imbalanced data?
+    options:
+      - text: It shrinks the loss of easy, well-classified examples so hard ones dominate training
+        correct: true
+      - text: It enlarges the loss of examples the model already classifies confidently
+        why: For confident examples $p_t \to 1$, so $(1 - p_t)^\gamma \to 0$ — the factor shrinks their loss.
+      - text: It sets a separate learning rate for each class from its frequency
+        why: Focal loss reshapes the loss per example; it does not touch the optimizer's learning rate.
+      - text: It removes the majority-class examples from each mini-batch
+        why: No examples are removed; easy ones are only down-weighted.
+    explanation: |
+      With $\gamma = 2$, an easy example with $p_t = 0.9$ keeps only $(0.1)^2 = 0.01$ of its cross-entropy,
+      while a hard one with $p_t = 0.3$ keeps $0.49$. The flood of easy majority examples therefore no
+      longer swamps the gradient, and training concentrates on the hard, often minority-class,
+      cases [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1121, Part 5 (bonus)
+      - title: Lin et al. (2017), Focal Loss for Dense Object Detection
+        url: https://arxiv.org/abs/1708.02002
+        locator: Abstract; Sec. 3.2 Focal Loss Definition
+    source:
+      id: ncu-intro-dl
+      ref: final-1121/p5-c
+    status: reviewed
+    reviewed_by: claude

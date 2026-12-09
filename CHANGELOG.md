@@ -5,6 +5,17 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
 
 ## [Unreleased]
 
+### Added
+
+- **Past CE6146 final exams** (112-1, 113-1, 114-1) on `/ce6146/`, above the lectures: every
+  item of each exam is in the bank, tagged `ce6146-final-<semester>` (62, 62 and 67 questions).
+  141 new reviewed questions (bank 4063 → 4204; 1246 from the CE6146 course), paraphrased with
+  the same options and key; fill-in-the-blank items as typed answers, matching items one question
+  per description, open questions split into 2–3 auto-graded questions with a model-answer
+  outline. Items the exams repeat from in-class exercises or an earlier exam carry the exam tag
+  on the existing question instead of a copy. Keys were re-derived independently; flawed exam
+  items are reworded minimally so exactly one option is correct, and say so.
+
 ## [0.7.0] — 2026-12-09
 
 CE6146 exam prep for the rest of the syllabus: every content slide of Lectures 4–9 and every
