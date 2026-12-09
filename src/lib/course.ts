@@ -36,12 +36,25 @@ export const COURSE_LECTURES: readonly CourseUnit[] = [
   { label: msg("Lecture 1 · Deep learning basics"), tag: "ce6146-l01" },
   { label: msg("Lecture 2 · Feedforward neural networks"), tag: "ce6146-l02" },
   { label: msg("Lecture 3 · Optimization and regularization"), tag: "ce6146-l03" },
+  { label: msg("Lecture 4 · Convolutional neural networks"), tag: "ce6146-l04" },
+  { label: msg("Lecture 5 · Git and GitHub"), tag: "ce6146-l05" },
+  { label: msg("Lecture 6 · Recurrent neural networks"), tag: "ce6146-l06" },
+  { label: msg("Lecture 7 · Attention and transformers"), tag: "ce6146-l07" },
+  { label: msg("Lecture 8 · Graph neural networks"), tag: "ce6146-l08" },
+  { label: msg("Lecture 9 · Explainable AI and reinforcement learning"), tag: "ce6146-l09" },
 ];
 
 export const COURSE_EXERCISES: readonly CourseUnit[] = [
   { label: msg("Exercise 1"), tag: "ce6146-ex01" },
   { label: msg("Exercise 2"), tag: "ce6146-ex02" },
   { label: msg("Exercise 3"), tag: "ce6146-ex03" },
+  { label: msg("Exercise 4"), tag: "ce6146-ex04" },
+  { label: msg("Exercise 5"), tag: "ce6146-ex05" },
+  { label: msg("Exercise 6"), tag: "ce6146-ex06" },
+  { label: msg("Exercise 7"), tag: "ce6146-ex07" },
+  { label: msg("Exercise 8"), tag: "ce6146-ex08" },
+  { label: msg("Exercise 9"), tag: "ce6146-ex09" },
+  { label: msg("Exercise 10"), tag: "ce6146-ex10" },
 ];
 
 export interface CourseWeek {
@@ -53,11 +66,5 @@ export interface CourseWeek {
 
 /** Later weeks of the syllabus, in teaching order. */
 export const COURSE_UPCOMING: readonly CourseWeek[] = [
-  { label: msg("Convolutional neural networks"), topics: ["cnn"] },
-  { label: msg("Recurrent neural networks"), topics: ["rnn"] },
-  { label: msg("Attention and transformers"), topics: ["transformers"] },
-  { label: msg("Graph neural networks"), topics: ["gnn"] },
   { label: msg("Autoencoders and GANs"), topics: ["autoencoders", "gans"] },
-  { label: msg("Explainable AI"), topics: ["xai"] },
-  { label: msg("Reinforcement learning"), topics: ["rl-basics", "q-learning", "policy-gradient"] },
 ];

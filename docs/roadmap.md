@@ -84,6 +84,15 @@ Versions follow [conventions.md#versioning](conventions.md#versioning).
 - [x] A twin question for every exercise question (+60)
 - [x] New topics for the syllabus: Graph Neural Networks (31), Explainable AI (34), with notes
 
+## Unreleased — CE6146 Lectures 4–9 and Exercises 4–10
+
+- [x] CE6146 lecture questions for lectures 4+ (Path B): every content slide of Lectures 4–9
+  tested (+526: CNN 94, Git 22, RNN 80, attention/transformers 134, GNN 57, XAI and RL 139)
+- [x] Exercises 4–10: each question paraphrased plus a twin (+210); repeats of earlier exercise
+  questions tagged on the existing question instead of copied
+- [x] New topic Git & GitHub (`practice/git`) with a note; `/ce6146/` lists Lectures 1–9 and
+  Exercises 1–10
+
 ## Next
 
-- [ ] CE6146 lecture questions for lectures 4+ (Path B, as the slides are published)
+- [ ] CE6146 autoencoders and GANs (Path B, if the course publishes slides before the exam)

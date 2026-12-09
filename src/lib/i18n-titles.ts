@@ -85,4 +85,5 @@ export const TOPIC_VI: Readonly<Record<string, string>> = {
   pytorch: "PyTorch",
   huggingface: "Hệ sinh thái Hugging Face",
   numpy: "NumPy",
+  git: "Git và GitHub",
 };

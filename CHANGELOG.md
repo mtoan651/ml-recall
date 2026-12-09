@@ -5,6 +5,23 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
 
 ## [Unreleased]
 
+### Added
+
+- 736 reviewed questions for CE6146 exam prep (bank 3327 → 4063; 1105 from the CE6146 course):
+  - **Every content slide of Lectures 4–9 is tested** — 526 questions: CNNs 94, Git and GitHub
+    22, RNNs 80, attention and transformers 134, GNNs 57, explainable AI and reinforcement
+    learning 139. Worked examples are re-asked with new numbers; slide errors are stated
+    correctly in the explanations (e.g. Lecture 4 slide 51 tanh derivative bound, Lecture 7
+    slide 69 invariant vs equivariant, Lecture 8 slide 40 $D$ vs $\tilde D$).
+  - **Exercises 4–10**: each question paraphrased plus a twin that tests the same idea from a new
+    angle (210 questions). Questions the course repeats from earlier exercises get the extra
+    `ce6146-exNN` tag on the existing question instead of a copy.
+  - Each question went author agent → independent reviewer agent (keys recomputed, every cited
+    URL opened) → lead spot-check, so all carry `reviewed_by: claude`.
+- New topic **Git & GitHub** (`practice/git`, 22 questions) with a cited topic note.
+- `/ce6146/` lists Lectures 4–9 and Exercises 4–10; only autoencoders and GANs remain as
+  upcoming weeks.
+
 ### Changed
 
 - Touch screens: taller tap targets (≥ 32 px) for the header links, EN | VI switch,

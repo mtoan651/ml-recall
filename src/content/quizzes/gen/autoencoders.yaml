@@ -1358,3 +1358,389 @@ questions:
       url: https://github.com/ageron/handson-ml3/blob/ef1c9f5ab11083584635b9b3a7846f49c58a6084/17_autoencoders_gans_and_diffusion_models.ipynb
     status: reviewed
     reviewed_by: claude
+  - id: autoencoders-037
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - autoencoder
+      - encoder
+      - decoder
+    question: |
+      An autoencoder and an English-to-French translation Transformer both contain an "encoder" and a
+      "decoder". What differs between them?
+    options:
+      - text: What the decoder is trained to output — the input itself vs. a different target sequence
+        correct: true
+      - text: Only the autoencoder has an encoder that maps its input to a learned representation
+        why: Both encoders map the input to a learned representation; the names describe model parts, not tasks.
+      - text: The translation decoder never reads the encoder's output, while the autoencoder decoder does
+        why: The translation decoder reads the encoder output through cross-attention at every layer.
+      - text: An autoencoder needs labelled pairs, while translation can be trained without any targets
+        why: It is the other way round; the autoencoder's target is its own input, translation needs paired target sentences.
+    explanation: |
+      "Encoder" (input → representation) and "decoder" (representation → output) name parts of a model,
+      not a task. The training objective differs: an autoencoder is trained to reproduce its own input,
+      while a translation model is trained to predict a target sentence from a source sentence [^1].
+      An autoencoder's targets are therefore free — it learns from unlabelled data [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 51
+      - title: Autoencoder (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Autoencoder
+        locator: Introduction (lead section)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-51
+    status: reviewed
+    reviewed_by: claude
+  - id: autoencoders-038
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - undercomplete
+      - latent-space
+      - reconstruction-error
+    question: |
+      An undercomplete autoencoder maps 100 input features to a 16-dimensional code and back, and it is
+      trained only to minimise reconstruction error. Which statement is guaranteed by this setup?
+    options:
+      - text: The decoder sees each input only through 16 numbers, so detail the code drops is lost
+        correct: true
+      - text: Every training input is reconstructed exactly once the training loss stops falling
+        why: A 16-number code generally cannot hold everything in 100 features; the loss can level off above zero, and which information survives is not guaranteed.
+      - text: The 16 code features come out ordered by importance and uncorrelated, like principal components
+        why: Nothing in the reconstruction loss forces an ordering or decorrelation; even a linear autoencoder only spans the principal subspace without matching the components.
+      - text: Decoding any random 16-dimensional code produces a realistic new input
+        why: The loss says nothing about codes that no training input maps to, so it defines no way to sample new data.
+    explanation: |
+      In an undercomplete autoencoder the code $z$ has fewer features than the input $x$, so the
+      reconstruction $\hat{x}$ can only use what the encoder kept in $z$. Training decides what goes into the
+      code, but useful information is not guaranteed to survive perfectly, and the
+      reconstruction objective alone gives no recipe for sampling new data [^1]. Making the code smaller
+      than the input is what stops the network from simply copying its input; the weights of a linear
+      autoencoder span the principal subspace but are generally not the principal components [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 51 and 57
+      - title: Autoencoder (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Autoencoder
+        locator: Mathematical principles — Interpretation; Applications — Principal component analysis
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-51b
+    status: reviewed
+    reviewed_by: claude
+  - id: autoencoders-039
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - autoencoder
+      - reconstruction-loss
+      - representation-learning
+    question: |
+      You train an autoencoder on 50,000 unlabelled product photos. What serves as the training target
+      for each photo?
+    options:
+      - text: The same photo that was fed into the encoder
+        correct: true
+      - text: A product-category label annotated by hand for each photo
+        why: No labels are needed; the target is the input itself, which is why autoencoders are unsupervised.
+      - text: The code vector produced by a pretrained classifier
+        why: The code is learned by the encoder itself; it is not given as a target.
+      - text: A random Gaussian vector of the same size as the code
+        why: Matching codes to a prior is part of a VAE's regulariser, not the reconstruction target of a plain autoencoder.
+    explanation: |
+      An autoencoder learns a representation without labels: the encoder maps the input to a code, the
+      decoder maps the code back, and training minimises the reconstruction error between the output and
+      the original input [^1]. The loss is typically the squared distance $\lVert x - \hat{x}\rVert^2$
+      averaged over the dataset [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 52
+      - title: Autoencoder (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Autoencoder
+        locator: Mathematical principles — Training an autoencoder
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-52
+    status: reviewed
+    reviewed_by: claude
+  - id: autoencoders-040
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - autoencoder
+      - dimensionality-reduction
+      - denoising-autoencoder
+    question: |
+      A factory has a year of unlabelled readings from 64 sensors per machine. Which uses of an
+      autoencoder trained on these readings are sensible? Select all that apply.
+    options:
+      - text: Compress each 64-value reading to 8 features for a downstream model
+        correct: true
+      - text: Train on corrupted readings with clean targets to remove sensor noise
+        correct: true
+      - text: Flag readings whose reconstruction error is unusually large as anomalies
+        correct: true
+      - text: Predict each machine's failure type without any failure labels at all
+        why: Naming failure types is a supervised task; the reconstruction objective never sees failure labels.
+    explanation: |
+      Autoencoders learn a representation from unlabelled data, typically for dimensionality reduction,
+      noise reduction or generative modelling [^1]. A denoising autoencoder is trained on corrupted
+      inputs to recover the clean ones, and a model trained on normal data reconstructs unusual inputs
+      poorly, which is the basis of autoencoder anomaly detection [^2]. Predicting named failure classes
+      still needs labels.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 52
+      - title: Autoencoder (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Autoencoder
+        locator: Variations — Denoising autoencoder; Applications — Anomaly detection
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-52b
+    status: reviewed
+    reviewed_by: claude
+  - id: autoencoders-041
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - encoder
+      - parameter-count
+    question: |
+      The encoder of an autoencoder for records with 100 numeric features uses fully connected layers
+      $100 \to 50 \to 20 \to 10$ with biases and ReLU activations. How many trainable parameters does the
+      encoder have?
+    answer:
+      numeric: 6280
+      tolerance: 0
+      hint: a whole number
+      model: $(100 \cdot 50 + 50) + (50 \cdot 20 + 20) + (20 \cdot 10 + 10) = 5050 + 1020 + 210 = 6280$
+    explanation: |
+      The input layer has one node per feature (100) and holds no weights; each following layer is
+      smaller, which reduces the dimensionality step by step, and its activation adds nonlinearity [^1].
+      A dense layer $\sigma(Wx + b)$ from $m$ to $n$ units has $mn$ weights and $n$ biases [^2], so the
+      encoder has $5050 + 1020 + 210 = 6280$ parameters; the ReLU activations add none.
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 53
+      - title: Autoencoder (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Autoencoder
+        locator: Mathematical principles — Definition (one-layer MLP encoder)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-53
+    status: reviewed
+    reviewed_by: claude
+  - id: autoencoders-042
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - bottleneck
+      - compression
+    question: |
+      An autoencoder flattens $28 \times 28$ grayscale images and compresses them to a bottleneck of 49
+      units. By what factor is each image compressed (input features divided by code size)?
+    answer:
+      numeric: 16
+      tolerance: 0
+      hint: a number
+      model: $784 / 49 = 16$
+    explanation: |
+      The input layer has one node per feature, $28 \cdot 28 = 784$, and the bottleneck has 49 nodes, so the
+      code is $784/49 = 16$ times smaller [^1]. The number of bottleneck units sets the level of
+      compression; a code smaller than the input makes the autoencoder undercomplete [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 53–54
+      - title: Autoencoder (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Autoencoder
+        locator: Mathematical principles — Interpretation (undercomplete autoencoders)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-54
+    status: reviewed
+    reviewed_by: claude
+  - id: autoencoders-043
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - bottleneck
+      - latent-space
+      - reconstruction-error
+    question: |
+      You enlarge an autoencoder's bottleneck from 8 to 64 units (input: 256 features) and keep
+      everything else the same. What do you most likely observe?
+    options:
+      - text: Lower reconstruction error, but less compression
+        correct: true
+      - text: Higher reconstruction error, because the code is larger
+        why: A larger code can keep more information about the input, so the reconstruction usually improves.
+      - text: The same error, since code size only affects speed
+        why: Code size directly limits how much information passes from encoder to decoder.
+      - text: Stronger compression, since the latent space grows
+        why: A bigger code means a smaller compression factor (256/64 = 4 instead of 32).
+    explanation: |
+      The bottleneck is where the dimensionality is lowest, and its number of units determines how
+      strongly the input is compressed [^1]. A wider code lets more information through, which usually
+      lowers reconstruction error but gives a less compact representation; if the code becomes as wide
+      as the input, the network can approach copying instead of learning useful features [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 54
+      - title: Autoencoder (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Autoencoder
+        locator: Mathematical principles — Interpretation
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-54b
+    status: reviewed
+    reviewed_by: claude
+  - id: autoencoders-044
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - decoder
+      - output-shape
+    question: |
+      An autoencoder for tabular records with 30 numeric features uses the encoder $30 \to 16 \to 5$.
+      How many nodes does the decoder's output layer have?
+    answer:
+      numeric: 30
+      tolerance: 0
+      hint: a whole number
+      model: 30 — one output per input feature, since the output is a reconstruction of the input.
+    explanation: |
+      The decoder expands the code back towards the original dimensionality, and its output layer has
+      one node per feature of the original input because it produces the reconstruction $\hat{x}$ [^1].
+      The reconstruction loss compares $\hat{x}$ with $x$ feature by feature, which needs equal sizes [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 55
+      - title: Autoencoder (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Autoencoder
+        locator: Mathematical principles — Definition
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-55
+    status: reviewed
+    reviewed_by: claude
+  - id: autoencoders-045
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - autoencoder
+      - dimensionality-reduction
+      - training
+    question: |
+      An autoencoder has finished training. You now only want the codes of 10,000 new records as compact
+      features for another model. Which parts of the training procedure still run for each new record?
+    options:
+      - text: Only the encoding half of the forward pass
+        correct: true
+      - text: Encoding and decoding, then the reconstruction loss
+        why: The decoder and the loss only serve to measure and reduce reconstruction error in training; the code is ready after encoding.
+      - text: The full forward and backward pass, minus the weight update
+        why: Gradients are computed only to update weights; with the weights fixed, the backward pass is wasted work.
+      - text: Encoding, then a weight update that adapts the encoder to each record
+        why: A weight update needs a loss and its gradients; feature extraction uses the trained weights unchanged.
+    explanation: |
+      One training step runs a forward pass (encode, then decode), computes the reconstruction loss, and
+      then a backward pass that calculates gradients and updates the weights [^1]. Once training is over,
+      the encoder alone maps each input to its code, a lower-dimensional embedding for later use by other
+      machine-learning models [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 52 and 56
+      - title: Autoencoder (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Autoencoder
+        locator: Introduction (lead section)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-56
+    status: reviewed
+    reviewed_by: claude
+  - id: autoencoders-046
+    type: short_answer
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - reconstruction-loss
+      - reconstruction-error
+    question: |
+      An input $x = [1, 0, 1, 0]$ is reconstructed as $\hat{x} = [0.9, 0.2, 0.7, 0.1]$. What is the mean
+      squared reconstruction error, averaged over the 4 features?
+    answer:
+      numeric: 0.0375
+      tolerance: 0.0001
+      hint: a decimal number
+      model: $(0.01 + 0.04 + 0.09 + 0.01)/4 = 0.15/4 = 0.0375$
+    explanation: |
+      Square each feature's difference and average: $0.1^2 + 0.2^2 + 0.3^2 + 0.1^2 = 0.15$, divided by 4
+      gives $0.0375$ [^1]. The squared ($L_2$) distance is the usual reconstruction loss for real-valued
+      features [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 57
+      - title: Autoencoder (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Autoencoder
+        locator: Mathematical principles — Training an autoencoder
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-57
+    status: reviewed
+    reviewed_by: claude
+  - id: autoencoders-047
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - backpropagation
+      - reconstruction-loss
+    question: |
+      The reconstruction loss $L_\text{rec}$ of an autoencoder is computed only at the decoder's output.
+      Which weights receive gradients from it?
+    options:
+      - text: Both the decoder's and the encoder's weights
+        correct: true
+      - text: Only the decoder's weights, since the loss is at its output
+        why: The code is a function of the encoder's weights, so the chain rule carries the error back into the encoder.
+      - text: Only the encoder's weights, since it creates the code
+        why: The decoder's weights directly shape the output, so they get gradients too.
+      - text: Only the bottleneck layer's weights
+        why: Every layer between the input and the loss lies on the computation path and receives a gradient.
+    explanation: |
+      $\hat{x} = g_\theta(f_\phi(x))$, so $L_\text{rec}$ depends on both $\theta$ and $\phi$. The chain rule
+      carries the error back through $g_\theta$ first and then through $f_\phi$, so both sets of weights are updated [^1].
+      The encoder and decoder are trained jointly to minimise the reconstruction error [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 57
+      - title: Autoencoder (Wikipedia)
+        url: https://en.wikipedia.org/wiki/Autoencoder
+        locator: Mathematical principles — Training an autoencoder
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-57b
+    status: reviewed
+    reviewed_by: claude

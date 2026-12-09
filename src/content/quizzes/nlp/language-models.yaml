@@ -1688,3 +1688,246 @@ questions:
       url: https://github.com/ageron/handson-ml3/blob/ef1c9f5ab11083584635b9b3a7846f49c58a6084/16_nlp_with_rnns_and_attention.ipynb
     status: reviewed
     reviewed_by: claude
+  - id: language-models-046
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - teacher-forcing
+      - causal-lm
+    question: |
+      A decoder is trained with teacher forcing on the target "the cat sat". The decoder inputs are
+      the target shifted right by one start token, and the labels also include an end marker. What
+      are the decoder input and the label at prediction position 4?
+    options:
+      - text: Input `sat`, label `<EOS>`
+        correct: true
+      - text: Input `<EOS>`, label `sat`
+        why: Inputs are shifted right, so the input lags one token behind the label.
+      - text: Input `sat`, label `sat`
+        why: The model would just copy its input; the label is the next token.
+      - text: Input `cat`, label `<EOS>`
+        why: Position 4's input is the third target token, `sat`.
+    explanation: |
+      Inputs are `<BOS>, the, cat, sat` and labels are `the, cat, sat, <EOS>`, so at each position the
+      input holds only tokens before the label [^1]. Teacher forcing feeds these ground-truth previous
+      tokens during training [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 36
+      - source: d2l
+        locator: Sec. 8.4.1.2 RNN Language Models and Teacher Forcing (targets are the inputs shifted by one token)
+        url: https://d2l.ai/chapter_recurrent-neural-networks/rnn.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-36
+    status: reviewed
+    reviewed_by: claude
+  - id: language-models-047
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - teacher-forcing
+      - autoregressive-generation
+    question: |
+      A translation decoder was trained with teacher forcing. At inference time no target sentence is
+      available. What does the decoder receive as its previous tokens?
+    options:
+      - text: The tokens it has generated itself so far
+        correct: true
+      - text: The ground-truth target tokens, as in training
+        why: The ground truth is unknown at inference; that is the whole point of generating.
+      - text: The source tokens at the same positions
+        why: Source tokens enter through cross-attention, not as the decoder's previous outputs.
+      - text: Only `<BOS>` repeated at every position
+        why: Then every step would see the same input and could not continue the sentence.
+    explanation: |
+      Teacher forcing replaces the model's own earlier outputs with the correct target tokens, but only
+      during training [^1]. At inference the decoder feeds back its own emitted tokens until it outputs
+      an end-of-sequence token [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 36
+      - source: d2l
+        locator: Sec. 12.2.1 The Encoder–Decoder Abstraction (teacher forcing in training, own tokens at inference)
+        url: https://d2l.ai/chapter_recurrent-modern/seq2seq.html
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-36b
+    status: reviewed
+    reviewed_by: claude
+  - id: language-models-048
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - logits
+      - parameter-count
+    question: |
+      The final decoder row $d_t \in \mathbb{R}^{1 \times 512}$ is mapped to vocabulary logits
+      $z_t = d_t W_{\text{vocab}} + b_{\text{vocab}}$ for a vocabulary of $C = 32{,}000$ tokens. How many
+      parameters do $W_{\text{vocab}}$ and $b_{\text{vocab}}$ have together?
+    options:
+      - text: 16,416,000
+        correct: true
+      - text: 16,384,000
+        why: That leaves out the 32,000 biases.
+      - text: 16,384,512
+        why: The bias has one entry per vocabulary token, not per feature.
+      - text: 32,768,000
+        why: '$W_{\text{vocab}}$ is counted once: $512 \times 32{,}000$.'
+    explanation: |
+      $W_{\text{vocab}} \in \mathbb{R}^{d_{\text{model}} \times C}$ and $b_{\text{vocab}} \in \mathbb{R}^{1 \times C}$,
+      giving one logit per vocabulary entry [^1]: $16{,}384{,}000 + 32{,}000$. The original
+      Transformer shares this matrix with the embedding layers to save parameters [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 37
+      - title: Attention Is All You Need (Vaswani et al., 2017)
+        url: https://arxiv.org/abs/1706.03762
+        locator: Sec. 3.4 Embeddings and Softmax
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-37
+    status: reviewed
+    reviewed_by: claude
+  - id: language-models-049
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-l07
+      - cross-entropy
+      - teacher-forcing
+    question: |
+      A decoder gives the correct next token the probabilities 0.5, 0.25 and 0.8 at three positions.
+      What is the summed loss $\mathcal{L} = -\sum_t \log p(y_t \mid y_{<t}, X)$ (natural log)?
+    options:
+      - text: '2.303'
+        correct: true
+      - text: '0.768'
+        why: That is the mean over three tokens; the stated loss is a sum.
+      - text: '1.000'
+        why: That uses $\log_{10}$; the loss uses the natural log.
+      - text: '-2.303'
+        why: The minus sign makes the loss positive.
+    explanation: |
+      Token-level cross-entropy adds the negative log-probability of each correct token [^1]. The
+      product of the probabilities is $0.1$, so the loss is $-\ln 0.1 \approx 2.303$. PyTorch's
+      `CrossEntropyLoss` with `reduction='sum'` computes this sum from raw logits [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 41
+      - title: torch.nn.CrossEntropyLoss (PyTorch documentation)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html
+        locator: Class description (input contains unnormalized logits)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-41
+    status: reviewed
+    reviewed_by: claude
+  - id: language-models-050
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - cross-entropy
+      - padding
+    question: |
+      A target has 5 slots with mask $m = (1, 1, 1, 1, 0)$ (the last slot is padding). The model gives
+      the correct token the probabilities $(0.5, 0.25, 0.8, 0.9, 0.01)$. What is the masked mean loss
+      $-\sum_t m_t \log p_t / \sum_t m_t$ (natural log)? Round to 3 decimals.
+    answer:
+      numeric: 0.602
+      tolerance: 0.002
+      hint: a decimal number
+      model: $(0.693 + 1.386 + 0.223 + 0.105)/4 = 2.408/4 \approx 0.602$.
+    explanation: |
+      Padded slots get $m_t = 0$, so they add nothing to the numerator and are not counted in the
+      denominator; `<EOS>` is a valid label [^1]. Including the padding slot would add
+      $-\ln 0.01 \approx 4.6$ and distort the loss. `ignore_index` in PyTorch does the same masking and
+      averages over the non-ignored targets [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 42
+      - title: torch.nn.CrossEntropyLoss (PyTorch documentation)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html
+        locator: Parameter ignore_index
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-42
+    status: reviewed
+    reviewed_by: claude
+  - id: language-models-051
+    type: short_answer
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-l07
+      - cross-entropy
+      - padding
+    question: |
+      A batch holds two target sentences. Sentence 1 has 2 valid labels with summed loss 3.0; sentence 2
+      has 6 valid labels with summed loss 6.0. Using the token-level average (add the token losses and
+      the valid-label counts across the batch, then divide), what is the batch loss?
+    answer:
+      numeric: 1.125
+      tolerance: 0.001
+      hint: a decimal number
+      model: $(3.0 + 6.0)/(2 + 6) = 9/8 = 1.125$.
+    explanation: |
+      The batch loss divides the total token loss by the total number of valid labels, so every valid
+      token weighs the same [^1]. Averaging the per-sentence means, $(1.5 + 1.0)/2 = 1.25$, would
+      over-weight the short sentence. PyTorch's mean reduction with `ignore_index` likewise averages
+      over all non-ignored targets [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slide 42
+      - title: torch.nn.CrossEntropyLoss (PyTorch documentation)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html
+        locator: Parameter reduction / ignore_index (mean over non-ignored targets)
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-42b
+    status: reviewed
+    reviewed_by: claude
+  - id: language-models-052
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-l07
+      - cross-entropy
+      - padding
+    question: |
+      Labels are padded with the id `PAD = 0`, and the loss is
+      `loss_fn = nn.CrossEntropyLoss(ignore_index=0)`. What does `ignore_index=0` do?
+    options:
+      - text: Targets equal to 0 are left out of the loss and its mean
+        correct: true
+      - text: It masks key 0 in every attention layer of the model
+        why: The loss function has no access to attention; padding in attention needs its own mask.
+      - text: It sets the logit of class 0 to $-\infty$ so that it is never predicted
+        why: It changes which targets count, not the logits.
+      - text: It skips the first position of every sequence in the batch
+        why: It acts on target values equal to 0, wherever they appear.
+    explanation: |
+      Loss padding and attention padding are handled separately [^1]. `ignore_index` names a target
+      value that does not contribute to the gradient, and with mean reduction the loss is averaged
+      over the remaining targets [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Lecture 7, slides 41–42
+      - title: torch.nn.CrossEntropyLoss (PyTorch documentation)
+        url: https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html
+        locator: Parameter ignore_index
+    source:
+      id: ncu-intro-dl
+      ref: lecture-07/slide-41b
+    status: reviewed
+    reviewed_by: claude
