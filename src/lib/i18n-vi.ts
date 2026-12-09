@@ -106,8 +106,8 @@ export const VI: Readonly<Record<string, string>> = {
 
   // ------------------------------------------------------------------ CE6146 exam prep
   "CE6146 exam prep": "Ôn thi CE6146",
-  "Questions written from the lecture slides and in-class exercises of NCU CE6146 Introduction to Deep Learning — paraphrased, each also citing an open source — and the bank's topics for the weeks still to come.":
-    "Câu hỏi soạn từ slide bài giảng và bài tập trên lớp của môn CE6146 Nhập môn học sâu (NCU) — được diễn đạt lại, mỗi câu kèm một nguồn mở — cùng các chủ đề trong ngân hàng cho những tuần học tiếp theo.",
+  "Questions written from the lecture slides, in-class exercises and past final exams of NCU CE6146 Introduction to Deep Learning — paraphrased, each also citing an open source — and the bank's topics for the weeks still to come.":
+    "Câu hỏi soạn từ slide bài giảng, bài tập trên lớp và đề thi cuối kỳ các năm trước của môn CE6146 Nhập môn học sâu (NCU) — được diễn đạt lại, mỗi câu kèm một nguồn mở — cùng các chủ đề trong ngân hàng cho những tuần học tiếp theo.",
   "{n} course questions": "{n} câu hỏi của môn học",
   "{n} course question": "{n} câu hỏi của môn học",
   "Timed test · {n} min": "Kiểm tra tính giờ · {n} phút",
@@ -115,6 +115,10 @@ export const VI: Readonly<Record<string, string>> = {
   "Practise all": "Luyện tập tất cả",
   "From the lecture slides": "Từ slide bài giảng",
   "From the in-class exercises": "Từ bài tập trên lớp",
+  "From past final exams": "Từ đề thi cuối kỳ các năm trước",
+  "Final exam 114-1 (fall 2025)": "Đề thi cuối kỳ 114-1 (thu 2025)",
+  "Final exam 113-1 (fall 2024)": "Đề thi cuối kỳ 113-1 (thu 2024)",
+  "Final exam 112-1 (fall 2023)": "Đề thi cuối kỳ 112-1 (thu 2023)",
   "Lecture 1 · Deep learning basics": "Bài 1 · Cơ bản về học sâu",
   "Lecture 2 · Feedforward neural networks": "Bài 2 · Mạng truyền xuôi",
   "Lecture 3 · Optimization and regularization": "Bài 3 · Tối ưu hóa và điều chuẩn",
@@ -141,8 +145,8 @@ export const VI: Readonly<Record<string, string>> = {
   "Mixed test over these topics": "Kiểm tra tổng hợp các chủ đề này",
   Notes: "Ghi chú",
   "Autoencoders and GANs": "Bộ tự mã hóa và GAN",
-  "The course's slides and exercises are not published here: the questions only paraphrase them and cite slide numbers.":
-    "Slide và bài tập của môn học không được đăng ở đây: các câu hỏi chỉ diễn đạt lại và ghi số slide.",
+  "The course's slides, exercises and past exams are not published here: the questions only paraphrase them and cite where each item comes from.":
+    "Slide, bài tập và đề thi cũ của môn học không được đăng ở đây: các câu hỏi chỉ diễn đạt lại và ghi nguồn của từng câu.",
   // ------------------------------------------------------------------ practice (Quiz)
   "Practice: {scope}": "Luyện tập: {scope}",
   Done: "Hoàn thành",
