@@ -5,6 +5,15 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-09
+
+CE6146 exam prep for the rest of the syllabus: every content slide of Lectures 4–9 and every
+question of Exercises 4–10 tested, and a Git & GitHub topic for Lecture 5.
+
+Bank: 4063 questions, all reviewed (56 by the owner, 4007 by Claude, "AI-checked"), 8 retired —
+dl 1275, ml 965, math 493, ai 312, practice 258, nlp 220, rl 170, llm 138, cv 126, gen 106; 1105
+from the CE6146 slides and exercises; 57 topics, each with a note; 458 glossary terms.
+
 ### Added
 
 - 736 reviewed questions for CE6146 exam prep (bank 3327 → 4063; 1105 from the CE6146 course):
@@ -28,6 +37,8 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
   breadcrumbs, checkbox labels, standalone links, the glossary's letter index and the search
   filters; keyboard-shortcut hints are hidden; a tap next to a domain checkbox on the mixed-test
   form toggles it instead of opening the list. Mouse layouts are unchanged.
+- README: source counts (56 external sources supply questions, 68 registered), the doc index
+  and the repository layout brought up to date.
 
 ## [0.6.0] — 2026-10-12
 
@@ -412,7 +423,8 @@ llm 20, rl 12, cv 10, gen 10.
 Bank: 333 questions (328 draft, 5 reviewed) — ml 97, dl 77, nlp 47, practice 27, ai 20, llm 20,
 math 13, rl 12, cv 10, gen 10.
 
-[Unreleased]: https://github.com/mtoan651/ml-recall/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/mtoan651/ml-recall/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/mtoan651/ml-recall/releases/tag/v0.7.0
 [0.6.0]: https://github.com/mtoan651/ml-recall/releases/tag/v0.6.0
 [0.5.0]: https://github.com/mtoan651/ml-recall/releases/tag/v0.5.0
 [0.4.1]: https://github.com/mtoan651/ml-recall/releases/tag/v0.4.1
