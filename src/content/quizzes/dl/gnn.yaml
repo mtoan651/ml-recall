@@ -3250,3 +3250,185 @@ questions:
       ref: lecture-08/slide-45b
     status: reviewed
     reviewed_by: claude
+  - id: gnn-091
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-final-1131
+      - adjacency-matrix
+    question: What is the main role of the adjacency matrix in a graph neural network (GNN)?
+    options:
+      - text: It stores the feature vector of each node
+        why: Node features are kept in the node feature matrix $X$.
+      - text: It encodes which nodes are connected to which
+        correct: true
+      - text: It computes the loss function during training
+        why: The loss compares predictions with targets; the adjacency matrix is an input.
+      - text: It normalizes the nodes' feature representations
+        why: A degree-normalized adjacency is used to scale messages in some GNNs, but the matrix's primary role is to describe the edges.
+    explanation: |
+      $A_{ij} = 1$ (or an edge weight) when nodes $i$ and $j$ are linked, and 0 otherwise. It thus
+      defines each node's neighbourhood, i.e. which nodes exchange messages in every GNN layer [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1131, Part 1, question 36; Lecture 8, slides 13 and 19
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks (Distill)
+        url: https://distill.pub/2021/gnn-intro/
+        locator: Graphs and where to find them (adjacency matrix); Passing messages between parts of the graph
+    source:
+      id: ncu-intro-dl
+      ref: final-1131/p1-q36
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-092
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-final-1131
+      - link-prediction
+    question: |
+      Match the scenario to the most suitable architecture or mechanism: a social-network tool that
+      estimates how likely two users are to become connected.
+    options:
+      - text: Graph neural network (GNN)
+        correct: true
+      - text: Feedforward neural network (FNN)
+        why: An FNN treats each user in isolation and cannot use the network of existing connections.
+      - text: Attention
+        why: Attention weighs parts of an input sequence; the task's structure here is a graph of users.
+      - text: Convolutional neural network (CNN)
+        why: A social network has no regular grid layout for convolutions.
+    explanation: |
+      Users are nodes and friendships are edges. A GNN learns node embeddings by message passing over
+      this graph and scores a candidate pair from the two embeddings — the link prediction task
+      [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1131, Part 3, item (4) with description (A); Lecture 8, slides 8 and 26
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks (Distill)
+        url: https://distill.pub/2021/gnn-intro/
+        locator: What types of problems have graph structured data? (Edge-level task)
+    source:
+      id: ncu-intro-dl
+      ref: final-1131/p3-q04
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-093
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1131
+      - recommender-systems
+      - adjacency-matrix
+    question: |
+      An online retailer models its data as a graph: users and products are nodes, and an edge links a
+      user to every product they have viewed or bought. In a GNN recommender on this graph, what
+      does the adjacency matrix $A$ encode?
+    options:
+      - text: Which user–product pairs interacted, i.e. each node's neighbours
+        correct: true
+      - text: Each node's input attributes, such as a user's age or a product's price
+        why: Those are node features, stored in the feature matrix $X$.
+      - text: The predicted rating of every user for every product in the catalogue
+        why: Predictions are the model's output; $A$ holds only the observed interactions.
+      - text: The learnable weight matrices that transform messages in each layer
+        why: Those are the layer parameters $W^{(l)}$, learned by backpropagation.
+    explanation: |
+      $A_{up} = 1$ (or a weight such as a rating or purchase count) when user $u$ interacted with
+      product $p$; it defines every node's neighbourhood and hence the paths along which messages
+      flow [^1][^2].
+
+      **Model answer outline (Part 5 — GNN recommender):**
+      - Graph: user and product nodes (bipartite), edges = interactions (weighted by rating, count or recency); node features = user profile, product attributes.
+      - Adjacency matrix: encodes these edges (usually with self-loops, $A + I$, and degree normalization); it decides which neighbours each node aggregates.
+      - Message passing: each layer aggregates neighbour embeddings (sum, mean or attention), transforms them with $W$ and a non-linearity; after $k$ layers an embedding reflects the $k$-hop neighbourhood (user → products bought → other users who bought them), the collaborative-filtering signal.
+      - Recommendation: score a user–product pair, e.g. by the dot product of their embeddings; train as link prediction with negative sampling; recommend the top unseen products.
+      - Scaling: huge but sparse $A$ (store sparse / as edge lists), neighbourhood explosion with depth (neighbour sampling and mini-batches, as in GraphSAGE), cold-start users/products, popular hub nodes, changing graphs (incremental updates, cached embeddings), distributed training and fast nearest-neighbour retrieval.
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1131, Part 5; Lecture 8, slides 8, 13, 18–21 and 43
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks (Distill)
+        url: https://distill.pub/2021/gnn-intro/
+        locator: Graphs and where to find them; Passing messages between parts of the graph
+    source:
+      id: ncu-intro-dl
+      ref: final-1131/p5-a
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-094
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1131
+      - message-passing
+    question: |
+      In a GNN recommender, a layer updates a user's one-dimensional embedding as
+      $h_u' = \mathrm{ReLU}(w\, m_u + b)$, where $m_u$ is the mean of the embeddings of $u$ itself and
+      its neighbours (self-loop added, $\tilde A = A + I$). User $u$ has embedding $0$ and has bought
+      three products with embeddings $2$, $4$ and $6$; $w = 0.5$ and $b = -1$. What is $h_u'$?
+    answer:
+      numeric: 0.5
+      tolerance: 0.001
+      model: m_u = (0 + 2 + 4 + 6)/4 = 3; h_u' = ReLU(0.5·3 − 1) = ReLU(0.5) = 0.5
+    explanation: |
+      Message passing: aggregate (mean over $u$ and its three neighbours gives $12/4 = 3$), then
+      transform ($0.5 \cdot 3 - 1 = 0.5$) and apply the non-linearity (ReLU keeps $0.5$) [^1][^2].
+      The user's new embedding now carries information about the products bought; a second layer
+      would also mix in other users who bought those products.
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1131, Part 5; Lecture 8, slides 18–21 and 39
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks (Distill)
+        url: https://distill.pub/2021/gnn-intro/
+        locator: Passing messages between parts of the graph
+    source:
+      id: ncu-intro-dl
+      ref: final-1131/p5-b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-095
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1131
+      - scalability
+      - recommender-systems
+    question: |
+      The retailer's graph grows to millions of users and products. Which statements about scaling
+      the GNN recommender are correct? Select all that apply.
+    options:
+      - text: A dense $N \times N$ adjacency matrix no longer fits in memory, so the graph is stored sparsely
+        correct: true
+      - text: Each added layer widens the neighbourhood a node depends on, so mini-batches sample a fixed number of neighbours
+        correct: true
+      - text: New users or products with no interactions yet have little to aggregate, so their own features matter
+        correct: true
+      - text: One message-passing layer already lets every node read the whole graph, so extra depth costs nothing
+        why: One layer reaches only direct neighbours; each extra layer adds a hop and multiplies the work.
+      - text: Running full-batch training on the entire graph at every step is the standard fix for memory limits
+        why: Full-batch training is what exhausts memory; sampling-based mini-batches are the remedy.
+    explanation: |
+      With $N = 2$ million nodes a dense float32 adjacency matrix would need $4N^2 = 16$ TB, while each
+      user touches only a few products, so edge lists or sparse matrices are used [^2]. The receptive
+      field grows with every layer, so GraphSAGE-style training samples a fixed number of neighbours
+      per hop to keep the cost of each batch bounded [^1][^3]. Cold-start nodes rely on their features
+      [^1].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1131, Part 5; Lecture 8, slides 39–40 and 44
+      - title: Sanchez-Lengeling et al. (2021), A Gentle Introduction to Graph Neural Networks (Distill)
+        url: https://distill.pub/2021/gnn-intro/
+        locator: The challenges of using graphs in machine learning; Sampling Graphs and Batching in GNNs
+      - title: Hamilton, Ying & Leskovec (2017), Inductive Representation Learning on Large Graphs (GraphSAGE)
+        url: https://arxiv.org/abs/1706.02216
+        locator: Sec. 3.1 Embedding generation (Neighborhood definition)
+    source:
+      id: ncu-intro-dl
+      ref: final-1131/p5-c
+    status: reviewed
+    reviewed_by: claude
