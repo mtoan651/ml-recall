@@ -51,13 +51,14 @@ mock exams and spaced repetition. Free static site on GitHub Pages.
 | Practical Tools | 4 | 258 | 258 |
 | **Total** | | **4063** | **4063** |
 
-Questions come from 54 external sources: importers for the Hugging Face LLM, Deep RL, AI Agents
+Questions come from 56 external sources: importers for the Hugging Face LLM, Deep RL, AI Agents
 and Audio courses, Microsoft AI, ML and Data Science for Beginners, Google's ML Crash Course and
 ML courses, MMLU-Redux and 100 NumPy exercises; exercises adapted from *Dive into Deep Learning*,
 Gutmann's pen-and-paper exercises, *Deep Learning Interviews*, MIT OpenCourseWare, NPTEL,
 Neuromatch Academy, Kaggle Learn, UBC courses, LLMs-from-scratch, Tensor Puzzles and more; and the
-CE6146 course exercises and lectures. See [docs/sources.md](docs/sources.md) for all 66
-registered external sources and their licenses.
+CE6146 course exercises and lectures. See [docs/sources.md](docs/sources.md) for all 68
+registered sources (66 external, including those used only as references or ruled out) and
+their licenses.
 
 ## Quick start
 
@@ -105,7 +106,8 @@ A question looks like this (`src/content/quizzes/dl/cnn.yaml`):
 ## Repository layout
 
 ```text
-src/content/            question bank: taxonomy.yaml, sources.yaml, quizzes/<domain>/<topic>.yaml
+src/content/            question bank: taxonomy.yaml, sources.yaml, quizzes/<domain>/<topic>.yaml,
+                        topic notes notes/<domain>/<topic>.md, glossary.yaml
 src/pages, components/  Astro pages and the React quiz island
 src/lib/                build-time data loading + Markdown, quiz logic (grading, shuffle, storage)
 schema/                 JSON Schemas exported from the pydantic model (editor autocompletion)
@@ -125,11 +127,11 @@ docs/                   project handbook
 | [data-format](docs/data-format.md) | YAML schema, question types, citations, statuses, math |
 | [web-app](docs/web-app.md) | the Astro site: data flow, rendering, grading rules, deploy |
 | [content-pipeline](docs/content-pipeline.md) | importing, generating, curation, quality bar, review checklist |
-| [sources](docs/sources.md) | 20 exercise sources with licenses and plans |
+| [sources](docs/sources.md) | the source registry: license, usage rules and import status for every source |
 | [figures](docs/figures.md) | diagrams and plots |
 | [conventions](docs/conventions.md) | naming, ids, versioning, code style, release checklist |
 | [git-workflow](docs/git-workflow.md) | branches, PRs, GitHub setup, CI |
-| [roadmap](docs/roadmap.md) | v0.1 → v0.5 |
+| [roadmap](docs/roadmap.md) | v0.1 → v0.6, unreleased work and what comes next |
 
 ## License
 
