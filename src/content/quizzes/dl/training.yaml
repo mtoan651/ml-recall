@@ -701,6 +701,7 @@ questions:
       - ce6146-ex03
       - ce6146-ex04
       - regularization
+      - ce6146-final-1141
     question: What is the main goal of regularizing a neural network?
     options:
       - text: To speed up training
@@ -756,6 +757,7 @@ questions:
       - epoch
       - ce6146-final-1121
       - ce6146-final-1131
+      - ce6146-final-1141
     question: What is the term for one complete pass over the entire training set?
     answer:
       accept:
@@ -7109,5 +7111,261 @@ questions:
     source:
       id: ncu-intro-dl
       ref: final-1131/p1-q32
+    status: reviewed
+    reviewed_by: claude
+  - id: training-195
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-final-1141
+      - underfitting
+      - learning-curves
+    question: Both the training loss and the validation loss of a model remain high. Which description fits best?
+    options:
+      - text: The model is overfitting
+        why: Overfitting shows a low training loss with a much higher validation loss — a large gap, not two high curves.
+      - text: The model is regularized
+        why: Regularization is a technique, not a diagnosis; too much of it can cause this pattern, but the pattern itself is called underfitting.
+      - text: The model has fully converged
+        why: Convergence only says the loss stopped changing; it says nothing about whether the level reached is good.
+      - text: The model is underfitting
+        correct: true
+    explanation: |
+      When a model cannot even fit its training data, both errors stay high and close together: the
+      model is too simple (high bias), under-trained or over-regularized. That is underfitting [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1141, Part 1, question 9; Lecture 1, slide 82; Lecture 2, slide 68
+      - source: d2l
+        locator: Sec. 2.6.2 Underfitting and Overfitting
+        url: https://d2l.ai/chapter_linear-regression/generalization.html
+    source:
+      id: ncu-intro-dl
+      ref: final-1141/p1-q09
+    status: reviewed
+    reviewed_by: claude
+  - id: training-196
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-final-1141
+      - dropout
+      - regularization
+    question: How does dropout work?
+    options:
+      - text: It removes some of the network's weights
+        why: Dropout zeroes the outputs of whole units, not single weights (that variant is DropConnect), and only for one training step; at test time every unit is used.
+      - text: It randomly switches off neurons during training
+        correct: true
+      - text: It raises the learning rate during training
+        why: Dropout does not touch the learning rate.
+      - text: It adds extra training epochs
+        why: Dropout changes each forward pass, not the length of training (it may even need more epochs to converge).
+    explanation: |
+      On every training step each hidden unit is set to zero with probability $p$ (and the kept ones are
+      rescaled by $1/(1-p)$), so the network cannot rely on any single unit and becomes more robust; at
+      inference all units are kept [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1141, Part 1, question 10; Lecture 3, slide 66; Lecture 1, slide 85
+      - source: d2l
+        locator: Sec. 4.6.1 Noise in Hidden Layers
+        url: https://d2l.ai/chapter_multilayer-perceptrons/dropout.html
+    source:
+      id: ncu-intro-dl
+      ref: final-1141/p1-q10
+    status: reviewed
+    reviewed_by: claude
+  - id: training-197
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-final-1141
+      - overfitting
+    question: A model reaches a tiny training loss, but its validation loss is far higher. What is the most accurate explanation?
+    options:
+      - text: It memorized training-set patterns that do not generalize
+        correct: true
+      - text: It needs a larger learning rate
+        why: The training loss is already tiny, so optimization is not the problem; the gap points to poor generalization.
+      - text: Its batch size has to be increased
+        why: Batch size is not the cause of a large train–validation gap and changing it will not reliably close it.
+      - text: Training for more epochs is certain to lower the validation loss
+        why: More epochs usually widen the gap further — the classic reason for early stopping.
+    explanation: |
+      A large generalization gap — training loss very low, validation loss much higher — is the signature
+      of overfitting: the model has fitted noise and quirks of the training examples (high variance)
+      instead of patterns that hold on new data [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1141, Part 1, question 11; Lecture 3, slides 54–56
+      - source: d2l
+        locator: Sec. 2.6.2 Underfitting and Overfitting
+        url: https://d2l.ai/chapter_linear-regression/generalization.html
+    source:
+      id: ncu-intro-dl
+      ref: final-1141/p1-q11
+    status: reviewed
+    reviewed_by: claude
+  - id: training-198
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1141
+      - overfitting
+      - distribution-shift
+    question: |
+      A tumor-detection network is almost perfect on its training scans, yet it does badly on images
+      acquired at another hospital. Which explanation fits best?
+    options:
+      - text: It learned quirks of the training hospital's scans instead of features that transfer
+        correct: true
+      - text: It is too simple to capture tumor shapes, so its bias is high
+        why: A high-bias model would also do badly on its training scans, but here training performance is nearly perfect.
+      - text: Its learning rate was too small, so training ended before the model could fit the data
+        why: The training data are fitted almost perfectly, so the optimization did succeed.
+      - text: Every model scores lower on new data, so a gap this size needs no explanation
+        why: A small drop is normal; a collapse from near-perfect to poor signals overfitting combined with a shift between hospitals.
+    explanation: |
+      With many parameters and a limited set of scans from one site, the network can drive the training
+      error to almost zero by memorizing site-specific cues — scanner noise and contrast, acquisition
+      protocol, patient mix, even annotation habits — next to the real tumor features. Scans from another
+      hospital come from a shifted distribution in which those cues no longer hold, so performance collapses [^1][^2][^3].
+
+      **Model answer outline (Part 4, question 2 — tumor model, overfitting and regularization):**
+      - Symptom: near-zero training error but high error on another hospital's scans — a large generalization gap (high variance).
+      - Cause: high capacity relative to the data from one site, so the model memorizes noise and site-specific cues (scanner, protocol, population); the new hospital's data are distribution-shifted.
+      - Regularization limits effective capacity: an L2 penalty / weight decay shrinks weights every step and favours smoother functions; L1 pushes weights to zero.
+      - Dropout randomly removes units each step, preventing co-adapted, fragile features (an implicit ensemble); early stopping halts before late memorization.
+      - Data-level measures: augmentation with intensity, noise and geometric changes, and training data from several hospitals, push the model towards invariant tumor features; check with a validation set from a different site.
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1141, Part 4, question 2; Lecture 3, slides 54–56
+      - source: d2l
+        locator: Sec. 2.6.2 Underfitting and Overfitting
+        url: https://d2l.ai/chapter_linear-regression/generalization.html
+      - source: d2l
+        locator: Sec. 3.6 Environment and Distribution Shift (3.6.1 Types of Distribution Shift)
+        url: https://d2l.ai/chapter_linear-classification/environment-and-distribution-shift.html
+    source:
+      id: ncu-intro-dl
+      ref: final-1141/p4-q02a
+    status: reviewed
+    reviewed_by: claude
+  - id: training-199
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1141
+      - regularization
+      - overfitting
+    question: |
+      How do regularization techniques change training so that the tumor-detection model generalizes
+      better? Select all that apply.
+    options:
+      - text: An L2 penalty adds $\lambda w$ to each gradient, shrinking the weights every step and favouring smoother functions
+        correct: true
+      - text: Dropout zeroes random units at each step, so the network cannot rely on fragile co-adapted features
+        correct: true
+      - text: Early stopping ends training once the validation loss stops improving, before late-stage memorization
+        correct: true
+      - text: Augmenting scans with varied contrast, noise and orientation teaches invariance to scanner differences
+        correct: true
+      - text: Regularization drives the training loss even lower, and this gain carries over to the new hospital
+        why: Regularization usually raises the training loss a little; it helps by narrowing the gap, not by fitting the training data better.
+      - text: A larger penalty strength $\lambda$ is always better, because smaller weights always generalize better
+        why: Too large a $\lambda$ makes the model underfit; the strength is a hyperparameter tuned on validation data.
+    explanation: |
+      All four measures reduce the model's effective capacity or the cues it can memorize. Weight decay
+      multiplies the weights by $(1-\eta\lambda)$ before each data step [^2]; dropout injects noise into the
+      hidden units [^1]; early stopping uses the validation curve to stop in time [^1]; and augmentation adds
+      the kinds of variation seen across hospitals, so only features that survive them stay useful [^1].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1141, Part 4, question 2; Lecture 3, slides 59, 62–63 and 65–67
+      - source: d2l
+        locator: Sec. 2.7.1.2 Weight Decay in the Gradient Step
+        url: https://d2l.ai/chapter_linear-regression/weight-decay.html
+    source:
+      id: ncu-intro-dl
+      ref: final-1141/p4-q02b
+    status: reviewed
+    reviewed_by: claude
+  - id: training-200
+    type: short_answer
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1141
+      - weight-decay
+      - l2-regularization
+    question: |
+      With an L2 penalty $\frac{\lambda}{2}w^2$ and plain gradient descent, a weight is updated as
+      $w \leftarrow (1-\eta\lambda)\,w - \eta\,\partial L/\partial w$. For a weight that the data no longer
+      support, $\partial L/\partial w = 0$. Starting from $w = 1.5$ with $\eta = 0.05$ and $\lambda = 0.2$,
+      what is $w$ after 100 updates? Give three decimals.
+    answer:
+      numeric: 0.549
+      tolerance: 0.002
+      model: Each step multiplies w by 1 − 0.05·0.2 = 0.99, so w = 1.5 · 0.99^100 ≈ 1.5 · 0.366 ≈ 0.549
+    explanation: |
+      With no data gradient the update is pure decay: $w_{100} = (1-\eta\lambda)^{100} w_0 = 0.99^{100}\cdot 1.5
+      \approx 0.549$. Weights that do not help reduce the loss shrink steadily towards zero, which is how
+      weight decay removes capacity the data do not justify [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1141, Part 4, question 2; Lecture 3, slides 62 and 65
+      - source: d2l
+        locator: Sec. 2.7.1.2 Weight Decay in the Gradient Step
+        url: https://d2l.ai/chapter_linear-regression/weight-decay.html
+    source:
+      id: ncu-intro-dl
+      ref: final-1141/p4-q02c
+    status: reviewed
+    reviewed_by: claude
+  - id: training-201
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1141
+      - overfitting
+      - regularization
+    question: |
+      The click model risks overfitting to each user's most recent interactions. Which measures help
+      against this? Select all that apply.
+    options:
+      - text: Dropout and weight decay, with early stopping on a validation set taken from a later time period
+        correct: true
+      - text: Attention over the full history, so learned weights can draw on relevant older articles
+        correct: true
+      - text: Training on long history windows sampled from many users, not only the last few clicks
+        correct: true
+      - text: Training only on each user's last few clicks, since they best reflect current taste
+        why: This throws away the long-term signal and makes the model fit short-term noise even more.
+      - text: Choosing hyperparameters on a random split that mixes future interactions into training
+        why: Random splits leak future behaviour into training and make validation scores look better than real deployment.
+    explanation: |
+      Recent clicks are numerous and easy to fit, so a flexible model can memorize short-term noise and
+      lose stable preferences. Regularization (dropout, weight decay, early stopping) limits that
+      memorization [^1][^2]; attention lets the model weight older but relevant events [^1]; and a
+      time-ordered validation split measures what actually matters — predicting future clicks [^1][^3].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1141, Part 5; Lecture 3, slides 56 and 63–67; Lecture 7, slide 12
+      - source: d2l
+        locator: Sec. 4.6 Dropout
+        url: https://d2l.ai/chapter_multilayer-perceptrons/dropout.html
+      - title: 'Wikipedia: Training, validation, and test data sets'
+        url: https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets
+        locator: Validation data set
+    source:
+      id: ncu-intro-dl
+      ref: final-1141/p5-c
     status: reviewed
     reviewed_by: claude
