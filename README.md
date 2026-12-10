@@ -3,7 +3,7 @@
 Active-recall quiz bank for AI/ML/DL: exam-style questions with LaTeX, cited explanations, timed
 mock exams and spaced repetition. Free static site on GitHub Pages.
 
-> **Status: v0.7.0 + unreleased — 4204 questions, all reviewed, with CE6146 exam prep (every
+> **Status: v0.8.0 — 4204 questions, all reviewed, with CE6146 exam prep (every
 > content slide of Lectures 1–9 and every item of Exercises 1–10 and three past final exams
 > covered, course questions drawn more often in tests), spaced repetition, topic notes, search,
 > offline use and a Vietnamese interface; live at <https://mtoan651.github.io/ml-recall/>.**
@@ -57,9 +57,9 @@ and Audio courses, Microsoft AI, ML and Data Science for Beginners, Google's ML 
 ML courses, MMLU-Redux and 100 NumPy exercises; exercises adapted from *Dive into Deep Learning*,
 Gutmann's pen-and-paper exercises, *Deep Learning Interviews*, MIT OpenCourseWare, NPTEL,
 Neuromatch Academy, Kaggle Learn, UBC courses, LLMs-from-scratch, Tensor Puzzles and more; and the
-CE6146 course exercises and lectures. See [docs/sources.md](docs/sources.md) for all 68
-registered sources (66 external, including those used only as references or ruled out) and
-their licenses.
+CE6146 course exercises, lectures and past final exams. See [docs/sources.md](docs/sources.md)
+for all 68 registered sources (66 external, including those used only as references or ruled
+out) and their licenses.
 
 ## Quick start
 
@@ -132,7 +132,7 @@ docs/                   project handbook
 | [figures](docs/figures.md) | diagrams and plots |
 | [conventions](docs/conventions.md) | naming, ids, versioning, code style, release checklist |
 | [git-workflow](docs/git-workflow.md) | branches, PRs, GitHub setup, CI |
-| [roadmap](docs/roadmap.md) | v0.1 → v0.7, and what comes next |
+| [roadmap](docs/roadmap.md) | v0.1 → v0.8, and what comes next |
 
 ## License
 

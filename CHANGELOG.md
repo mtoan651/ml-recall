@@ -5,6 +5,15 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-10
+
+CE6146 past final exams: every item of the 112-1, 113-1 and 114-1 finals in the bank, practised
+per exam on `/ce6146/`.
+
+Bank: 4204 questions, all reviewed (56 by the owner, 4148 by Claude, "AI-checked"), 8 retired —
+dl 1366, ml 986, math 501, ai 312, practice 258, nlp 222, rl 174, llm 138, cv 126, gen 121; 1246
+from the CE6146 slides, exercises and past exams; 57 topics, each with a note; 458 glossary terms.
+
 ### Added
 
 - **Past CE6146 final exams** (112-1, 113-1, 114-1) on `/ce6146/`, above the lectures: every
@@ -434,7 +443,8 @@ llm 20, rl 12, cv 10, gen 10.
 Bank: 333 questions (328 draft, 5 reviewed) — ml 97, dl 77, nlp 47, practice 27, ai 20, llm 20,
 math 13, rl 12, cv 10, gen 10.
 
-[Unreleased]: https://github.com/mtoan651/ml-recall/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/mtoan651/ml-recall/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/mtoan651/ml-recall/releases/tag/v0.8.0
 [0.7.0]: https://github.com/mtoan651/ml-recall/releases/tag/v0.7.0
 [0.6.0]: https://github.com/mtoan651/ml-recall/releases/tag/v0.6.0
 [0.5.0]: https://github.com/mtoan651/ml-recall/releases/tag/v0.5.0
