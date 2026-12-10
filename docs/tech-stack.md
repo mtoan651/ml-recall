@@ -17,6 +17,28 @@
 | Hosting | GitHub Pages via GitHub Actions | free, deploys on merge to `main` |
 | Figures | matplotlib via `mlrecall.figstyle` (plots, small trees and diagrams, equations), Excalidraw (free-form), committed as SVG | see [figures.md](figures.md) |
 
+## Versions
+
+Table 1. Versions in use after the stack upgrade of 2026-12-10. The lockfiles (`pnpm-lock.yaml`,
+`uv.lock`) are the exact record; this table is a summary.
+
+| Component | Version | Note |
+| --- | --- | --- |
+| Node.js | 26 LTS (26.15 local) | `engines.node >= 26`; CI `node-version: 26` |
+| pnpm | 12.28 | `packageManager`; settings and the KaTeX override in `pnpm-workspace.yaml` |
+| Astro, @astrojs/react | 7.4, 7.1 | |
+| React | 19.3 | |
+| TypeScript | 6.0 | held at 6.x: `@astrojs/check` 0.9.12 (`pnpm check`) accepts only `typescript ^5 \|\| ^6` |
+| Tailwind CSS | 4.3 | |
+| KaTeX, Shiki | 0.19, 4.6 | one KaTeX version (pnpm catalog) |
+| Pagefind | 1.6 | |
+| ts-fsrs | 6.0 | FSRS-6 model via the legacy `fsrs()` API ([web-app](web-app.md#review-spaced-repetition)) |
+| Biome, Vitest | 2.6, 5.1 | Biome's Markdown and YAML formatters are off (`biome.json`) |
+| Python | ≥ 3.12 (3.13 local) | kept as is by the owner's decision (2026-12-10) |
+| uv | 0.13.13 | same version pinned in CI (`setup-uv` v10.4.2) |
+| pydantic, ruamel.yaml, pyarrow | 2.14, 0.19, 26.0 | |
+| ruff, pytest, matplotlib | 0.17, 9.2, 3.11 | |
+
 ## Alternatives considered
 
 - **Vanilla HTML/JS** (like the reference repo): zero setup, but no schema validation, no
