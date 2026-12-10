@@ -27,11 +27,13 @@
 
 ## Architecture (v0.2 target)
 
-```text
-YAML bank ──(Astro content collections + Zod mirror of the pydantic schema)──▶ static pages
-           ──(build-time Markdown → HTML with KaTeX/Shiki)──▶ JSON props ──▶ React quiz island
-                                                                   └─▶ localStorage (progress by question id)
-```
+The YAML bank is turned into static pages and JSON props at build time; in the browser a React
+island runs the quiz and keeps progress in localStorage.
+
+![Architecture diagram. The YAML bank in src/content/ feeds static pages through Astro content collections and the Zod mirror of the pydantic schema, and JSON props through build-time Markdown to HTML with KaTeX and Shiki. The JSON props load the React quiz island, which stores answers and scores in localStorage by question id.](diagrams/architecture.excalidraw.svg)
+
+*Figure 1. Architecture of the site (v0.2 target, still current). Source: Excalidraw scene
+embedded in [`diagrams/architecture.excalidraw.svg`](diagrams/architecture.excalidraw.svg).*
 
 The pydantic model in `tools/mlrecall/schema.py` stays the single source of truth; the Zod schema
 in the web app mirrors it and the build fails on any mismatch.

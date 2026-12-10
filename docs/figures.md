@@ -113,3 +113,30 @@ match.
 
 Render slide pages to PNG (PyMuPDF), let Claude Code read the image and write the question plus a
 figure generator that **redraws** the idea; never commit the original slide image.
+
+## Diagrams in these docs
+
+Figures in the project docs (`docs/`, README) are drawn in **Excalidraw** and embedded as SVG.
+Do not draw them in Markdown: no ASCII or box-drawing art in code blocks, no Mermaid.
+Directory trees and command listings are text, not figures, and stay in code blocks.
+
+- **One file per diagram:** `docs/diagrams/<name>.excalidraw.svg`, exported with *Embed scene*.
+  The SVG is both the image and the editable source, so there is no separate `.excalidraw`
+  file to keep in sync.
+  Biome skips `docs/diagrams/` (`biome.json`): the alt text lives in the Markdown, not in the SVG.
+- **Edit it** in VS Code with the Excalidraw extension (`pomdtr.excalidraw-editor`). It opens
+  and saves `*.excalidraw.svg` directly. Or open the file on <https://excalidraw.com> and export
+  it again as SVG with *Embed scene* on.
+- **Style:** white background, the Excalidraw palette (blue = sources, yellow = steps, green =
+  outputs, violet = browser code, red = stored state), text in Helvetica (font 2), so the SVG
+  embeds no font files. Label every arrow with what flows along it, and use the same names as
+  the text.
+- **Embed it** with alt text that states the message. Put a numbered caption below it in
+  italics: `*Figure N. … Source: Excalidraw scene embedded in [diagrams/<name>.excalidraw.svg](…).*`.
+  Add one to three sentences of text that carry the same message.
+
+| Diagram | Used in |
+| --- | --- |
+| [content-pipeline](diagrams/content-pipeline.excalidraw.svg) | [content-pipeline.md](content-pipeline.md) |
+| [architecture](diagrams/architecture.excalidraw.svg) | [tech-stack.md](tech-stack.md#architecture-v02-target) |
+| [web-app-data-flow](diagrams/web-app-data-flow.excalidraw.svg) | [web-app.md](web-app.md#how-data-flows) |
