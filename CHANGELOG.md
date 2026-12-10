@@ -24,6 +24,10 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
   @astrojs/react 7.1, React 19.3.1, Tailwind CSS 4.3.5, Shiki 4.6, KaTeX 0.19.1, Pagefind 1.6,
   Vitest 5.1, Biome 2.6, @astrojs/check 0.9.12. Biome 2.6 can format Markdown and YAML; that stays
   off (`biome.json`), so the docs and the bank keep their hand-wrapped layout.
+- Python tooling (stack upgrade, phase 2): uv 0.13.13, pinned in CI too (`setup-uv` v10.4.2);
+  Python dependencies to their latest releases (ruff 0.17, pytest 9.2, pydantic 2.14.4, pyarrow
+  26.0.1, markdownify 1.2.4, Pillow 13). Python itself stays as it is (`requires-python >= 3.12`).
+  The question figures re-render byte for byte.
 
 ## [0.8.0] — 2026-12-10
 
