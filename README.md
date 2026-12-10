@@ -72,7 +72,7 @@ uv run mlr import all --dry-run   # re-run importers (idempotent)
 uv run mlr stats --topics         # per-topic counts
 ```
 
-Quiz website — requires Node 24 and [pnpm](https://pnpm.io/):
+Quiz website — requires Node 26 and [pnpm](https://pnpm.io/):
 
 ```bash
 pnpm install

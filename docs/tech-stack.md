@@ -13,7 +13,7 @@
 | Progress | `localStorage`; [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) for spaced repetition (v0.5) | no backend |
 | Search (v0.5) | Pagefind | static search |
 | Lint / format / test | ruff + pytest (Python); Biome + Vitest (TypeScript) | one tool per job, minimal config |
-| Runtime / packages | Node 24 LTS + pnpm (via fnm) for the web app | |
+| Runtime / packages | Node 26 LTS + pnpm 12 (via fnm) for the web app | |
 | Hosting | GitHub Pages via GitHub Actions | free, deploys on merge to `main` |
 | Figures | matplotlib via `mlrecall.figstyle` (plots, small trees and diagrams, equations), Excalidraw (free-form), committed as SVG | see [figures.md](figures.md) |
 
