@@ -47,17 +47,20 @@ function toStored(card: Card): StoredCard {
   ];
 }
 
+/** The FSRS states as numbers (ts-fsrs 6 `State` is a constant object, not a numeric enum). */
+const STATES: ReadonlySet<number> = new Set(Object.values(State));
+const isState = (n: number): n is State => STATES.has(n);
+
 function fromStored(value: unknown): Card | null {
   if (!Array.isArray(value) || value.length !== 8) return null;
   if (!value.every((v) => typeof v === "number" && Number.isFinite(v))) return null;
   const [due, stability, difficulty, scheduledDays, reps, lapses, state, lastReview] =
     value as StoredCard;
-  if (!(state in State) || reps < 0 || lapses < 0) return null;
+  if (!isState(state) || reps < 0 || lapses < 0) return null;
   return {
     due: new Date(due),
     stability,
     difficulty,
-    elapsed_days: 0,
     scheduled_days: scheduledDays,
     learning_steps: 0,
     reps,

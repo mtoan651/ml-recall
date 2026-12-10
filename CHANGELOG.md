@@ -32,6 +32,11 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
   26. pnpm 11+ ignores the `pnpm` field of `package.json`, so the KaTeX override moves to a new
   `pnpm-workspace.yaml` and uses the pnpm catalog (`katex: "catalog:"`) instead of the deprecated
   `$katex` reference; one KaTeX version is installed, as before.
+- Spaced repetition on ts-fsrs 6 (stack upgrade, phase 4), still with the FSRS-6 model (legacy
+  `fsrs()` API): cards stored by the site so far load and schedule exactly as before, checked by
+  new tests against values recorded with ts-fsrs 5. ts-fsrs 6 turned `State` into a constant
+  object, which would have made every stored card look invalid; `src/lib/srs.ts` now checks the
+  state by value. Fuzzed due dates use a new random generator, so they may differ by a day.
 
 ## [0.8.0] — 2026-12-10
 

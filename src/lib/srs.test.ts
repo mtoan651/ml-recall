@@ -1,4 +1,4 @@
-import { fsrs, Rating, State } from "ts-fsrs";
+import { fsrs, type Grade, Rating, State } from "ts-fsrs";
 import { describe, expect, it, vi } from "vitest";
 import {
   dueIds,
@@ -152,5 +152,67 @@ describe("due cards", () => {
 
   it("saves nothing without a store", () => {
     expect(() => saveCards({}, null)).not.toThrow();
+  });
+});
+
+/**
+ * Cards saved by the site on ts-fsrs 5 must load and schedule exactly as before the upgrade to
+ * ts-fsrs 6 (legacy `fsrs()`, FSRS-6 model). Expected values were recorded with ts-fsrs 5.4.2;
+ * times are absolute (UTC) so the test does not depend on the local time zone.
+ */
+describe("cards stored by ts-fsrs 5", () => {
+  const U0 = Date.UTC(2026, 9, 12, 2, 0, 0);
+  const stored = {
+    new: [U0, 0, 0, 0, 0, 0, State.New, 0],
+    review: [U0 + 3 * DAY, 3.1262, 5.3, 3, 1, 0, State.Review, U0],
+    lapsed: [U0 + 10 * DAY, 12.5, 7.1, 10, 4, 1, State.Review, U0 - 2 * DAY],
+    relearning: [U0 + DAY, 0.8, 8.4, 1, 6, 2, State.Relearning, U0],
+    learning: [U0, 0.5, 6, 0, 1, 0, State.Learning, U0 - DAY],
+  };
+  const load = () => loadCards(memoryStore({ [SRS_KEY]: JSON.stringify(stored) }));
+  const nextOf = (id: keyof typeof stored, grade: Grade) => {
+    const card = load()[id];
+    if (!card) throw new Error(`card ${id} not loaded`);
+    const next = reviewCard(card, card.due.getTime() + DAY, grade, exact);
+    return [
+      next.due.getTime(),
+      Number(next.stability.toFixed(6)),
+      Number(next.difficulty.toFixed(6)),
+      next.scheduled_days,
+      next.reps,
+      next.lapses,
+      next.state,
+    ];
+  };
+
+  it("loads every state and rejects unknown ones", () => {
+    expect(Object.keys(load()).sort()).toEqual(
+      ["lapsed", "learning", "new", "relearning", "review"].sort(),
+    );
+    const bad = loadCards(
+      memoryStore({ [SRS_KEY]: JSON.stringify({ x: [U0, 1, 5, 1, 1, 0, 7, U0] }) }),
+    );
+    expect(bad).toEqual({});
+    expect(load().relearning?.state).toBe(State.Relearning);
+  });
+
+  it("schedules them as ts-fsrs 5 did", () => {
+    expect(nextOf("new", Rating.Easy)).toEqual([1792548000000, 8.2956, 1, 8, 1, 0, 2]);
+    expect(nextOf("review", Rating.Good)).toEqual([
+      1793239200000, 12.547545, 5.289928, 13, 2, 0, 2,
+    ]);
+    expect(nextOf("lapsed", Rating.Again)).toEqual([1792893600000, 1.530329, 9.032018, 2, 5, 2, 2]);
+    expect(nextOf("relearning", Rating.Good)).toEqual([
+      1792202400000, 2.88361, 8.386828, 3, 7, 2, 2,
+    ]);
+  });
+
+  it("gives a new card the same first interval", () => {
+    const card = reviewCard(undefined, U0, Rating.Good, exact);
+    expect([card.due.getTime(), card.scheduled_days, card.state]).toEqual([
+      1792029600000,
+      3,
+      State.Review,
+    ]);
   });
 });
