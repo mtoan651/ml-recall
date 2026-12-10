@@ -6,8 +6,8 @@ browser's `localStorage`.
 
 ## Run it
 
-Requires Node 24 and pnpm (see [tech-stack](tech-stack.md)); the pnpm version is pinned by
-`packageManager` in `package.json`.
+Requires Node 26 and pnpm 12 (see [tech-stack](tech-stack.md)); the pnpm version is pinned by
+`packageManager` in `package.json`, and pnpm settings live in `pnpm-workspace.yaml`.
 
 ```bash
 pnpm install
@@ -68,9 +68,9 @@ Shiki → rehype-stringify.
 - **Math** is rendered by KaTeX at build time; an unsupported command fails the build with the
   question id and field. KaTeX "strict" findings are printed as warnings. The KaTeX CSS
   (fonts bundled, no CDN) must come from the same KaTeX version that rehype-katex renders
-  with: `rehype-katex` and `remark-math` ask for `^0.16`, so `pnpm.overrides` in
-  `package.json` (`"katex": "$katex"`) makes every package use the version of our own `katex`
-  dependency — `pnpm why katex` must list one version.
+  with: `rehype-katex` and `remark-math` ask for `^0.16`, so `pnpm-workspace.yaml` puts the
+  version in the pnpm catalog (`katex: ^0.19.1`) and overrides every `katex` with it
+  (`katex: "catalog:"`, also used by `package.json`) — `pnpm why katex` must list one version.
 - **Code** fences are highlighted by Shiki (`github-light` / `github-dark` via CSS variables);
   languages load on demand, unknown ones fall back to plain text.
 - **Citations.** `[^n]` markers in the question, options, `why`, explanation or model answer

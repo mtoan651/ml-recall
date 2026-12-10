@@ -17,7 +17,7 @@ uv run mlr extract <pdf|dir> [--colors]  # PDF → .cache/extract/<name>.md, one
 uv run mlr glossary [--check]    # EN–VI glossary from d2l-vi → src/content/glossary.yaml
 uv run pytest && uv run ruff check . && uv run ruff format --check .
 
-pnpm install && pnpm dev         # web app at http://localhost:4321/ml-recall/ (Node 24 + pnpm)
+pnpm install && pnpm dev         # web app at http://localhost:4321/ml-recall/ (Node 26 + pnpm 12)
 pnpm lint && pnpm test && pnpm check && pnpm build   # must pass before committing web changes
 ```
 

@@ -28,6 +28,10 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
   Python dependencies to their latest releases (ruff 0.17, pytest 9.2, pydantic 2.14.4, pyarrow
   26.0.1, markdownify 1.2.4, Pillow 13). Python itself stays as it is (`requires-python >= 3.12`).
   The question figures re-render byte for byte.
+- Runtime (stack upgrade, phase 3): Node 26 LTS (local and CI) and pnpm 12.28; `@types/node`
+  26. pnpm 11+ ignores the `pnpm` field of `package.json`, so the KaTeX override moves to a new
+  `pnpm-workspace.yaml` and uses the pnpm catalog (`katex: "catalog:"`) instead of the deprecated
+  `$katex` reference; one KaTeX version is installed, as before.
 
 ## [0.8.0] — 2026-12-10
 
