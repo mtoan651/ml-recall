@@ -3,11 +3,11 @@
 GitHub Flow for a single maintainer: **`main` + short-lived branches**, every change lands as one
 squash commit. No `develop`/`release`/`hotfix` branches.
 
-```text
-main ──●────────────●────────────●──────▶   each ● = one squashed PR (auto-deploys from v0.2)
-        \          /  \          /
-         content/cnn   feat/exam-mode
-```
+![Branch diagram. The main line is protected. Two short-lived branches, content/cnn-lecture-5 and feat/exam-mode, each leave main, collect free-form commits and return as one squashed commit. Each merge to main deploys to GitHub Pages once CI is green; a release PR is tagged vX.Y.Z.](diagrams/git-workflow.excalidraw.svg)
+
+*Figure 1. GitHub Flow in this repository: each branch lands on `main` as one squashed commit.
+Source: Excalidraw scene embedded in
+[`diagrams/git-workflow.excalidraw.svg`](diagrams/git-workflow.excalidraw.svg).*
 
 ## Rules
 

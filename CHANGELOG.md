@@ -16,10 +16,10 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
   Imported and adapted questions keep their source's licence, and so does the d2l-vi glossary.
   Updated in the README, `LICENSE-CONTENT.md`, the site footer, `sources.yaml` and the package
   metadata.
-- Docs: the three text-art diagrams (content pipeline, architecture, web-app data flow) are now
-  Excalidraw drawings embedded as SVG (`docs/diagrams/*.excalidraw.svg`, scene embedded so they
-  stay editable), with alt text and captions. Rule in `docs/figures.md`: diagrams in the docs
-  are drawn in Excalidraw, never in Markdown.
+- Docs: the four text-art diagrams (content pipeline, architecture, web-app data flow, git flow)
+  are now Excalidraw drawings embedded as SVG (`docs/diagrams/*.excalidraw.svg`, scene embedded
+  so they stay editable), with alt text and captions. Rule in `docs/figures.md`: diagrams in the
+  docs are drawn in Excalidraw, never in Markdown.
 
 ## [0.8.0] — 2026-12-10
 

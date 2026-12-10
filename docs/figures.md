@@ -140,3 +140,4 @@ Directory trees and command listings are text, not figures, and stay in code blo
 | [content-pipeline](diagrams/content-pipeline.excalidraw.svg) | [content-pipeline.md](content-pipeline.md) |
 | [architecture](diagrams/architecture.excalidraw.svg) | [tech-stack.md](tech-stack.md#architecture-v02-target) |
 | [web-app-data-flow](diagrams/web-app-data-flow.excalidraw.svg) | [web-app.md](web-app.md#how-data-flows) |
+| [git-workflow](diagrams/git-workflow.excalidraw.svg) | [git-workflow.md](git-workflow.md) |
