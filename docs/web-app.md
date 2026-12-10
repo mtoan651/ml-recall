@@ -26,29 +26,14 @@ flip the ones you verified to `reviewed` in the YAML.
 
 ## How data flows
 
-```text
-src/content/quizzes/<domain>/<topic>.yaml ─┐
-src/content/taxonomy.yaml ─────────────────┼─▶ content collections (src/content.config.ts)
-src/content/sources.yaml ──────────────────┘     validated by the Zod mirror (src/lib/schema.ts)
-                                                     │
-                                                     ▼
-                         src/lib/bank.ts — joins collections, checks cross-references,
-                         drops retired questions, renders Markdown (src/lib/markdown.ts)
-                                                     │  QuizQuestion props (src/lib/types.ts)
-                                                     ▼
-              pages: /  ·  /topics/<topic>/  ·  /tags/  ·  /tags/<tag>/  ·  /q/<id>/  ·  /search/
-                     /topics/<topic>/exam/  ·  /tags/<tag>/exam/
-                     /exam/ · /review/ · /mistakes/ · /progress/  (question index only: toCatalog;
-                                                        /exam/ also the tag index: toCatalogTags)
-              data:  /data/q/<id>.json  (one rendered question each, fetched by those pages)
-                                                     │  client:load
-                                                     ▼
-              React islands: src/components/Quiz.tsx (practice) and Exam.tsx (timed test),
-              MixedExam.tsx, Mistakes.tsx, Progress.tsx — session state (src/lib/session.ts,
-              src/lib/exam.ts), grading (src/lib/grading.ts), shuffling (src/lib/shuffle.ts),
-              index logic (src/lib/catalog.ts), fetching (src/lib/fetch.ts), progress in
-              localStorage (src/lib/storage.ts)
-```
+Three content files become validated collections; `src/lib/bank.ts` joins them and renders
+everything at build time; pages and per-question JSON files carry the result to React islands in
+the browser.
+
+![Data-flow diagram. The question YAML files, taxonomy.yaml and sources.yaml feed the content collections, validated by the Zod mirror. src/lib/bank.ts joins them, checks cross-references, drops retired questions and renders Markdown. It produces static pages and one JSON data file per question. The pages load the React islands (Quiz, Exam, MixedExam, Mistakes, Progress), which fetch the JSON files and keep progress in localStorage.](diagrams/web-app-data-flow.excalidraw.svg)
+
+*Figure 1. How data flows from the YAML bank to the browser. Source: Excalidraw scene embedded in
+[`diagrams/web-app-data-flow.excalidraw.svg`](diagrams/web-app-data-flow.excalidraw.svg).*
 
 1. **Load + validate.** `src/content.config.ts` defines three collections: `quizzes` (glob over
    `src/content/quizzes/**/*.yaml`, one entry per topic file), `domains` (taxonomy, with an

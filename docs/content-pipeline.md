@@ -2,11 +2,14 @@
 
 How questions get into the bank, and the quality bar they must meet.
 
-```text
-                       ┌─ open-licensed quiz sets ──▶ mlr import <source> ─▶ curation ─┐
-sources.yaml ──────────┤                                                               ├─▶ draft ─▶ review ─▶ reviewed
-                       └─ course materials ───────▶ extract ─▶ generate (Claude) ───┘      (mlr check at every step)
-```
+Questions enter the bank by two paths and meet in one review step. Path A imports open-licensed
+quiz sets; Path B writes questions from course materials. Both produce `draft` questions, which
+become `reviewed` after review, and `uv run mlr check` runs at every step.
+
+![Flow chart. src/content/sources.yaml lists the sources. Open-licensed quiz sets go through mlr import and curation; CE6146 course materials go through mlr extract and generation with Claude Code. Both give draft questions; a pull request review turns them into reviewed questions.](diagrams/content-pipeline.excalidraw.svg)
+
+*Figure 1. The two paths into the bank (Path A: import, Path B: course materials). Source:
+Excalidraw scene embedded in [`diagrams/content-pipeline.excalidraw.svg`](diagrams/content-pipeline.excalidraw.svg).*
 
 ## Path A — import an open-licensed quiz set
 

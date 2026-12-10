@@ -115,7 +115,7 @@ schema/                 JSON Schemas exported from the pydantic model (editor au
 tools/mlrecall/         `mlr` CLI: schema, validation, importers
 tools/curation/         per-source curation decisions
 prompts/                prompt templates for generating questions with Claude Code
-docs/                   project handbook
+docs/                   project handbook; docs/diagrams/ holds its Excalidraw diagrams (SVG)
 .cache/                 git-ignored: upstream downloads, extracted course material
 ```
 
@@ -129,7 +129,7 @@ docs/                   project handbook
 | [web-app](docs/web-app.md) | the Astro site: data flow, rendering, grading rules, deploy |
 | [content-pipeline](docs/content-pipeline.md) | importing, generating, curation, quality bar, review checklist |
 | [sources](docs/sources.md) | the source registry: license, usage rules and import status for every source |
-| [figures](docs/figures.md) | diagrams and plots |
+| [figures](docs/figures.md) | question figures (plots, diagrams) and the Excalidraw diagrams of these docs |
 | [conventions](docs/conventions.md) | naming, ids, versioning, code style, release checklist |
 | [git-workflow](docs/git-workflow.md) | branches, PRs, GitHub setup, CI |
 | [roadmap](docs/roadmap.md) | v0.1 → v0.8, and what comes next |

@@ -51,6 +51,8 @@ pnpm lint && pnpm test && pnpm check && pnpm build   # must pass before committi
   2026-10-11; see `docs/sources.md`), and do not cite them. Bans on *training* models only don't
   apply — we don't train.
 - Keep imported questions that show pictures: redraw them from code (`docs/figures.md`), don't drop them.
+- Diagrams in the docs are Excalidraw files embedded as SVG (`docs/diagrams/<name>.excalidraw.svg`,
+  `docs/figures.md#diagrams-in-these-docs`); never draw them in Markdown (ASCII art, Mermaid).
 - Keep and fix rather than drop or retire: drop an upstream item only for a content reason
   (`docs/content-pipeline.md#curation`), and record every bank edit of an imported question
   as a curation `fix` so a fresh import reproduces it (`uv run mlr sync-curation` does this).
