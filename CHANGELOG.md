@@ -20,6 +20,10 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
   are now Excalidraw drawings embedded as SVG (`docs/diagrams/*.excalidraw.svg`, scene embedded
   so they stay editable), with alt text and captions. Rule in `docs/figures.md`: diagrams in the
   docs are drawn in Excalidraw, never in Markdown.
+- Web dependencies to their latest minor and patch releases (stack upgrade, phase 1): Astro 7.4,
+  @astrojs/react 7.1, React 19.3.1, Tailwind CSS 4.3.5, Shiki 4.6, KaTeX 0.19.1, Pagefind 1.6,
+  Vitest 5.1, Biome 2.6, @astrojs/check 0.9.12. Biome 2.6 can format Markdown and YAML; that stays
+  off (`biome.json`), so the docs and the bank keep their hand-wrapped layout.
 
 ## [0.8.0] — 2026-12-10
 

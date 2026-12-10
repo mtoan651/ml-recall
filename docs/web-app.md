@@ -15,7 +15,8 @@ pnpm dev          # http://localhost:4321/ml-recall/ — reloads on YAML edits
 pnpm build        # static site in dist/ (fails on any schema / Markdown / math error),
                   # then dist/sw.js (offline support) and the Pagefind search index
 pnpm preview      # serve dist/ locally
-pnpm lint         # Biome (lint + format check); `pnpm format` fixes what it can
+pnpm lint         # Biome (lint + format check); `pnpm format` fixes what it can.
+                  # Markdown and YAML are not formatted (biome.json)
 pnpm test         # Vitest: grading, shuffle, citations, session, exam, storage, schema mirror,
                   # translations (every key translated, no dead keys)
 pnpm check        # astro check (TypeScript, strict)
