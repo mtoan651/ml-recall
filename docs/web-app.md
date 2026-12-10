@@ -274,6 +274,11 @@ learner picks.
   without answers don't download it). FSRS defaults (90 % target retention), days-based
   (`enable_short_term: false`: no same-day learning steps), with fuzz. A card is **due** on the
   local day of its due date or later (`dueIds`, `endOfDay`).
+- **Model.** ts-fsrs 6 with the FSRS-6 model, through its legacy `fsrs()` API (deprecated, so
+  `pnpm check` lists hints). ts-fsrs 6 defaults to FSRS-7 in `DefaultScheduler`, but its
+  migration guide keeps cards without a full review history on FSRS-6, and ml-recall stores
+  only each card's current state. Cards saved under ts-fsrs 5 load and schedule exactly as
+  before (`srs.test.ts`, "cards stored by ts-fsrs 5"); only fuzzed due dates may shift by a day.
 - **Backfill.** Results stored before scheduling existed (or imported from another browser)
   get a card on first visit: one review at the time of the stored result (`withBackfill`).
 - **Page.** "N questions due", **Review N now** (at most 50 per round, most overdue first),
