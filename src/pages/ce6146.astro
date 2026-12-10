@@ -13,6 +13,7 @@ import {
   COURSE_LECTURES,
   COURSE_TAG,
   COURSE_UPCOMING,
+  FINAL_EXAM_MINUTES,
 } from "../lib/course";
 import { planExam } from "../lib/exam";
 import { msg } from "../lib/i18n";
@@ -30,7 +31,12 @@ const units = (list: typeof COURSE_LECTURES) =>
     .filter((u) => u.ids.length > 0)
     .map((u) => ({ ...u, test: planExam(u.ids.length).count }));
 const groups = [
-  { id: "exams", heading: msg("From past final exams"), units: units(COURSE_EXAMS) },
+  {
+    id: "exams",
+    heading: msg("From past final exams"),
+    // Taken whole, like the real exam: every question in two hours.
+    units: units(COURSE_EXAMS).map((u) => ({ ...u, test: FINAL_EXAM_MINUTES, whole: true })),
+  },
   { id: "lectures", heading: msg("From the lecture slides"), units: units(COURSE_LECTURES) },
   { id: "exercises", heading: msg("From the in-class exercises"), units: units(COURSE_EXERCISES) },
 ];
@@ -94,7 +100,7 @@ const button = "rounded-lg border border-line-strong px-4 py-2 text-sm font-medi
                 <T k="{n} questions" one="{n} question" n={u.ids.length} />
                 {u.test > 0 && (
                   <a href={tagExamUrl(u.tag)} class="-my-1 rounded-md px-1.5 py-1 font-medium text-accent underline-offset-2 hover:underline">
-                    <T k="Test · {n} min" n={u.test} />
+                    {"whole" in u ? <T k="Full exam · {n} min" n={u.test} /> : <T k="Test · {n} min" n={u.test} />}
                   </a>
                 )}
               </span>

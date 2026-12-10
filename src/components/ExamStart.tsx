@@ -73,7 +73,10 @@ export function ExamStart({
 }: ExamStartProps) {
   const t = useT();
   const n = plan.count;
-  const size = t.n(n, "{n} question · {n} minute", "{n} questions · {n} minutes");
+  const minutes = Math.round(plan.durationMs / 60_000);
+  const size = plan.whole
+    ? t.n(n, "{n} question · {minutes} minutes", "{n} questions · {minutes} minutes", { minutes })
+    : t.n(n, "{n} question · {n} minute", "{n} questions · {n} minutes");
   const last = lastAttempt(history);
   const available = reviewedOnly
     ? t.n(plan.available, "{n} reviewed question", "{n} reviewed questions")
@@ -94,9 +97,13 @@ export function ExamStart({
         {size}
       </h2>
       <p className="mt-2 text-muted">
-        {scope.kind === "tag"
-          ? t.rich("Random questions from the tag {title}, a new set every time.", { title: name })
-          : t.rich("Random questions from {title}, a new set every time.", { title: name })}
+        {plan.whole
+          ? t.rich("Every question of {title}, in a new order every time.", { title: name })
+          : scope.kind === "tag"
+            ? t.rich("Random questions from the tag {title}, a new set every time.", {
+                title: name,
+              })
+            : t.rich("Random questions from {title}, a new set every time.", { title: name })}
       </p>
 
       {plan.short && n > 0 && (
@@ -117,7 +124,12 @@ export function ExamStart({
       </h3>
       <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed marker:text-muted">
         <li>
-          {t("One minute per question. Move freely between questions and flag any to revisit.")}
+          {plan.whole
+            ? t(
+                "{n} minutes for the whole exam, as in the real one. Move freely between questions and flag any to revisit.",
+                { n: minutes },
+              )
+            : t("One minute per question. Move freely between questions and flag any to revisit.")}
         </li>
         <li>
           {t(

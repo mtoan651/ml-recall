@@ -44,6 +44,7 @@ export const VI: Readonly<Record<string, string>> = {
   "{n} question · {reviewed} reviewed": "{n} câu hỏi · {reviewed} câu đã duyệt",
   "{n} questions · {reviewed} reviewed": "{n} câu hỏi · {reviewed} câu đã duyệt",
   "Test · {n} min": "Kiểm tra · {n} phút",
+  "Full exam · {n} min": "Thi cả đề · {n} phút",
   "on {title}": "về {title}",
   "{answered} / {total} answered · {correct} correct":
     "đã trả lời {answered}/{total} · đúng {correct}",
@@ -248,6 +249,10 @@ export const VI: Readonly<Record<string, string>> = {
     "{n} câu · {n} phút · có điểm và lời giải khi kết thúc",
   "{n} questions · {n} min · score and explanations at the end":
     "{n} câu · {n} phút · có điểm và lời giải khi kết thúc",
+  "{n} question · {minutes} min · score and explanations at the end":
+    "{n} câu · {minutes} phút · có điểm và lời giải khi kết thúc",
+  "All {n} questions · {minutes} min · score and explanations at the end":
+    "Cả {n} câu · {minutes} phút · có điểm và lời giải khi kết thúc",
   "Take a test": "Làm bài kiểm tra",
   "Resume test": "Làm tiếp bài kiểm tra",
   "Test in progress · {n} min left": "Đang làm bài · còn {n} phút",
@@ -255,6 +260,12 @@ export const VI: Readonly<Record<string, string>> = {
   "Last {last} · Best {best}": "Lần gần nhất {last} · Tốt nhất {best}",
   "{n} question · {n} minute": "{n} câu · {n} phút",
   "{n} questions · {n} minutes": "{n} câu · {n} phút",
+  "{n} question · {minutes} minutes": "{n} câu · {minutes} phút",
+  "{n} questions · {minutes} minutes": "{n} câu · {minutes} phút",
+  "Every question of {title}, in a new order every time.":
+    "Toàn bộ câu hỏi của {title}, mỗi lần một thứ tự mới.",
+  "{n} minutes for the whole exam, as in the real one. Move freely between questions and flag any to revisit.":
+    "{n} phút cho cả đề, như khi thi thật. Bạn có thể chuyển qua lại giữa các câu và đánh dấu câu muốn xem lại.",
   "{n} question": "{n} câu hỏi",
   "{n} questions": "{n} câu hỏi",
   "{n} reviewed question": "{n} câu hỏi đã duyệt",

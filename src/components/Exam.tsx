@@ -15,6 +15,7 @@ import {
   isBetterAttempt,
   isExpired,
   planExam,
+  planWholeExam,
   type StoredQuestionInfo,
   scoreExam,
   timeUsedMs,
@@ -48,6 +49,11 @@ interface ExamProps {
   showTopic?: boolean;
   /** Questions per test (default `EXAM_MAX_QUESTIONS`). */
   maxQuestions?: number;
+  /**
+   * Take every question in this fixed time (a past final exam, `wholeExamMs`) instead of up to
+   * `maxQuestions` random ones at one minute each.
+   */
+  wholeExamMs?: number;
   /** Start a test as soon as the page is ready, unless one is resumed (mixed tests). */
   autoStart?: boolean;
   /** "New test" on the results: default back to the start screen. */
@@ -83,6 +89,7 @@ export default function Exam({
   scope,
   showTopic = false,
   maxQuestions,
+  wholeExamMs,
   autoStart = false,
   onNewTest,
 }: ExamProps) {
@@ -139,7 +146,11 @@ export default function Exam({
   /** Move focus to the new view (start screen or results) after a user action. */
   const moved = useRef(false);
 
-  const plan = planExam(reviewedOnly ? reviewedCount : poolCount, maxQuestions);
+  const available = reviewedOnly ? reviewedCount : poolCount;
+  const plan =
+    wholeExamMs === undefined
+      ? planExam(available, maxQuestions)
+      : planWholeExam(available, wholeExamMs);
 
   const dispatch = useCallback(
     (action: ExamAction) => setExam((state) => (state ? examReducer(state, action) : state)),
@@ -232,7 +243,8 @@ export default function Exam({
         reviewedOnly: only,
         layout: chosenLayout,
         now: Date.now(),
-        max: maxQuestions,
+        max: wholeExamMs === undefined ? maxQuestions : pool.length,
+        durationMs: wholeExamMs,
         weight: boost > 1 && boostable ? courseWeight(courseIds, boost) : undefined,
       });
       if (state.items.length === 0) return;
@@ -244,7 +256,7 @@ export default function Exam({
       const top = rootRef.current?.getBoundingClientRect().top ?? 0;
       if (top < 0) rootRef.current?.scrollIntoView({ block: "start" });
     },
-    [questions, scopeKey, maxQuestions, boostable, courseIds],
+    [questions, scopeKey, maxQuestions, wholeExamMs, boostable, courseIds],
   );
   const autoStarted = useRef(false);
 

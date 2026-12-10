@@ -169,6 +169,11 @@ the random draw happens in the browser from the questions embedded at build time
   `reviewed`.
 - **Size and time.** N = min(20, pool); time limit = N minutes. A smaller pool says so on the
   start screen ("This topic has 8 questions, so this test has 8 questions · 8 minutes").
+- **Whole exam.** A past final exam's tag (`COURSE_EXAMS`, see [CE6146](#ce6146-exam-prep)) is
+  taken whole, like the real exam: every question of the tag in `FINAL_EXAM_MINUTES` (120)
+  minutes, in a new order each time (`wholeExamMs` in `src/lib/course.ts` →
+  `planWholeExam` / `createExam({ durationMs })`). The start screen, the "Take a test" box and
+  the `/ce6146/` card ("Full exam · 120 min") say so; no mixed-test link is offered for it.
 - **Draw.** A random subset in random order; options shuffled with the practice rules
   (`shuffle: false` and true/false keep file order). Each test is a new draw. Uniform, except
   for **CE6146 course questions** (tag `ce6146`, written from the owner's course slides and
@@ -331,7 +336,8 @@ are not ml-recall backups, or from a newer format, are rejected with a message.
 (source `ncu-intro-dl`) carry the tag `ce6146` plus `ce6146-l01`… per lecture,
 `ce6146-ex01`… per exercise and `ce6146-final-1121`… per past final exam (`COURSE_EXAMS`, shown
 first). The page has a timed test and a mixed-test link over all of them,
-one card per lecture and exercise (practice = the tag page, a tag test, a progress bar), and the
+one card per exam, lecture and exercise (practice = the tag page, a tag test, a progress bar;
+an exam card's test is the [whole exam](#timed-tests) in 120 minutes), and the
 later syllabus weeks mapped to bank topics (`COURSE_UPCOMING`, with notes and test links and a
 [topic preset](#mixed-tests) over them). When questions from a new lecture's slides are added,
 move its week from `COURSE_UPCOMING` to `COURSE_LECTURES`. Linked from the header and the home
