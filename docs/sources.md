@@ -62,8 +62,8 @@ original questions. See [content-pipeline.md](content-pipeline.md#copyright-rule
 | 17 | [OpenStax Introductory Statistics 2e](https://openstax.org/details/books/introductory-statistics-2e) | **not used**: every OpenStax book page now says the book may not be "used in the training of" or "otherwise be ingested into" LLMs or generative AI without permission (checked 2026-10-11). We don't train models, but our pipeline feeds what it reads to an LLM, so we neither import nor fetch OpenStax (moved from Adapt on 2026-10-11) | CC-BY-NC-SA-4.0 |
 | 30 | [Deep-ML](https://www.deep-ml.com/problems) | ML coding problems | **not used**: its LICENSE is "Educational Use Only" — non-commercial, non-transferable — so not CC BY-SA compatible (it also bars use as ML training data, which we don't do) | proprietary |
 
-Internal sources: `original` (questions written here, CC BY-SA 4.0) and `ncu-intro-dl` (own course
-slides, `private`).
+Internal sources: `original` (questions written here, CC BY-NC-ND 4.0) and `ncu-intro-dl` (own
+course slides, `private`; the paraphrased questions are CC BY-NC-ND 4.0, see `LICENSE-CONTENT.md`).
 
 ## MMLU policy
 

@@ -23,8 +23,9 @@ export const VI: Readonly<Record<string, string>> = {
   Search: "Tìm kiếm",
   "{n} due today": "{n} câu đến hạn hôm nay",
   Code: "Mã nguồn",
-  "Questions keep their source's license (shown under each answer); original questions":
-    "Mỗi câu hỏi giữ giấy phép của nguồn (ghi dưới mỗi đáp án); câu hỏi tự soạn theo",
+  "Imported questions keep their source's license (shown under each answer); original and CE6146 questions and topic notes":
+    "Câu hỏi lấy từ nguồn ngoài giữ giấy phép của nguồn (ghi dưới mỗi đáp án); câu hỏi tự soạn, câu hỏi CE6146 và ghi chú chủ đề theo",
+  "all rights reserved": "bảo lưu mọi quyền",
   "Glossary (English – Vietnamese)": "Bảng thuật ngữ (Anh – Việt)",
   "Progress is stored only in this browser.": "Tiến độ chỉ được lưu trong trình duyệt này.",
   "Source on GitHub": "Mã nguồn trên GitHub",

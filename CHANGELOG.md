@@ -10,6 +10,12 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
 - Past final exams are tested whole, like the real exam: the test of each exam (112-1, 113-1,
   114-1) has every question of that exam in 2 hours instead of 20 random questions in 20
   minutes (`/ce6146/` card "Full exam · 120 min").
+- **Licences.** Source code is now © Toan M. Dinh, all rights reserved: no copying, modifying or
+  adapting it (`LICENSE`); versions up to v0.8.0 stay under MIT. The owner's content (original
+  questions, CE6146 questions and topic notes) is now CC BY-NC-ND 4.0, previously CC BY-SA 4.0.
+  Imported and adapted questions keep their source's licence, and so does the d2l-vi glossary.
+  Updated in the README, `LICENSE-CONTENT.md`, the site footer, `sources.yaml` and the package
+  metadata.
 
 ## [0.8.0] — 2026-12-10
 

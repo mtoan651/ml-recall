@@ -27,7 +27,7 @@ explanations. Fixed here:
 | quiz list hard-coded (`for i <= 10`) and fetched from raw.githubusercontent | content collections discovered at build time |
 | no source, topic, difficulty | `source`, `references`, taxonomy, `difficulty`, `tags` |
 | no math/code rendering | Markdown + KaTeX + code highlighting |
-| no validation, no license | schema + CI; MIT code, per-source content licenses |
+| no validation, no license | schema + CI; code all rights reserved, per-source content licenses |
 | fixed 25-minute timer, no progress | timer per question count; progress and spaced repetition (roadmap) |
 
 ## Branding
@@ -60,3 +60,4 @@ explanations. Fixed here:
 | 2026-10-09 | code MIT; each question under its source's license, originals CC BY-SA 4.0 | compatible with d2l (CC BY-SA) adaptations |
 | 2026-10-09 | GitHub Flow with squash merges | simplest flow for one maintainer |
 | 2026-10-10 | local layout `intro_dl/{materials,ml-recall}`: course files outside the repo, derived data in `.cache/` | copyrighted slides can never be committed by accident |
+| 2026-12-10 | code all rights reserved (was MIT up to v0.8.0); the owner's content (original and CE6146 questions, topic notes) CC BY-NC-ND 4.0 (was CC BY-SA 4.0); imported questions unchanged | owner's choice: no copying, modifying or adapting; supersedes the 2026-10-09 licence decision |

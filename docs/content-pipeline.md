@@ -144,6 +144,6 @@ verbatim, never committed (neither the files nor their extracted text).
 | `adapt` | import/adapt with attribution; keep the upstream license notice (THIRD_PARTY_NOTICES.md) |
 | `reference` | read and cite; write original questions (`source: original`) |
 | `private` | paraphrase into original questions; never commit the material |
-| `original` | written for this repo, CC BY-SA 4.0 |
+| `original` | written for this repo, CC BY-NC-ND 4.0 |
 
 `mlr check` rejects questions whose `source` is a `reference`-only source.

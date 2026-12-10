@@ -136,6 +136,10 @@ docs/                   project handbook
 
 ## License
 
-Code: [MIT](LICENSE). Content: each question under its source's license (some non-commercial); original questions
-CC BY-SA 4.0 — see [LICENSE-CONTENT.md](LICENSE-CONTENT.md) and
+Code: © Toan M. Dinh, **all rights reserved**. It is not open source: no copying, modifying or
+adapting it ([LICENSE](LICENSE)); versions up to v0.8.0 were MIT. Content: imported and adapted
+questions keep their source's license (some non-commercial). Original questions, CE6146
+questions and topic notes are under
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/): share them unchanged,
+with attribution, for non-commercial use only. See [LICENSE-CONTENT.md](LICENSE-CONTENT.md) and
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
