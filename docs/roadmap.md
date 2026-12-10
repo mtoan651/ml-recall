@@ -93,7 +93,7 @@ Versions follow [conventions.md#versioning](conventions.md#versioning).
 - [x] New topic Git & GitHub (`practice/git`) with a note; `/ce6146/` lists Lectures 1–9 and
   Exercises 1–10
 
-## Unreleased — CE6146 past final exams
+## v0.8.0 — CE6146 past final exams ✅
 
 - [x] Final exams 112-1, 113-1 and 114-1: every item paraphrased or mapped to an equivalent bank
   question (+141), tags `ce6146-final-<semester>`, a "From past final exams" group on `/ce6146/`
