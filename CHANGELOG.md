@@ -5,6 +5,12 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
 
 ## [Unreleased]
 
+### Changed
+
+- Past final exams are tested whole, like the real exam: the test of each exam (112-1, 113-1,
+  114-1) has every question of that exam in 2 hours instead of 20 random questions in 20
+  minutes (`/ce6146/` card "Full exam · 120 min").
+
 ## [0.8.0] — 2026-12-10
 
 CE6146 past final exams: every item of the 112-1, 113-1 and 114-1 finals in the bank, practised

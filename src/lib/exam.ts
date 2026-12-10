@@ -1,6 +1,7 @@
 /**
  * Timed tests ("exam mode", docs/web-app.md#timed-tests): N random questions of one topic or
- * tag in N minutes, no feedback until the test is submitted. Tests draw from the same question
+ * tag in N minutes, or a whole past final exam in a fixed time, no feedback until the test is
+ * submitted. Tests draw from the same question
  * bank as practice, every type included, with the same grading. Pure logic only — the island
  * (src/components/Exam.tsx) renders and dispatches, src/lib/storage.ts reads and writes.
  */
@@ -43,15 +44,29 @@ export interface ExamPlan {
   available: number;
   /** Questions in the test: min(max, available). */
   count: number;
-  /** Time limit in milliseconds: one minute per question. */
+  /** Time limit in milliseconds: one minute per question, or the fixed limit of a whole exam. */
   durationMs: number;
   /** True when the pool is smaller than a full test, so the test is shorter. */
   short: boolean;
+  /** True for a whole exam: every question of the pool in a fixed time (`planWholeExam`). */
+  whole: boolean;
 }
 
 export function planExam(available: number, max: number = EXAM_MAX_QUESTIONS): ExamPlan {
   const count = Math.max(0, Math.min(max, available));
-  return { available, count, durationMs: count * EXAM_MS_PER_QUESTION, short: available < max };
+  return {
+    available,
+    count,
+    durationMs: count * EXAM_MS_PER_QUESTION,
+    short: available < max,
+    whole: false,
+  };
+}
+
+/** A whole exam, like the real one: every question of the pool in `durationMs`. */
+export function planWholeExam(available: number, durationMs: number): ExamPlan {
+  const count = Math.max(0, available);
+  return { available, count, durationMs: count > 0 ? durationMs : 0, short: false, whole: true };
 }
 
 /**
@@ -138,6 +153,8 @@ export interface CreateExamOptions {
   max?: number;
   /** Draw weight by id (see `selectExamItems`); uniform when absent. */
   weight?: (id: string) => number;
+  /** Fixed time limit for the whole test (a past final exam); default one minute per question. */
+  durationMs?: number;
 }
 
 /** A new test over `pool` (already filtered with `examPool`). */
@@ -150,7 +167,8 @@ export function createExam(pool: readonly SessionInput[], options: CreateExamOpt
     flagged: [],
     position: 0,
     startedAt: options.now,
-    durationMs: items.length * EXAM_MS_PER_QUESTION,
+    durationMs:
+      items.length === 0 ? 0 : (options.durationMs ?? items.length * EXAM_MS_PER_QUESTION),
     reviewedOnly: options.reviewedOnly,
     layout: options.layout ?? DEFAULT_EXAM_LAYOUT,
   };

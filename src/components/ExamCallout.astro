@@ -3,7 +3,7 @@
  * "Take a test" call-to-action on topic and tag pages. Size and time are known at build time;
  * the last / best score and a test in progress are filled in from localStorage.
  */
-import { examScope, planExam, type ScopeKind } from "../lib/exam";
+import { examScope, planExam, planWholeExam, type ScopeKind } from "../lib/exam";
 import { ClockIcon } from "./Icons";
 import T from "./T.astro";
 
@@ -14,10 +14,15 @@ interface Props {
   href: string;
   /** Questions that can be in a test. */
   available: number;
+  /** Fixed time limit of a whole-exam test (a past final exam, `wholeExamMs`). */
+  wholeExamMs?: number;
 }
 
-const { kind, id, href, available } = Astro.props;
-const { count } = planExam(available);
+const { kind, id, href, available, wholeExamMs } = Astro.props;
+const plan =
+  wholeExamMs === undefined ? planExam(available) : planWholeExam(available, wholeExamMs);
+const { count } = plan;
+const minutes = Math.round(plan.durationMs / 60_000);
 ---
 
 {
@@ -34,11 +39,22 @@ const { count } = planExam(available);
           <T k="Timed test" />
         </h2>
         <p class="mt-0.5 text-sm text-muted tabular-nums">
-          <T
-            k="{n} questions · {n} min · score and explanations at the end"
-            one="{n} question · {n} min · score and explanations at the end"
-            n={count}
-          />
+          {
+            plan.whole ? (
+              <T
+                k="All {n} questions · {minutes} min · score and explanations at the end"
+                one="{n} question · {minutes} min · score and explanations at the end"
+                n={count}
+                params={{ minutes }}
+              />
+            ) : (
+              <T
+                k="{n} questions · {n} min · score and explanations at the end"
+                one="{n} question · {n} min · score and explanations at the end"
+                n={count}
+              />
+            )
+          }
         </p>
         <p class="mt-1 hidden text-sm tabular-nums" data-exam-status />
         <slot />

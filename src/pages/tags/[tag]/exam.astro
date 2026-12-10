@@ -3,7 +3,8 @@ import Exam from "../../../components/Exam";
 import T from "../../../components/T.astro";
 import Base from "../../../layouts/Base.astro";
 import { getBank, toQuizQuestions } from "../../../lib/bank";
-import { planExam } from "../../../lib/exam";
+import { wholeExamMs } from "../../../lib/course";
+import { planExam, planWholeExam } from "../../../lib/exam";
 import { tagUrl, url } from "../../../lib/url";
 
 // One test page per tag: tests draw from the same questions as practice.
@@ -16,13 +17,22 @@ const bank = await getBank();
 const tag = Astro.params.tag;
 const tagged = bank.tags.get(tag) ?? [];
 const questions = await toQuizQuestions(tagged, bank);
-const { count } = planExam(questions.length);
+// A past final exam is taken whole in its fixed time; any other tag is N questions in N minutes.
+const wholeMs = wholeExamMs(tag);
+const plan =
+  wholeMs === undefined ? planExam(questions.length) : planWholeExam(questions.length, wholeMs);
+const { count } = plan;
+const minutes = Math.round(plan.durationMs / 60_000);
 ---
 
 <Base
   titleKey="Test: {title}"
   titleParams={{ title: `#${tag}` }}
-  description={`Timed test on questions tagged ${tag}: ${count} random ${count === 1 ? "question" : "questions"} in ${count} ${count === 1 ? "minute" : "minutes"}, scored and explained at the end.`}
+  description={
+    plan.whole
+      ? `Whole-exam test on questions tagged ${tag}: all ${count} questions in ${minutes} minutes, scored and explained at the end.`
+      : `Timed test on questions tagged ${tag}: ${count} random ${count === 1 ? "question" : "questions"} in ${count} ${count === 1 ? "minute" : "minutes"}, scored and explained at the end.`
+  }
 >
   <nav aria-label="Breadcrumb" data-i18n="Breadcrumb" data-i18n-attr="aria-label" class="text-sm text-muted">
     <a href={url()} class="hover:text-ink"><T k="Topics" /></a>
@@ -44,6 +54,7 @@ const { count } = planExam(questions.length);
       questions={questions}
       scope={{ kind: "tag", id: tag, title: `#${tag}`, practiceUrl: tagUrl(tag) }}
       showTopic
+      wholeExamMs={wholeMs}
     />
   </div>
 </Base>

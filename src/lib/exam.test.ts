@@ -21,6 +21,7 @@ import {
   parseExam,
   parseHistory,
   planExam,
+  planWholeExam,
   remainingMs,
   type StoredQuestionInfo,
   scoreExam,
@@ -62,14 +63,33 @@ describe("pool", () => {
 
 describe("planExam", () => {
   it("caps a full test at 20 questions in 20 minutes", () => {
-    expect(planExam(37)).toEqual({ available: 37, count: 20, durationMs: 20 * MIN, short: false });
-    expect(planExam(20)).toEqual({ available: 20, count: 20, durationMs: 20 * MIN, short: false });
+    expect(planExam(37)).toEqual({
+      available: 37,
+      count: 20,
+      durationMs: 20 * MIN,
+      short: false,
+      whole: false,
+    });
+    expect(planExam(20)).toMatchObject({ count: 20, durationMs: 20 * MIN, short: false });
   });
 
   it("makes a shorter test when the pool is small (N < 20)", () => {
-    expect(planExam(8)).toEqual({ available: 8, count: 8, durationMs: 8 * MIN, short: true });
+    expect(planExam(8)).toMatchObject({ available: 8, count: 8, durationMs: 8 * MIN, short: true });
     expect(planExam(1).durationMs).toBe(MIN);
     expect(planExam(0)).toMatchObject({ count: 0, durationMs: 0 });
+  });
+});
+
+describe("planWholeExam", () => {
+  it("takes every question in the fixed time, however many there are", () => {
+    expect(planWholeExam(67, 120 * MIN)).toEqual({
+      available: 67,
+      count: 67,
+      durationMs: 120 * MIN,
+      short: false,
+      whole: true,
+    });
+    expect(planWholeExam(0, 120 * MIN)).toMatchObject({ count: 0, durationMs: 0 });
   });
 });
 
@@ -167,6 +187,19 @@ describe("createExam and examReducer", () => {
     expect(s.layout).toBe("one");
     expect(answeredCount(s)).toBe(0);
     expect(unansweredCount(s)).toBe(5);
+  });
+
+  it("takes a whole exam in its fixed time limit", () => {
+    const s = createExam(pool(67), {
+      scope: examScope("tag", "ce6146-final-1141"),
+      reviewedOnly: false,
+      now: 1_000,
+      rng: mulberry32(7),
+      max: 67,
+      durationMs: 120 * MIN,
+    });
+    expect(s.items).toHaveLength(67);
+    expect(s.durationMs).toBe(120 * MIN);
   });
 
   it("keeps the chosen layout", () => {

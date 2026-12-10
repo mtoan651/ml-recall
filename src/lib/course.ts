@@ -64,6 +64,14 @@ export const COURSE_EXAMS: readonly CourseUnit[] = [
   { label: msg("Final exam 112-1 (fall 2023)"), tag: "ce6146-final-1121" },
 ];
 
+/** A past final exam is taken whole, like the real one: every question in two hours. */
+export const FINAL_EXAM_MINUTES = 120;
+
+/** Time limit of a whole-exam test on `tag` (a past final exam); undefined for any other tag. */
+export function wholeExamMs(tag: string): number | undefined {
+  return COURSE_EXAMS.some((e) => e.tag === tag) ? FINAL_EXAM_MINUTES * 60_000 : undefined;
+}
+
 export interface CourseWeek {
   /** Translation key of the label. */
   label: string;
