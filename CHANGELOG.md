@@ -40,6 +40,14 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
 - Docs (stack upgrade, phase 5): a versions table in `docs/tech-stack.md`, with why TypeScript stays
   on 6.x, and a decision-log entry in `docs/overview.md`.
 
+### Security
+
+- Closed the open Dependabot alerts, all in indirect web dependencies: undici 8.11.2 → 8.14.1
+  (via astro → unifont, build time) and fast-uri 3.1.8 → 3.1.9 (via `@astrojs/check`, dev only)
+  by a lockfile refresh; css-what 7.0.0 → 8.1.0 (via astro → svgo) by an override in
+  `pnpm-workspace.yaml`, because svgo 4.1.0 still asks for `^7`. Remove that override once svgo
+  depends on css-what ≥ 8.1.0. The built site is unchanged.
+
 ## [0.8.0] — 2026-12-10
 
 CE6146 past final exams: every item of the 112-1, 113-1 and 114-1 finals in the bank, practised

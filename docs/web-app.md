@@ -71,6 +71,9 @@ Shiki → rehype-stringify.
   with: `rehype-katex` and `remark-math` ask for `^0.16`, so `pnpm-workspace.yaml` puts the
   version in the pnpm catalog (`katex: ^0.19.1`) and overrides every `katex` with it
   (`katex: "catalog:"`, also used by `package.json`) — `pnpm why katex` must list one version.
+- **Security overrides.** `pnpm-workspace.yaml` also forces patched versions of indirect
+  dependencies whose parents lag behind (now `css-what ^8.1.0` for svgo); each override says
+  when it can go.
 - **Code** fences are highlighted by Shiki (`github-light` / `github-dark` via CSS variables);
   languages load on demand, unknown ones fall back to plain text.
 - **Citations.** `[^n]` markers in the question, options, `why`, explanation or model answer
