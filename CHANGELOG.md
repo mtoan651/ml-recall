@@ -37,6 +37,8 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
   new tests against values recorded with ts-fsrs 5. ts-fsrs 6 turned `State` into a constant
   object, which would have made every stored card look invalid; `src/lib/srs.ts` now checks the
   state by value. Fuzzed due dates use a new random generator, so they may differ by a day.
+- Docs (stack upgrade, phase 5): a versions table in `docs/tech-stack.md`, with why TypeScript stays
+  on 6.x, and a decision-log entry in `docs/overview.md`.
 
 ## [0.8.0] — 2026-12-10
 

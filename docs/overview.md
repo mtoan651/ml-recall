@@ -61,3 +61,4 @@ explanations. Fixed here:
 | 2026-10-09 | GitHub Flow with squash merges | simplest flow for one maintainer |
 | 2026-10-10 | local layout `intro_dl/{materials,ml-recall}`: course files outside the repo, derived data in `.cache/` | copyrighted slides can never be committed by accident |
 | 2026-12-10 | code all rights reserved (was MIT up to v0.8.0); the owner's content (original and CE6146 questions, topic notes) CC BY-NC-ND 4.0 (was CC BY-SA 4.0); imported questions unchanged | owner's choice: no copying, modifying or adapting; supersedes the 2026-10-09 licence decision |
+| 2026-12-10 | stack upgrade to the latest releases: Node 26, pnpm 12, uv 0.13, ts-fsrs 6, latest minor/patch of the rest; Python and TypeScript stay (≥ 3.12, 6.x) | Node 24 left active LTS; Python kept by the owner's choice; TypeScript 7 blocked by `@astrojs/check`; ts-fsrs 6 kept on FSRS-6 because cards have no full review history |
