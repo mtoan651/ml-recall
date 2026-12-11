@@ -3631,3 +3631,282 @@ questions:
       ref: final-1141/p1-q30
     status: reviewed
     reviewed_by: claude
+  - id: gnn-102
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - message-passing
+      - hand-computation
+    question: In a GNN layer, a node with scalar feature 2 aggregates by summing over itself and its two neighbours, whose features are $-1$ and $4$. The update is $h = \mathrm{ReLU}(2m - 3)$, where $m$ is that sum. What is the new $h$?
+    options:
+      - text: '7'
+        correct: true
+      - text: '10'
+        why: That is $2m$ before the bias $-3$ is applied.
+      - text: '2'
+        why: That is the node's own input feature; the aggregation and the update have not been applied.
+      - text: '5'
+        why: That is the aggregated message $m$ itself, before the update is applied.
+    explanation: |
+      Sum aggregation over the node and its neighbours gives $m = 2 + (-1) + 4 = 5$. The update
+      gives $h = \mathrm{ReLU}(2 \cdot 5 - 3) = \mathrm{ReLU}(7) = 7$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 1, question 43; Lecture 8, slides 20–22
+      - title: Sanchez-Lengeling et al., A Gentle Introduction to Graph Neural Networks (Distill, 2021)
+        locator: Passing messages between parts of the graph
+        url: https://distill.pub/2021/gnn-intro/
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p1-q43
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-103
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - receptive-field
+      - depth
+    question: Four nodes form a path $v_1 - v_2 - v_3 - v_4$. Every message-passing layer lets a node combine only its own state with its direct neighbours. How many layers are needed at least before $v_1$'s embedding can depend on $v_4$?
+    options:
+      - text: '3'
+        correct: true
+      - text: '1'
+        why: One layer only reaches direct neighbours; $v_4$ is three edges away from $v_1$.
+      - text: '2'
+        why: Two layers reach nodes two hops away ($v_3$), not $v_4$.
+      - text: '4'
+        why: The path has 3 edges between $v_1$ and $v_4$; a fourth layer is not needed.
+    explanation: |
+      Each layer extends a node's receptive field by one hop: after $L$ layers a node sees its
+      $L$-hop neighbourhood. $v_4$ is 3 hops from $v_1$ ($v_4 \to v_3 \to v_2 \to v_1$), so at least
+      3 layers are needed [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 1, question 44; Lecture 8, slide 22
+      - title: Sanchez-Lengeling et al., A Gentle Introduction to Graph Neural Networks (Distill, 2021)
+        locator: Passing messages between parts of the graph (stacking layers widens the neighbourhood)
+        url: https://distill.pub/2021/gnn-intro/
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p1-q44
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-104
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - readout
+      - graph-classification
+    question: Message passing leaves graph A with two node embeddings, $(3, 4)$ and $(1, 2)$. The four node embeddings of graph B are two copies of each of A's. What is true of their graph-level readouts?
+    options:
+      - text: A mean readout makes A and B equal, while a sum readout tells them apart
+        correct: true
+      - text: A sum readout makes A and B equal, while a mean readout tells them apart
+        why: 'Swapped: sums are $(4, 6)$ for A and $(8, 12)$ for B, while both means are $(2, 3)$.'
+      - text: Sum and mean readouts each give the two graphs the same vector
+        why: The sum doubles when every embedding appears twice, so the sum readout differs.
+      - text: Both readouts differ, and the vector length grows with the node count
+        why: Both readouts return a vector of the embedding width (2) whatever the number of nodes, and the means are equal.
+    explanation: |
+      Sum readout: A gives $(1+3, 2+4) = (4, 6)$ and B gives $(8, 12)$. Mean readout: both give
+      $(2, 3)$, because duplicating every embedding leaves the average unchanged. Mean pooling
+      cannot see multiplicities, which is why GIN-style models prefer sum aggregation for
+      expressive power [^1][^2][^3].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 1, question 45; Lecture 8, slides 23–24
+      - title: Xu, Hu, Leskovec & Jegelka (2019), How Powerful are Graph Neural Networks?
+        locator: Mean learns distributions (mean pooling cannot tell a multiset from copies of it)
+        url: https://arxiv.org/abs/1810.00826
+      - title: 'Wikipedia: Graph neural network'
+        locator: Architecture (global pooling / readout layer)
+        url: https://en.wikipedia.org/wiki/Graph_neural_network#Architecture
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p1-q45
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-105
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - over-smoothing
+      - depth
+    question: As more message-passing layers are stacked, a GNN's node embeddings become more and more alike, even for nodes whose labels differ. What best explains this?
+    options:
+      - text: Repeated neighbourhood averaging over-smooths the embeddings
+        correct: true
+      - text: A wider receptive field always makes the classes easier to separate
+        why: A wider receptive field mixes in more of the graph; past a point it blurs nodes together rather than separating them.
+      - text: The adjacency matrix takes over the role of the loss function
+        why: The adjacency matrix defines who exchanges messages; it is not the training objective.
+      - text: A GNN has no way to transform node features
+        why: Every GNN layer applies learned transformations (weights and nonlinearities) to the messages.
+    explanation: |
+      Each layer mixes a node's embedding with its neighbours'. Graph convolution is a form of
+      Laplacian smoothing, so after many layers the embeddings within a connected region converge
+      towards the same vector and lose the information that separated the classes — over-smoothing
+      [^1][^2]. Common remedies are fewer layers, residual/skip connections and normalization.
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 1, question 46; Lecture 8, slide 22
+      - title: Li, Han & Wu (2018), Deeper Insights into Graph Convolutional Networks for Semi-Supervised Learning
+        locator: Abstract (graph convolution as Laplacian smoothing; over-smoothing with many layers)
+        url: https://arxiv.org/abs/1801.07606
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p1-q46
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-106
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - link-prediction
+      - graph-tasks
+    question: 'Which term matches this description: "decides whether an edge ought to be present between a given pair of nodes"?'
+    options:
+      - text: Link prediction
+        correct: true
+      - text: Layer normalization
+        why: Layer normalization is a feature-scaling step inside a network, not a graph task.
+      - text: Dilated convolution
+        why: A dilated convolution is an image operation that widens a kernel's reach.
+      - text: LSTM input gate
+        why: The input gate is part of an LSTM cell and writes new content into its memory.
+    explanation: |
+      In link prediction each candidate node pair is a data point: a GNN combines the two nodes'
+      final embeddings (and any edge features) to score whether a connection exists or will form,
+      e.g. whether two users will become friends [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 3, term 5; Lecture 8, slides 23 and 28
+      - title: Sanchez-Lengeling et al., A Gentle Introduction to Graph Neural Networks (Distill, 2021)
+        locator: Edge-level task
+        url: https://distill.pub/2021/gnn-intro/
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p3-q05
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-107
+    type: single
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - expressive-power
+      - readout
+    question: A toxicity GNN uses shared message passing followed by a mean over the final atom embeddings. Two ring molecules have different numbers of atoms; every atom has exactly two neighbours, all atom features are equal and all bond features are equal, and nothing else is input. Can making the GNN deeper, on its own, let it tell the two molecules apart?
+    options:
+      - text: No — every atom keeps the same embedding at every layer, so the mean is the same for both rings
+        correct: true
+      - text: Yes — with enough layers each atom's receptive field covers the whole ring and reveals its size
+        why: Every atom receives the same multiset of messages at every layer, so all atoms in both rings stay identical however deep the model is.
+      - text: Yes — the larger ring gives a larger mean, because it has more atoms
+        why: The mean divides by the number of atoms, so identical atom embeddings give the same mean for any ring size.
+      - text: No — but only because the mean readout is not permutation invariant
+        why: The mean is permutation invariant; the problem is that it ignores how many identical atoms there are.
+    explanation: |
+      Start: all atoms equal. In layer 1 every atom aggregates the same messages (two equal
+      neighbours, equal bonds) with the same shared weights, so all atoms are again equal — in both
+      rings. By induction this holds at every depth: a message-passing GNN is at most as powerful as
+      the 1-WL test, which cannot separate regular graphs of the same degree [^1][^2]. Averaging
+      equal vectors gives that vector for any number of atoms, so the outputs coincide.
+
+      **Model answer outline (Part 4, question 3 — two rings, more layers, a fix):**
+      - All atoms start equal and each sees two equal neighbours via equal bonds; with shared weights all embeddings stay equal at every layer, in both rings.
+      - Mean readout of equal vectors is that vector, independent of ring size, so the predictions are identical — more layers cannot help (1-WL limit).
+      - A fix that keeps permutation invariance: a sum readout (it scales with the number of atoms), or adding the atom count or structural features such as ring size / cycle counts as inputs.
+      - Invalid fixes: features tied to the atom numbering (one-hot index), which change the prediction when atoms are renumbered.
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 4, question 3; Lecture 8, slides 20, 24 and 44
+      - title: Xu, Hu, Leskovec & Jegelka (2019), How Powerful are Graph Neural Networks?
+        locator: Abstract; Building powerful GNNs (aggregation GNNs are at most as powerful as the WL test); Mean learns distributions
+        url: https://arxiv.org/abs/1810.00826
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p4-q03a
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-108
+    type: multiple
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - permutation-invariance
+      - readout
+    question: For the two ring molecules above (different sizes, identical atoms and bonds, mean readout), which changes could make the GNN's predictions differ while each molecule's prediction stays the same when its atoms are renumbered? Select all that apply.
+    options:
+      - text: Replace the mean readout with a sum readout
+        correct: true
+      - text: Give the model the number of atoms as an extra graph-level input
+        correct: true
+      - text: Add each atom's position in the input file to its features as a one-hot vector
+        why: Such features depend on the numbering, so renumbering the atoms would change the prediction.
+      - text: Keep the mean readout and make every hidden layer wider
+        why: Wider layers still give every atom the same embedding, so the mean stays identical for both rings.
+    explanation: |
+      Both valid fixes are functions of the graph that ignore the order of the atoms. A sum readout
+      of $n$ equal vectors $h$ gives $n\,h$, which differs between ring sizes as long as $h \neq 0$
+      [^1][^2]. Feeding the atom count (or ring-size and cycle-count features) also separates them.
+      Index-based one-hot features break permutation invariance, and width alone cannot break the
+      symmetry between atoms [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 4, question 3; Lecture 8, slides 20 and 24
+      - title: Xu, Hu, Leskovec & Jegelka (2019), How Powerful are Graph Neural Networks?
+        locator: Building powerful GNNs (sum aggregation is injective on multisets); Mean learns distributions
+        url: https://arxiv.org/abs/1810.00826
+      - title: 'Wikipedia: Graph neural network'
+        locator: Architecture (permutation invariance of global pooling)
+        url: https://en.wikipedia.org/wiki/Graph_neural_network#Architecture
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p4-q03b
+    status: reviewed
+    reviewed_by: claude
+  - id: gnn-109
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - permutation-invariance
+      - message-passing
+    question: 'True or false: a GNN built from shared message passing and a mean readout gives the same prediction for a molecule no matter how its atoms are numbered.'
+    options:
+      - text: 'True'
+        correct: true
+      - text: 'False'
+        why: Shared weights treat every node alike, and aggregating over neighbours and averaging over nodes do not depend on order, so renumbering cannot change the output.
+    explanation: |
+      Message passing is permutation equivariant (renumbering the atoms renumbers their embeddings in
+      the same way) because every node uses the same weights and an order-independent aggregation;
+      a mean or sum readout is permutation invariant. The composition therefore gives the same
+      graph-level prediction under any renumbering [^1][^2] — the property any fix for the two-ring
+      problem must keep.
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 4, question 3; Lecture 8, slides 20 and 24
+      - title: Sanchez-Lengeling et al., A Gentle Introduction to Graph Neural Networks (Distill, 2021)
+        locator: Graphs and where to find them (permutation invariance); Pooling information
+        url: https://distill.pub/2021/gnn-intro/
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p4-q03c
+    status: reviewed
+    reviewed_by: claude

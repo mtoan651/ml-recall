@@ -4425,6 +4425,7 @@ questions:
       - encoder-decoder
       - seq2seq
       - attention
+      - ce6146-final-1151
     question: |
       A basic recurrent encoder–decoder passes the whole source through one fixed-size hidden vector. What is the
       main gain from adding attention to it?
@@ -4837,6 +4838,7 @@ questions:
       - ce6146-ex09
       - complexity
       - self-attention
+      - ce6146-final-1151
     question: How does the cost of standard self-attention scale with the sequence length $n$?
     options:
       - text: $O(n)$
@@ -5040,6 +5042,7 @@ questions:
       - ce6146-ex09
       - query-key-value
       - attention
+      - ce6146-final-1151
     question: How does an attention mechanism usually produce its output?
     options:
       - text: By copying the representation of the first input token
@@ -5312,6 +5315,7 @@ questions:
       - ce6146
       - ce6146-ex09
       - positional-encoding
+      - ce6146-final-1151
     question: A Transformer learns the order of its input tokens from {{1}} encoding.
     answer:
       blanks:
@@ -5379,6 +5383,7 @@ questions:
       - ce6146-ex09
       - cross-attention
       - encoder-decoder
+      - ce6146-final-1151
     question: The decoder of a Transformer pulls information out of the encoder's output representations through {{1}}-attention.
     answer:
       blanks:
@@ -5517,6 +5522,7 @@ questions:
       - ce6146-ex10
       - scaled-dot-product-attention
       - softmax
+      - ce6146-final-1151
     question: In scaled dot-product attention, why are the scores $QK^\top$ divided by $\sqrt{d_k}$?
     options:
       - text: To keep large scores from saturating the softmax
@@ -5589,6 +5595,7 @@ questions:
       - ce6146-ex10
       - causal-mask
       - autoregressive-generation
+      - ce6146-final-1151
     question: A GPT-style model predicts text one token at a time. Why does its decoder apply a causal mask?
     options:
       - text: To keep the encoder's outputs out of view
@@ -8087,5 +8094,72 @@ questions:
     source:
       id: ncu-intro-dl
       ref: final-1141/p5-b
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-230
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - multi-head-attention
+      - tensor-shapes
+    question: Multi-head self-attention runs on a sequence of 20 tokens with $d_{\text{model}} = 128$, 4 heads and a value width of $d_v = 32$ in each head. What shape does a single head output, and what shape do the heads give once concatenated?
+    options:
+      - text: $20 \times 32$, then $20 \times 128$
+        correct: true
+      - text: $4 \times 32$, then $20 \times 32$
+        why: A head keeps one row per token (20 rows), not one row per head.
+      - text: $32 \times 20$, then $128 \times 20$
+        why: These are transposed — the token axis comes first, as in $n \times d_v$.
+      - text: $20 \times 128$, then $20 \times 512$
+        why: One head has width $d_v = 32$, not $d_{\text{model}}$; concatenating 4 heads gives $4 \cdot 32 = 128$ columns.
+    explanation: |
+      Each head computes $\mathrm{softmax}(QK^\top/\sqrt{d_k})V$ with $V \in \mathbb{R}^{n\times d_v}$,
+      so its output is $n \times d_v = 20 \times 32$. Concatenating $h = 4$ heads along the feature
+      axis gives $20 \times (4 \cdot 32) = 20 \times 128$, which $W^O$ then projects back to
+      $d_{\text{model}}$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 1, question 42; Lecture 7, slides 62 and 64
+      - source: d2l
+        locator: Sec. 10.3.3 Multi-Head Attention
+        url: https://d2l.ai/chapter_attention/multihead-attention.html
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p1-q42
+    status: reviewed
+    reviewed_by: claude
+  - id: transformers-231
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - layer-normalization
+    question: 'Which term matches this description: "standardizes each token over its own features instead of using statistics computed across the batch"?'
+    options:
+      - text: Layer normalization
+        correct: true
+      - text: Dilated convolution
+        why: A dilated convolution spreads a kernel's taps apart; it does not normalize features.
+      - text: RMSProp
+        why: RMSProp normalizes gradient steps per parameter, not the features of a token.
+      - text: Link prediction
+        why: Link prediction is a graph task — deciding whether an edge should exist between two nodes.
+    explanation: |
+      Layer normalization computes the mean and variance over the feature dimension of each
+      token (or example), then applies a learned scale and shift. Unlike batch normalization it does
+      not depend on the other examples in the batch, which suits variable-length sequences and
+      Transformers [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 3, term 4; Lecture 7, slides 76–78
+      - title: Ba, Kiros & Hinton (2016), Layer Normalization
+        locator: Abstract; Sec. 3 Layer normalization
+        url: https://arxiv.org/abs/1607.06450
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p3-q04
     status: reviewed
     reviewed_by: claude

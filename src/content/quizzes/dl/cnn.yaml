@@ -2736,6 +2736,7 @@ questions:
       - convolution
       - ce6146-final-1131
       - ce6146-final-1141
+      - ce6146-final-1151
     question: What is the name of the number of pixels by which a convolution filter shifts between successive positions?
     answer:
       accept:
@@ -2797,6 +2798,7 @@ questions:
       - ce6146-ex05
       - padding
       - convolution
+      - ce6146-final-1151
     question: Before a convolution, a border of zeros is placed around the input image. This operation is called zero {{1}}.
     answer:
       blanks:
@@ -4854,6 +4856,7 @@ questions:
       - ce6146-ex06
       - parameter-sharing
       - parameter-count
+      - ce6146-final-1151
     question: On image inputs, why does a convolutional network usually need far fewer parameters than a fully connected network?
     options:
       - text: It learns one dedicated filter for each pixel position
@@ -4927,6 +4930,7 @@ questions:
       - ce6146-ex06
       - ce6146-ex10
       - receptive-field
+      - ce6146-final-1151
     question: In a convolutional network, what is meant by the receptive field of a unit?
     options:
       - text: The number of classes the network can predict
@@ -5197,6 +5201,7 @@ questions:
       - ce6146-ex06
       - ce6146-ex07
       - parameter-count
+      - ce6146-final-1151
     question: |
       A convolutional layer has 8 filters of size $3 \times 3$, reads an input with 3 channels and gives each filter
       one bias. How many trainable parameters does it have?
@@ -5262,6 +5267,7 @@ questions:
       - ce6146-ex06
       - ce6146-ex07
       - max-pooling
+      - ce6146-final-1151
     question: A $2 \times 2$ max-pooling window covers the four values 1, 5, 3 and 2. What does it output?
     options:
       - text: '1'
@@ -5400,6 +5406,7 @@ questions:
       - ce6146-ex10
       - global-average-pooling
       - output-shape
+      - ce6146-final-1151
     question: Global average pooling is applied to a feature tensor of shape $H \times W \times C$. What shape comes out?
     options:
       - text: $H \times W \times 1$
@@ -6034,5 +6041,148 @@ questions:
     source:
       id: ncu-intro-dl
       ref: final-1141/p1-q20
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-171
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - dilated-convolution
+      - receptive-field
+    question: "Which term matches this description: \"inserts gaps between a kernel's taps so that it covers a wider area of the input\"?"
+    options:
+      - text: Dilated convolution
+        correct: true
+      - text: Layer normalization
+        why: Layer normalization rescales the features of one token; it does not change a kernel's spatial reach.
+      - text: RMSProp
+        why: RMSProp is an optimizer that scales updates by a running average of squared gradients.
+      - text: LSTM input gate
+        why: The input gate controls what new content enters an LSTM's memory cell.
+    explanation: |
+      A dilated (atrous) convolution with dilation $d$ places $d - 1$ zeros between kernel
+      elements, so a $3 \times 3$ kernel with $d = 2$ spans a $5 \times 5$ region with the same 9
+      weights — a larger receptive field at no extra parameter cost [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 3, term 2; Lecture 4, slides 16 and 20
+      - title: Yu & Koltun (2016), Multi-Scale Context Aggregation by Dilated Convolutions
+        locator: Abstract; Sec. 2 Dilated convolutions
+        url: https://arxiv.org/abs/1511.07122
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p3-q02
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-172
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - output-shape
+      - pooling
+    question: A $32 \times 32 \times 3$ image goes through 16 convolution filters of size $3 \times 3$ (stride 1, one pixel of zero padding on every side), then through a max-pooling layer whose window is $2 \times 2$, with stride 2 and without padding. What are the shapes ($H \times W \times C$) after the convolution and after the pooling?
+    options:
+      - text: $32 \times 32 \times 16$, then $16 \times 16 \times 16$
+        correct: true
+      - text: $30 \times 30 \times 16$, then $15 \times 15 \times 16$
+        why: That would be without padding; with one pixel on each side, $(32 + 2 - 3)/1 + 1 = 32$.
+      - text: $32 \times 32 \times 48$, then $16 \times 16 \times 48$
+        why: The output has one channel per filter (16); the 3 input channels are summed inside each filter.
+      - text: $32 \times 32 \times 16$, then $16 \times 16 \times 8$
+        why: Pooling works on each channel separately, so it keeps all 16 channels.
+    explanation: |
+      Convolution: $H_{out} = \lfloor (32 + 2\cdot 1 - 3)/1 \rfloor + 1 = 32$, with 16 channels (one
+      per filter): $32 \times 32 \times 16$. Pooling: $\lfloor (32 - 2)/2 \rfloor + 1 = 16$, channels
+      unchanged: $16 \times 16 \times 16$ [^1][^2].
+
+      **Model answer outline (Part 4, question 2 — shapes, pooling and small defects):**
+      - Shapes: after the convolution $32 \times 32 \times 16$; after pooling $16 \times 16 \times 16$.
+      - Max pooling is many-to-one: each $2 \times 2$ window keeps only its maximum, and without the pooling indices the position and the other three values are gone.
+      - Example: windows $[1, 5, 3, 2]$ and $[5, 0, 0, 0]$ both pool to 5, so no later layer can tell which input it came from — exact recovery is impossible in general.
+      - To keep detail for small defects: avoid early downsampling (stride-1 convolutions, dilated convolutions instead of pooling), or add skip connections from the high-resolution maps (U-Net / feature-pyramid style), or keep pooling indices for unpooling.
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 4, question 2; Lecture 4, slides 16 and 38
+      - source: d2l
+        locator: Sec. 6.5.4 Padding and Stride; Sec. 6.5.5 Multiple Channels
+        url: https://d2l.ai/chapter_convolutional-neural-networks/pooling.html
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p4-q02a
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-173
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - max-pooling
+      - downsampling
+    question: After $2 \times 2$ max pooling (stride 2), only the pooled maps are passed on and the positions of the maxima are not stored. Can later layers always reconstruct the exact feature maps that went into the pooling?
+    options:
+      - text: No — different windows can pool to the same value, so the lost values cannot be recovered
+        correct: true
+      - text: Yes — enough additional layers can learn to invert the pooling exactly
+        why: Pooling is many-to-one; once two different inputs give the same output, no function of the output can tell them apart.
+      - text: Yes — max pooling keeps every value and only reorders them
+        why: It keeps one value out of four per window and discards the rest.
+      - text: No — but only because pooling also changes the number of channels
+        why: Max pooling leaves the channel count unchanged; the loss is spatial.
+    explanation: |
+      Max pooling maps each window to its maximum. The windows $[1, 5, 3, 2]$ and $[5, 0, 0, 0]$
+      both give 5, so the map is not injective and no later layer can know which window — or which
+      position inside it — produced the value [^1][^2]. Architectures that need fine detail keep a
+      high-resolution path (skip connections) or store pooling indices [^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 4, question 2; Lecture 4, slides 38 and 55
+      - source: d2l
+        locator: Sec. 6.5.1 Maximum Pooling and Average Pooling
+        url: https://d2l.ai/chapter_convolutional-neural-networks/pooling.html
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p4-q02b
+    status: reviewed
+    reviewed_by: claude
+  - id: cnn-174
+    type: multiple
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - pooling
+      - dilated-convolution
+    question: A CNN must find very small defects, and its early pooling throws away the spatial detail it needs. Which architectural changes help keep that detail? Select all that apply.
+    options:
+      - text: Replace early pooling with dilated convolutions so that the feature maps keep their resolution
+        correct: true
+      - text: Add skip connections that bring high-resolution maps from before the pooling to later layers
+        correct: true
+      - text: Enlarge the pooling windows to $4 \times 4$ with stride 4
+        why: Larger pooling windows discard even more spatial detail.
+      - text: Add more fully connected layers after the last pooling layer
+        why: Dense layers after pooling only see the already downsampled maps; they cannot restore the lost detail.
+    explanation: |
+      Dilated convolutions enlarge the receptive field without downsampling, so the maps stay at full
+      resolution [^1][^2]. Skip connections (as in U-Net) carry high-resolution features past the
+      pooling stages and merge them with deeper, more abstract features [^3]. Bigger pooling or more
+      dense layers on top of pooled maps cannot bring the detail back.
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 4, question 2; Lecture 4, slides 20 and 55
+      - title: Yu & Koltun (2016), Multi-Scale Context Aggregation by Dilated Convolutions
+        locator: Abstract (dilated convolutions expand the receptive field without loss of resolution)
+        url: https://arxiv.org/abs/1511.07122
+      - title: 'U-Net: Convolutional Networks for Biomedical Image Segmentation (Ronneberger et al., 2015)'
+        locator: Abstract; Sec. 2 Network Architecture (contracting and expanding paths with copied feature maps)
+        url: https://arxiv.org/abs/1505.04597
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p4-q02c
     status: reviewed
     reviewed_by: claude

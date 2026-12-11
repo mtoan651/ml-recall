@@ -3553,3 +3553,268 @@ questions:
       ref: final-1141/p4-q03c
     status: reviewed
     reviewed_by: claude
+  - id: xai-101
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - shap
+      - completeness
+    question: A SHAP explanation of one prediction has a base value of 0.40 and three feature attributions, $+0.25$, $-0.10$ and $+0.05$, all on the probability scale. Which model output does this additive explanation account for?
+    options:
+      - text: '0.60'
+        correct: true
+      - text: '0.80'
+        why: This adds the magnitudes and ignores the minus sign of $-0.10$.
+      - text: '0.40'
+        why: That is only the base value; the attributions still have to be added.
+      - text: '0.50'
+        why: This subtracts the $+0.05$ attribution instead of adding it.
+    explanation: |
+      SHAP is an additive feature attribution: $f(x) = \phi_0 + \sum_i \phi_i$, where $\phi_0$ is the
+      base (expected) value. Here $0.40 + 0.25 - 0.10 + 0.05 = 0.60$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 1, question 47; Lecture 9, slides 17–18
+      - title: Lundberg & Lee (2017), A Unified Approach to Interpreting Model Predictions
+        locator: Sec. 2 Additive feature attribution methods (Definition 1)
+        url: https://arxiv.org/abs/1705.07874
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p1-q47
+    status: reviewed
+    reviewed_by: claude
+  - id: xai-102
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - shap
+      - model-agnostic
+    question: A vendor's neural network can only be called to obtain its scalar outputs; its weights and gradients are hidden. You need per-example feature attributions for tabular records. Which method fits best?
+    options:
+      - text: KernelSHAP, which only queries the model and uses background data
+        correct: true
+      - text: DeepSHAP, which needs the network's internal layers
+        why: DeepSHAP propagates attributions through the network's layers, so it needs the model internals that are unavailable here.
+      - text: A saliency map from gradients obtained by backpropagation
+        why: Backpropagation needs access to the network's weights and gradients.
+      - text: Grad-CAM on the last convolutional layer
+        why: Grad-CAM needs convolutional feature maps and their gradients, and it targets images rather than tabular data.
+    explanation: |
+      KernelSHAP is model-agnostic: it perturbs the input by replacing features with values from a
+      background dataset, queries the black box, and fits a weighted linear model whose
+      coefficients estimate the Shapley values [^1][^2]. DeepSHAP, gradient saliency and Grad-CAM
+      are model-specific and need internals [^1].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 1, question 48; Lecture 9, slides 18–19
+      - title: Lundberg & Lee (2017), A Unified Approach to Interpreting Model Predictions
+        locator: Sec. 4.1 Kernel SHAP (Linear LIME + Shapley values), model-agnostic approximation
+        url: https://arxiv.org/abs/1705.07874
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p1-q48
+    status: reviewed
+    reviewed_by: claude
+  - id: xai-103
+    type: single
+    difficulty: easy
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - stability
+      - feature-attribution
+    question: Two inputs that differ only slightly get almost the same prediction, yet the attribution vectors explaining them are very different. Which quality of the explanation method does this cast most doubt on?
+    options:
+      - text: Its stability (robustness)
+        correct: true
+      - text: Its sparsity
+        why: Sparsity is about how many features get non-zero attribution, not whether similar inputs get similar explanations.
+      - text: The accuracy of the model's predictions
+        why: The predictions are nearly identical and may well be right; the issue lies in the explanations.
+      - text: How fast the explanation is computed
+        why: Speed is a cost of the method, unrelated to how consistent its explanations are.
+    explanation: |
+      A stable explanation method gives similar attributions to similar inputs when the model's
+      output is also similar: $\lVert E(x) - E(x') \rVert$ should be small when
+      $\lVert x - x' \rVert$ is small [^1][^2]. Large changes in attribution under tiny input
+      changes make the explanations unreliable.
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 1, question 49; Lecture 9, slides 32 and 35
+      - title: Alvarez-Melis & Jaakkola (2018), On the Robustness of Interpretability Methods
+        locator: Abstract (similar inputs should give rise to similar explanations)
+        url: https://arxiv.org/abs/1806.08049
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p1-q49
+    status: reviewed
+    reviewed_by: claude
+  - id: xai-104
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - sanity-checks
+      - saliency-map
+    question: A network's trained weights are replaced by random values, and a saliency method still draws almost the same maps as before. What is the most defensible conclusion?
+    options:
+      - text: The maps may not show what the trained model actually learned
+        correct: true
+      - text: The original network must have underfit its data
+        why: The test says something about the explanation method, not about how well the original model fit.
+      - text: The network's accuracy has necessarily gone up
+        why: Random weights would normally destroy accuracy; nothing here suggests an improvement.
+      - text: The maps prove that the model is free of bias
+        why: A map that ignores the weights cannot reveal anything about the model's biases, let alone prove their absence.
+    explanation: |
+      This is the model-parameter randomization sanity check: a faithful saliency method should
+      change a lot when the learned weights are destroyed. If the maps stay the same, they depend
+      mainly on the input (e.g. edges) rather than on what the model learned [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 1, question 50; Lecture 9, slides 34 and 37
+      - title: Adebayo et al. (2018), Sanity Checks for Saliency Maps
+        locator: Abstract; model parameter randomization test
+        url: https://arxiv.org/abs/1810.03292
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p1-q50
+    status: reviewed
+    reviewed_by: claude
+  - id: xai-105
+    type: multiple
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - shortcut-learning
+      - grad-cam
+    question: A part-inspection CNN scores well on held-out parts from a line where sticker colour (which only marks the batch) happens to track the defect labels. For defective test parts, Grad-CAM for the "defective" class lights up the defect, but blacking out the sticker still lowers that class's score. Which explanations are plausible? Select all that apply.
+    options:
+      - text: The CNN uses the defect and also the sticker colour as a shortcut, and Grad-CAM does not show the second cue
+        correct: true
+      - text: The black patch is unlike anything seen in training, so the score drops for that reason rather than because the sticker matters
+        correct: true
+      - text: The labels must be wrong, since they disagree with the Grad-CAM maps
+        why: Labels come from physical inspection and Grad-CAM agrees with them (it highlights the defects); nothing points to label errors.
+      - text: The test parts must have been used in training, which inflated the accuracy
+        why: The parts were held out; high accuracy is explained by the sticker correlation being present in the test data too.
+    explanation: |
+      (1) Shortcut learning: when a nuisance cue (sticker colour) correlates with the label in both
+      training and test data, a network can rely on it alongside the real features, and test
+      accuracy will not reveal it [^1][^2]. Grad-CAM is a coarse, class-level map and need not show
+      every cue the model uses [^3]. (2) Occlusion artefacts: a black patch creates an
+      out-of-distribution input, so the score can fall even if the sticker itself is not used [^4].
+
+      **Model answer outline (Part 5, bonus — sticker shortcut):**
+      - Two explanations: a sticker-colour shortcut used together with the defect cue (which Grad-CAM may hide), or an occlusion artefact from unnatural black patches.
+      - Controlled test: on the same defective images, replace the sticker with a sticker of the other colour or a neutral, natural-looking one (inpainting), and compare with equal-size patches on random non-defect, non-sticker regions.
+      - Expected: if the model uses the sticker, recolouring alone lowers the defect score while random patches do not; if it is only an artefact, natural replacements leave the score unchanged.
+      - Grad-CAM faithfulness: deleting pixels in Grad-CAM order should lower the score faster than deleting random pixels (insertion: raise it faster).
+      - Fix: break the correlation in training — balance or randomize sticker colours, recolour or mask stickers as augmentation, or crop them out.
+      - Independent check on the new line: high defect recall/precision, and predictions that barely change when the sticker colour is swapped.
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 5 (bonus); Lecture 9, slides 19, 30 and 41
+      - title: Geirhos et al. (2020), Shortcut Learning in Deep Neural Networks
+        locator: Abstract (shortcuts perform well on standard benchmarks but fail to transfer)
+        url: https://arxiv.org/abs/2004.07780
+      - title: Lapuschkin et al. (2019), Unmasking Clever Hans predictors and assessing what machines really learn
+        locator: Abstract (models exploiting spurious source tags in images)
+        url: https://arxiv.org/abs/1902.10178
+      - title: Selvaraju et al. (2017), Grad-CAM, arXiv:1610.02391
+        locator: Sec. 3 Grad-CAM (coarse localization from the last convolutional layer)
+        url: https://arxiv.org/abs/1610.02391
+      - title: Petsiuk et al. (2018), RISE, arXiv:1806.07421
+        locator: Sec. 4.1 Evaluation metrics – causal metrics (deletion and insertion)
+        url: https://arxiv.org/abs/1806.07421
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p5-a
+    status: reviewed
+    reviewed_by: claude
+  - id: xai-106
+    type: single
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - deletion-insertion
+      - faithfulness
+    question: To check whether the inspection CNN really relies on sticker colour, and whether its Grad-CAM maps are faithful, which experiment is best controlled?
+    options:
+      - text: Recolour stickers naturally versus equal-size edits elsewhere, and check that deleting pixels in Grad-CAM order drops the score faster than random deletion
+        correct: true
+      - text: Black out the stickers again on a much larger test set, then report the average drop in the defect score as the measure of sticker reliance
+        why: This repeats the confounded test — the drop could still come from the unnatural black patch rather than from the sticker.
+      - text: Train the model twice, compare the two runs' Grad-CAM maps, and accept the explanation as faithful if the maps look alike
+        why: Two maps looking alike says nothing about whether the model's score depends on the highlighted pixels.
+      - text: Collect more images from the current line, retrain on them, and accept the model if its accuracy on that line's test split stays high
+        why: The current line has the same sticker–label correlation, so accuracy there cannot reveal the shortcut.
+    explanation: |
+      A controlled deletion/insertion test changes one factor at a time. Recolouring or naturally
+      replacing the sticker removes the colour cue without adding an artefact, and equal-size edits
+      elsewhere control for the edit itself. A sticker-dependent model loses defect score only under
+      the recolouring [^1][^2]. For faithfulness, removing pixels in order of Grad-CAM importance
+      should make the score fall faster than removing random pixels (and inserting them should make
+      it rise faster) [^1][^3].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 5 (bonus); Lecture 9, slides 32–33 and 37
+      - title: Petsiuk et al. (2018), RISE, arXiv:1806.07421
+        locator: Sec. 4.1 Evaluation metrics – causal metrics (deletion and insertion)
+        url: https://arxiv.org/abs/1806.07421
+      - title: Geirhos et al. (2020), Shortcut Learning in Deep Neural Networks
+        locator: Abstract (testing beyond the i.i.d. benchmark)
+        url: https://arxiv.org/abs/2004.07780
+      - title: Adebayo et al. (2018), Sanity Checks for Saliency Maps
+        locator: Abstract (visual appeal is not enough to judge saliency methods)
+        url: https://arxiv.org/abs/1810.03292
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p5-b
+    status: reviewed
+    reviewed_by: claude
+  - id: xai-107
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - shortcut-learning
+      - debugging
+    question: The tests confirm that the inspection CNN depends on sticker colour. On the new production line, sticker colour has nothing to do with defects. Which plan best removes the dependence and verifies it there?
+    options:
+      - text: Retrain with sticker colours decoupled from labels, then test labelled new-line parts for defect recall, precision and colour-swap invariance
+        correct: true
+      - text: Keep the current model but lower its decision threshold on the new line, so that more parts are flagged and fewer defects slip through
+        why: A new threshold does not remove the reliance on sticker colour; it only trades false negatives for false positives.
+      - text: Retrain on more images from the current line, where stickers and defects stay linked, and check the accuracy on that line's test split
+        why: More correlated data keeps the shortcut, and a test split with the same correlation cannot show that it is gone.
+      - text: Deploy the model unchanged on the new line, since its Grad-CAM maps already highlight the defects rather than the stickers
+        why: Grad-CAM highlighting the defects did not stop the score from depending on the sticker, so it is not evidence of independence.
+    explanation: |
+      Breaking the spurious correlation in the training data (balanced or randomized sticker
+      colours, recolouring or masking stickers as augmentation, or cropping them out) removes the
+      incentive to use the shortcut [^1][^2]. An independent test on the new line, where colour and
+      defects are unrelated, then checks both goals: good defect recall and precision, and
+      predictions that stay the same when only the sticker colour changes [^1].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 5 (bonus); Lecture 9, slides 30 and 41
+      - title: Geirhos et al. (2020), Shortcut Learning in Deep Neural Networks
+        locator: Abstract (shortcuts are revealed by tests beyond the i.i.d. benchmark)
+        url: https://arxiv.org/abs/2004.07780
+      - title: Lapuschkin et al. (2019), Unmasking Clever Hans predictors and assessing what machines really learn
+        locator: Abstract
+        url: https://arxiv.org/abs/1902.10178
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p5-c
+    status: reviewed
+    reviewed_by: claude

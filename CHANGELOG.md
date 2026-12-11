@@ -5,6 +5,17 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
 
 ## [Unreleased]
 
+### Added
+
+- CE6146 final exam 115-1 (fall 2026) on `/ce6146/`, first in "From past final exams", taken
+  whole in 2 hours like the others: 77 questions for its 69 items. 51 items repeat in-class
+  exercise questions and now carry the tag `ce6146-final-1151` on the existing question. The
+  other 18 items became 26 new paraphrased questions (bank 4230, 1272 from CE6146):
+  multiple-choice items 30 and 41–50 (RNN, backpropagation, multi-head attention, GNN, XAI),
+  three matching items, and the three short questions and the bonus as 3 auto-graded questions
+  each, the first with a model-answer outline. Keys re-derived independently; the exam photos
+  stay outside the repo.
+
 ### Changed
 
 - Past final exams are tested whole, like the real exam: the test of each exam (112-1, 113-1,
