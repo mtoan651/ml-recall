@@ -111,6 +111,7 @@ questions:
       - ce6146-ex01
       - mse
       - regression
+      - ce6146-final-1151
     question: A model predicts $[2, 6]$ where the true values are $[4, 4]$. What is the mean squared error?
     options:
       - text: '0'
@@ -2802,5 +2803,104 @@ questions:
     source:
       id: ncu-intro-dl
       ref: final-1141/p2-q03
+    status: reviewed
+    reviewed_by: claude
+  - id: metrics-079
+    type: single
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - precision
+      - recall
+    question: A screening model is checked on 200 validation cases, 20 of them positive. At threshold A it finds 18 true positives with 36 false positives; at threshold B, 12 true positives with 4 false positives. What are precision and recall at the two thresholds?
+    options:
+      - text: 'A: precision 0.33, recall 0.90; B: precision 0.75, recall 0.60'
+        correct: true
+      - text: 'A: precision 0.90, recall 0.33; B: precision 0.60, recall 0.75'
+        why: Precision and recall are swapped. Precision divides by the predicted positives (TP + FP), recall by the actual positives (20).
+      - text: 'A: precision 0.50, recall 0.90; B: precision 0.75, recall 0.60'
+        why: A's precision is $18/(18+36) = 18/54 = 0.33$, not $18/36$.
+      - text: 'A: precision 0.33, recall 0.09; B: precision 0.75, recall 0.06'
+        why: Recall divides by the 20 actual positives, not by all 200 cases.
+    explanation: |
+      Precision $= \frac{TP}{TP + FP}$ and recall $= \frac{TP}{TP + FN}$, with $TP + FN = 20$.
+      A: precision $18/54 \approx 0.33$, recall $18/20 = 0.90$ (2 false negatives).
+      B: precision $12/16 = 0.75$, recall $12/20 = 0.60$ (8 false negatives) [^1][^2].
+
+      **Model answer outline (Part 4, question 1 — two thresholds and error costs):**
+      - A: precision $18/54 = 0.33$, recall $0.90$; B: precision $12/16 = 0.75$, recall $0.60$.
+      - Errors: A has FN = 2, FP = 36; B has FN = 8, FP = 4.
+      - Total costs with $c_{FN}, c_{FP} > 0$: A costs $2c_{FN} + 36c_{FP}$, B costs $8c_{FN} + 4c_{FP}$.
+      - A is cheaper iff $2c_{FN} + 36c_{FP} < 8c_{FN} + 4c_{FP} \iff 32c_{FP} < 6c_{FN} \iff c_{FN}/c_{FP} > 16/3 \approx 5.33$.
+      - "False negatives cost more" is not enough: e.g. $c_{FN} = 2c_{FP}$ gives A $= 40c_{FP}$, B $= 20c_{FP}$, so B is cheaper.
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 4, question 1; Lecture 1, slides 90–91
+      - title: 'Google Machine Learning Crash Course: Classification: Accuracy, recall, precision, and related metrics'
+        locator: Recall, or true positive rate; Precision
+        url: https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p4-q01a
+    status: reviewed
+    reviewed_by: claude
+  - id: metrics-080
+    type: short_answer
+    difficulty: hard
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - false-negatives
+      - decision-threshold
+    question: On 200 cases with 20 positives, threshold A yields TP = 18 and FP = 36, while threshold B yields TP = 12 and FP = 4. Each false negative costs $c_{FN}$ and each false positive $c_{FP}$, with no other costs. A has the lower total cost exactly when $c_{FN}/c_{FP}$ exceeds what value? (Give a decimal.)
+    answer:
+      numeric: 5.333
+      tolerance: 0.01
+      model: '$16/3 \approx 5.33$: A costs $2c_{FN} + 36c_{FP}$, B costs $8c_{FN} + 4c_{FP}$.'
+    explanation: |
+      A misses $20 - 18 = 2$ positives and raises 36 false alarms: cost $2c_{FN} + 36c_{FP}$.
+      B misses 8 and raises 4: cost $8c_{FN} + 4c_{FP}$. A is cheaper when
+      $2c_{FN} + 36c_{FP} < 8c_{FN} + 4c_{FP}$, i.e. $32c_{FP} < 6c_{FN}$, i.e.
+      $c_{FN}/c_{FP} > 16/3 \approx 5.33$ [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 4, question 1; Lecture 1, slides 90–91
+      - title: 'Wikipedia: Precision and recall'
+        locator: Definition (true/false positives and negatives)
+        url: https://en.wikipedia.org/wiki/Precision_and_recall
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p4-q01b
+    status: reviewed
+    reviewed_by: claude
+  - id: metrics-081
+    type: true_false
+    difficulty: medium
+    tags:
+      - ce6146
+      - ce6146-final-1151
+      - false-negatives
+      - decision-threshold
+    question: 'True or false: in the setting above (A: 2 missed positives and 36 false alarms; B: 8 missed positives and 4 false alarms), knowing only that a false negative is more costly than a false positive is already enough to conclude that threshold A is the cheaper choice.'
+    options:
+      - text: 'False'
+        correct: true
+      - text: 'True'
+        why: A trades 6 fewer misses for 32 more false alarms, so it wins only when one miss costs more than $16/3$ false alarms; with $c_{FN} = 2c_{FP}$, B costs 20 units and A 40.
+    explanation: |
+      A is cheaper only if $c_{FN}/c_{FP} > 16/3 \approx 5.33$. A false negative that is merely
+      "more costly" — say twice a false positive — still makes B cheaper ($8 \cdot 2 + 4 = 20$
+      versus $2 \cdot 2 + 36 = 40$ in units of $c_{FP}$). The choice depends on the cost ratio,
+      not just on which error is worse [^1][^2].
+    references:
+      - source: ncu-intro-dl
+        locator: Final exam 1151, Part 4, question 1; Lecture 1, slides 90–91
+      - title: 'Wikipedia: Precision and recall'
+        locator: Definition
+        url: https://en.wikipedia.org/wiki/Precision_and_recall
+    source:
+      id: ncu-intro-dl
+      ref: final-1151/p4-q01c
     status: reviewed
     reviewed_by: claude

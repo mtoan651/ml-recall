@@ -59,6 +59,7 @@ export const COURSE_EXERCISES: readonly CourseUnit[] = [
 
 /** Past final exams, newest first: every item paraphrased (or an equivalent bank question tagged). */
 export const COURSE_EXAMS: readonly CourseUnit[] = [
+  { label: msg("Final exam 115-1 (fall 2026)"), tag: "ce6146-final-1151" },
   { label: msg("Final exam 114-1 (fall 2025)"), tag: "ce6146-final-1141" },
   { label: msg("Final exam 113-1 (fall 2024)"), tag: "ce6146-final-1131" },
   { label: msg("Final exam 112-1 (fall 2023)"), tag: "ce6146-final-1121" },

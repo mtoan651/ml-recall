@@ -118,6 +118,7 @@ export const VI: Readonly<Record<string, string>> = {
   "From the lecture slides": "Từ slide bài giảng",
   "From the in-class exercises": "Từ bài tập trên lớp",
   "From past final exams": "Từ đề thi cuối kỳ các năm trước",
+  "Final exam 115-1 (fall 2026)": "Đề thi cuối kỳ 115-1 (thu 2026)",
   "Final exam 114-1 (fall 2025)": "Đề thi cuối kỳ 114-1 (thu 2025)",
   "Final exam 113-1 (fall 2024)": "Đề thi cuối kỳ 113-1 (thu 2024)",
   "Final exam 112-1 (fall 2023)": "Đề thi cuối kỳ 112-1 (thu 2023)",
