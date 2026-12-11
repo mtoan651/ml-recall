@@ -98,6 +98,16 @@ Versions follow [conventions.md#versioning](conventions.md#versioning).
 - [x] Final exams 112-1, 113-1 and 114-1: every item paraphrased or mapped to an equivalent bank
   question (+141), tags `ce6146-final-<semester>`, a "From past final exams" group on `/ce6146/`
 
+## v0.9.0 — Final exam 115-1, licences, stack upgrade ✅
+
+- [x] Final exam 115-1: every item paraphrased or mapped to an equivalent bank question (+26, 51
+  repeats tagged), tag `ce6146-final-1151`; past final exams are taken whole in 2 hours
+- [x] Licences: code all rights reserved (v0.8.0 and earlier stay MIT); the owner's content
+  CC BY-NC-ND 4.0
+- [x] Docs diagrams drawn in Excalidraw and embedded as SVG
+- [x] Stack upgrade: Node 26, pnpm 12, uv 0.13, ts-fsrs 6 (still FSRS-6), latest minor and patch
+  releases elsewhere; all Dependabot alerts closed
+
 ## Next
 
 - [ ] CE6146 autoencoders and GANs (Path B, if the course publishes slides before the exam)
