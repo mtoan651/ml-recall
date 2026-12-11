@@ -3,7 +3,7 @@
 Active-recall quiz bank for AI/ML/DL: exam-style questions with LaTeX, cited explanations, timed
 mock exams and spaced repetition. Free static site on GitHub Pages.
 
-> **Status: v0.8.0 — 4230 questions, all reviewed, with CE6146 exam prep (every
+> **Status: v0.9.0 — 4230 questions, all reviewed, with CE6146 exam prep (every
 > content slide of Lectures 1–9 and every item of Exercises 1–10 and four past final exams
 > covered, course questions drawn more often in tests), spaced repetition, topic notes, search,
 > offline use and a Vietnamese interface; live at <https://mtoan651.github.io/ml-recall/>.**
@@ -132,7 +132,7 @@ docs/                   project handbook; docs/diagrams/ holds its Excalidraw di
 | [figures](docs/figures.md) | question figures (plots, diagrams) and the Excalidraw diagrams of these docs |
 | [conventions](docs/conventions.md) | naming, ids, versioning, code style, release checklist |
 | [git-workflow](docs/git-workflow.md) | branches, PRs, GitHub setup, CI |
-| [roadmap](docs/roadmap.md) | v0.1 → v0.8, and what comes next |
+| [roadmap](docs/roadmap.md) | v0.1 → v0.9, and what comes next |
 
 ## License
 

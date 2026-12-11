@@ -5,6 +5,16 @@ versioning: [SemVer](https://semver.org) as defined in [docs/conventions.md](doc
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-11
+
+CE6146 final exam 115-1 added to the past exams, which are now taken whole in 2 hours; code all
+rights reserved and the owner's content CC BY-NC-ND 4.0; docs diagrams in Excalidraw; the stack
+upgraded (Node 26, pnpm 12, uv 0.13, ts-fsrs 6) with every Dependabot alert closed.
+
+Bank: 4230 questions, all reviewed (56 by the owner, 4174 by Claude, "AI-checked"), 8 retired —
+dl 1389, ml 989, math 501, ai 312, practice 258, nlp 222, rl 174, llm 138, cv 126, gen 121; 1272
+from the CE6146 slides, exercises and past exams; 57 topics, each with a note; 458 glossary terms.
+
 ### Added
 
 - CE6146 final exam 115-1 (fall 2026) on `/ce6146/`, first in "From past final exams", taken
@@ -497,7 +507,8 @@ llm 20, rl 12, cv 10, gen 10.
 Bank: 333 questions (328 draft, 5 reviewed) — ml 97, dl 77, nlp 47, practice 27, ai 20, llm 20,
 math 13, rl 12, cv 10, gen 10.
 
-[Unreleased]: https://github.com/mtoan651/ml-recall/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/mtoan651/ml-recall/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/mtoan651/ml-recall/releases/tag/v0.9.0
 [0.8.0]: https://github.com/mtoan651/ml-recall/releases/tag/v0.8.0
 [0.7.0]: https://github.com/mtoan651/ml-recall/releases/tag/v0.7.0
 [0.6.0]: https://github.com/mtoan651/ml-recall/releases/tag/v0.6.0
